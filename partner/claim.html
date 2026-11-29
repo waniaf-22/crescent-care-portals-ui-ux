@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claim details — Partner Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="partner" data-page="claims" data-title="Claim details">
 <main id="page">
@@ -48,6 +52,7 @@
         ${c.requirement && (c.status === 'returned' || c.status === 'cancelled' || c.status === 'superseded') ? `<div class="alert warning mb-16">${CC.icon('undo')}<span><strong>Requirement:</strong> ${f.esc(c.requirement)}</span></div>` : ''}
         ${c.proposalRef ? `<div class="alert info mb-16">${CC.icon('clock')}<span>Waiting on proposal <a href="approvals.html?ref=${c.proposalRef}"><strong>${c.proposalRef}</strong></a> for a partner admin's approval.</span></div>` : ''}
         ${c.bridgeRef && c.status === 'bridge_funding' ? `<div class="alert info mb-16">${CC.icon('bridge')}<span>On bridge funding request <a href="bridge.html?open=${c.bridgeRef}"><strong>${c.bridgeRef}</strong></a>.</span></div>` : ''}
+        ${PStore.flags(c).map(x => `<div class="alert ${x.kind === 'outlier' ? 'warning' : 'danger'} mb-16">${CC.icon(x.kind === 'outlier' ? 'alert-triangle' : 'flag')}<span><strong>${x.label}:</strong> ${f.esc(x.note)}${x.other ? ` · <a href="claim.html?key=${encodeURIComponent(x.other)}">Compare</a>` : ''}</span></div>`).join('')}
         ${c.financeIssue && c.status === 'pending_review' ? `<div class="alert danger mb-16">${CC.icon('alert')}<span><strong>Finance note:</strong> ${f.esc(c.financeIssue)}</span></div>` : ''}
 
         <div class="grid g-3">

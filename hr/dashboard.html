@@ -5,23 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — HR Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="hr" data-page="dashboard" data-title="Dashboard">
 <main id="page">
   <div class="grid g-3 mb-16">
-    <section class="card span-2" style="background:linear-gradient(135deg,var(--primary-soft),#fff)">
+    <section class="card span-2" style="background:linear-gradient(135deg,var(--primary-soft),var(--surface))">
       <div class="card-body">
         <span class="badge primary plain">Group health insurance · 2026</span>
         <h1 class="mt-16" id="welcome"></h1>
         <p class="muted mt-8" style="max-width:620px">Use this portal to monitor your company's group health insurance: how many people are covered, how much premium is paid, how many claims are made and what they cost. Open <a href="reports.html">Reports</a> for the underlying records, or <a href="downloads.html">Downloads</a> for forms and panel lists.</p>
         <div class="row mt-16">
-          <a class="btn primary" href="reports.html">Open reports</a>
+          <a class="btn primary" href="board-report.html?print=1" id="board-btn" target="_blank">Board report (PDF)</a>
+          <a class="btn" href="reports.html">Open reports</a>
           <a class="btn" href="downloads.html">Downloads</a>
         </div>
       </div>
     </section>
     <section class="card"><div class="card-body" id="calendar"></div></section>
   </div>
+
+  <section class="card ai-summary mb-16" id="ai-summary">
+    <div class="card-head" style="border-bottom:0">
+      <div><span class="ai-tag" id="ai-tag"></span><h2 class="mt-8" id="ai-head"></h2></div>
+      <div class="row"><button class="btn sm" id="ai-regen"></button><a class="btn sm primary" href="board-report.html?print=1" target="_blank" id="ai-pdf"></a></div>
+    </div>
+    <div class="card-body" style="padding-top:0">
+      <ul id="ai-bullets"></ul>
+      <div class="row mt-16" id="ai-actions"></div>
+    </div>
+  </section>
 
   <h2 class="mb-8">Headline figures</h2>
   <div class="grid g-auto mb-16" id="tiles"></div>
@@ -62,6 +78,29 @@
     const H = HR.data, f = CC.fmt, C = H.claims;
     CC.$('#welcome').textContent = 'Welcome, ' + user.firstName;
     CC.$('#calendar').innerHTML = CC.monthCalendar(MOCK.TODAY);
+    CC.$('#board-btn').innerHTML = CC.icon('printer', 'ic-sm') + 'Board report (PDF)';
+
+    // AI monthly summary, typed out
+    const I = HR.insights();
+    CC.$('#ai-tag').innerHTML = CC.icon('sparkles', 'ic-sm') + 'AI summary · ' + I.month + ' 2026';
+    CC.$('#ai-regen').innerHTML = CC.icon('refresh', 'ic-sm') + 'Regenerate';
+    CC.$('#ai-pdf').innerHTML = CC.icon('printer', 'ic-sm') + 'Board report';
+    function typeOut() {
+      const head = CC.$('#ai-head'), list = CC.$('#ai-bullets');
+      head.textContent = ''; list.innerHTML = ''; CC.$('#ai-actions').innerHTML = '';
+      head.classList.add('typewriter');
+      let i = 0;
+      const tick = setInterval(() => {
+        head.textContent = I.headline.slice(0, i += 3);
+        if (i >= I.headline.length) {
+          clearInterval(tick); head.textContent = I.headline; head.classList.remove('typewriter');
+          I.bullets.forEach((b, k) => setTimeout(() => list.insertAdjacentHTML('beforeend', '<li style="animation:pop .3s ease">' + b + '</li>'), 250 * (k + 1)));
+          setTimeout(() => { CC.$('#ai-actions').innerHTML = '<span class="small muted">Suggested next steps:</span>' + I.actions.map(a => '<span class="badge primary plain">' + a + '</span>').join(''); }, 250 * (I.bullets.length + 1));
+        }
+      }, 18);
+    }
+    typeOut();
+    CC.$('#ai-regen').addEventListener('click', typeOut);
 
     // Headline tiles
     const A = HR.agg(C);

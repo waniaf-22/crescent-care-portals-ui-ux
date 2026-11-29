@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospitals — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
+</head>
+<body data-portal="member" data-page="hospitals" data-title="Hospitals">
+<main id="page">
+  <div class="page-head">
+    <div><h1 data-i18n>Find a hospital</h1><p>Panel hospitals and labs near you. Cashless means no payment at the desk: just show your digital card.</p></div>
+    <button class="btn" id="locate"></button>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg" id="type">
+      <button data-v="" class="active">All</button><button data-v="hospital">Hospitals</button><button data-v="lab">Labs</button>
+    </div>
+    <label class="check"><input type="checkbox" id="cashless" checked> <span data-i18n>Cashless</span></label>
+    <label class="check"><input type="checkbox" id="open"> <span data-i18n>Open now</span></label>
+    <select class="input" id="spec" style="width:auto"></select>
+    <div class="input-group grow"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" id="q" placeholder="Search by name or area"></div>
+  </div>
+
+  <div class="map-layout">
+    <div class="map-box" id="map"></div>
+    <div>
+      <div class="row between mb-8"><strong id="count"></strong><span class="small muted" id="from"></span></div>
+      <div class="hosp-list" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const f = CC.fmt, H = Member.HOSPITALS;
+    let me = Object.assign({}, Member.HOME), type = CC.qs('type') || '', active = null;
+    const B = { n: 31.565, s: 31.355, w: 74.155, e: 74.435 }, W = 1000, HGT = 900;
+    const px = p => [(p.lng - B.w) / (B.e - B.w) * W, (B.n - p.lat) / (B.n - B.s) * HGT];
+    const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + px({ lat: p[0], lng: p[1] }).map(v => v.toFixed(1)).join(' ')).join(' ');
+
+    CC.$('#locate').innerHTML = CC.icon('navigation', 'ic-sm') + 'Use my location';
+    CC.$$('#type button').forEach(b => b.classList.toggle('active', b.dataset.v === type));
+    const specs = Array.from(new Set(H.flatMap(h => h.specialties))).sort();
+    CC.$('#spec').innerHTML = '<option value="">All specialties</option>' + specs.map(s => `<option>${s}</option>`).join('');
+
+    function base() {
+      const roads = [
+        [[31.565, 74.326], [31.52, 74.333], [31.47, 74.343], [31.40, 74.36], [31.355, 74.372]],        // Ferozepur Road
+        [[31.535, 74.333], [31.515, 74.347], [31.500, 74.356]],                                       // Main Boulevard Gulberg
+        [[31.535, 74.312], [31.49, 74.27], [31.45, 74.22], [31.42, 74.18]],                            // Multan Road
+        [[31.50, 74.37], [31.48, 74.395], [31.46, 74.435]],                                            // DHA
+        [[31.525, 74.36], [31.52, 74.40], [31.515, 74.435]],                                           // Cantt
+        [[31.48, 74.33], [31.47, 74.30], [31.465, 74.26]]                                              // Johar Town
+      ];
+      const ring = [[31.565, 74.43], [31.50, 74.43], [31.44, 74.41], [31.39, 74.33], [31.40, 74.25], [31.44, 74.20], [31.50, 74.175], [31.565, 74.19]];
+      const canal = [[31.565, 74.292], [31.545, 74.312], [31.525, 74.328], [31.505, 74.338], [31.485, 74.352], [31.46, 74.375], [31.43, 74.405], [31.41, 74.435]];
+      const labels = [['Gulberg', 31.522, 74.352], ['DHA', 31.472, 74.405], ['Model Town', 31.478, 74.318], ['Johar Town', 31.462, 74.262], ['Shadman', 31.548, 74.322],
+        ['Garden Town', 31.500, 74.318], ['Cantt', 31.528, 74.395], ['Iqbal Town', 31.515, 74.275], ['Bahria Town', 31.365, 74.19]];
+      const park = (lat, lng, r) => { const [x, y] = px({ lat, lng }); return `<circle class="map-park" cx="${x}" cy="${y}" r="${r}"/>`; };
+      return `<rect class="map-land" width="${W}" height="${HGT}"/>` + park(31.548, 74.336, 40) + park(31.482, 74.322, 28) + park(31.44, 74.30, 34) +
+        `<path class="map-road major" d="${path(ring)}"/>` + roads.map(r => `<path class="map-road" stroke-width="4" d="${path(r)}"/>`).join('') +
+        `<path class="map-water" d="${path(canal)}"/>` +
+        labels.map(([t, la, ln]) => { const [x, y] = px({ lat: la, lng: ln }); return `<text class="map-label" x="${x}" y="${y}" text-anchor="middle">${t}</text>`; }).join('');
+    }
+
+    function filtered() {
+      const q = CC.$('#q').value, cash = CC.$('#cashless').checked, open = CC.$('#open').checked, spec = CC.$('#spec').value;
+      return H.filter(h => (!type || h.type === type) && (!cash || h.cashless) && (!open || Member.isOpen(h)) && (!spec || h.specialties.includes(spec)) &&
+        (CC.has(h.name, q) || CC.has(h.area, q))).map(h => Object.assign({ km: Member.distanceKm(me, h) }, h)).sort((a, b) => a.km - b.km);
+    }
+    function render() {
+      const list = filtered();
+      const [mx, my] = px(me);
+      const pins = list.map(h => {
+        const [x, y] = px(h), col = h.type === 'lab' ? '#0ea5e9' : '#ef4444';
+        return `<g class="pin ${h.id === active ? 'active' : ''}" data-id="${h.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${f.esc(h.name)}</title>
+          <path class="pin-body" fill="${h.cashless ? col : '#94a3b8'}" d="M0 0 C-4 -8 -13 -13 -13 -22 A13 13 0 1 1 13 -22 C13 -13 4 -8 0 0Z"/>
+          <circle cx="0" cy="-22" r="5" fill="#fff"/></g>`;
+      }).join('');
+      const inView = me.lat < B.n && me.lat > B.s && me.lng > B.w && me.lng < B.e;
+      CC.$('#map').innerHTML = `<svg viewBox="0 0 ${W} ${HGT}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of panel hospitals">${base()}
+        ${inView ? `<circle class="me-pulse" cx="${mx}" cy="${my}" r="14"/><circle class="me-dot" cx="${mx}" cy="${my}" r="9"/>` : ''}${pins}</svg>
+        <div class="row small" style="position:absolute;left:12px;bottom:12px;gap:12px;background:var(--surface);padding:6px 10px;border-radius:8px;box-shadow:var(--shadow)">
+          <span class="row" style="gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block"></i>Hospital</span>
+          <span class="row" style="gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:#0ea5e9;display:inline-block"></i>Lab</span>
+          <span class="row" style="gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block"></i>Not cashless</span>
+          <span class="row" style="gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block"></i>You</span></div>`;
+      CC.$('#count').textContent = list.length + ' places';
+      CC.$('#from').textContent = 'Distances from: ' + me.label;
+      CC.$('#list').innerHTML = list.length ? list.map(h => {
+        const open = Member.isOpen(h);
+        return `<div class="hosp ${h.id === active ? 'active' : ''}" data-id="${h.id}">
+          <div class="h-top"><div><strong>${f.esc(h.name)}</strong><div class="small muted">${h.type === 'lab' ? 'Lab' : 'Hospital'} · ${h.area} · <span style="color:#f59e0b">★</span> ${h.rating}</div></div><span class="h-dist">${h.km.toFixed(1)} km</span></div>
+          <div class="h-tags">${h.cashless ? CC.badge(CC.t('Cashless'), 'success') : CC.badge('Reimbursement only', '')}${CC.badge(open ? (h.hours === '24/7' ? 'Open 24/7' : 'Open · ' + h.hours) : 'Closed · ' + h.hours, open ? 'info' : 'danger')}
+            ${h.specialties.slice(0, 3).map(s => '<span class="badge plain">' + s + '</span>').join('')}</div>
+          <div class="h-actions"><a class="btn sm" href="tel:${h.phone.replace(/[^0-9+]/g, '')}">${CC.icon('phone', 'ic-sm')}${CC.t('Call')}</a>
+            <a class="btn sm primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}">${CC.icon('navigation', 'ic-sm')}${CC.t('Directions')}</a>
+            <a class="btn sm ghost" href="card.html">${CC.icon('qr', 'ic-sm')}Card</a></div></div>`;
+      }).join('') : '<div class="empty-state">' + CC.icon('map-pin') + '<div>No places match these filters</div></div>';
+    }
+    function select(id) {
+      active = id; render();
+      const el = CC.$('#list [data-id="' + id + '"]'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    CC.$('#map').addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) select(g.dataset.id); });
+    CC.$('#list').addEventListener('click', e => { if (e.target.closest('a')) return; const c = e.target.closest('.hosp'); if (c) select(c.dataset.id); });
+    CC.$('#type').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; type = b.dataset.v; CC.$$('#type button').forEach(x => x.classList.toggle('active', x === b)); render(); });
+    ['#cashless', '#open', '#spec'].forEach(s => CC.$(s).addEventListener('change', render));
+    CC.$('#q').addEventListener('input', render);
+    CC.$('#locate').addEventListener('click', () => {
+      if (!navigator.geolocation) return CC.toast('Location is not available in this browser', 'info');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (Member.distanceKm(p, Member.HOME) > 60) { CC.toast('You seem to be outside Lahore, so distances stay from your office', 'info'); return; }
+        me = Object.assign(p, { label: 'Your current location' }); render(); CC.toast('Showing places nearest to you');
+      }, () => CC.toast('Location permission was not given', 'info'), { timeout: 8000 });
+    });
+    render();
+  }
+</script>
+</body>
+</html>

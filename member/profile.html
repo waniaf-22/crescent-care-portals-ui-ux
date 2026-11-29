@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profile — Member Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="member" data-page="profile" data-title="Profile">
 <main id="page">
@@ -28,7 +32,7 @@
       <!-- Policy details -->
       <section class="card">
         <div class="card-head">
-          <h3>Policy details</h3>
+          <h3 data-i18n>Policy details</h3>
           <select class="input" id="policy" style="max-width:340px"></select>
         </div>
         <div class="card-body"><div class="kv" id="policy-kv"></div></div>
@@ -36,7 +40,7 @@
 
       <!-- Dependents -->
       <section class="card">
-        <div class="card-head"><h3>Dependents</h3><span class="muted small" id="dep-count"></span></div>
+        <div class="card-head"><h3 data-i18n>Dependents</h3><span class="muted small" id="dep-count"></span></div>
         <div class="card-body" id="deps"></div>
       </section>
     </div>

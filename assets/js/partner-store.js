@@ -90,6 +90,11 @@
     // --- AGI ---
     for (let i = 0; i < 20; i++) mk('AGI', i < 14 ? 'FND-AGI-01' : 'FND-AGI-02', 'pending_review');
     claims[3].financeIssue = 'Payee account details not verified by finance';
+    // a likely duplicate: same member, payee and almost the same amount, two days apart
+    const orig = claims.find(c => c.status === 'pending_review' && c.type === 'cashless' && !c.financeIssue);
+    const dup = mk('AGI', orig.pool, 'pending_review', { received: new Date(new Date(orig.received).getTime() + 2 * 864e5).toISOString() });
+    Object.assign(dup, { type: orig.type, clientType: orig.clientType, client: orig.client, member: orig.member, policy: orig.policy, payeeType: orig.payeeType, payee: orig.payee,
+      claimed: orig.claimed, deductions: [], approved: Math.round(orig.approved * 1.02 / 100) * 100 });
 
     // two claims returned earlier and resubmitted as version 2
     [0, 1].forEach(i => {
@@ -200,12 +205,17 @@
     partners[0].pools[1].balance = promised('FND-AGI-02') + 2800000;
     partners[1].pools[0].balance = promised('FND-SLI-01') + 3000000;
 
-    return { partners, users, claims, proposals, bridges, seq: { proposal: 1040, bridge: 220 }, updatedAt: NOW.toISOString() };
+    return { v: 2, partners, users, claims, proposals, bridges, seq: { proposal: 1040, bridge: 220 }, updatedAt: NOW.toISOString() };
   }
 
   /* ---------------- Persistence ---------------- */
   let S = null;
-  function load() { S = CC.store.get(KEY, null) || seed(); if (!CC.store.get(KEY, null)) save(); return S; }
+  function load() {
+    const saved = CC.store.get(KEY, null);
+    S = saved && saved.v === 2 ? saved : seed();
+    if (S !== saved) save();
+    return S;
+  }
   function save() { S.updatedAt = new Date().toISOString(); CC.store.set(KEY, S); }
   function reset() { S = seed(); save(); }
   function nowIso() { return new Date().toISOString(); }
@@ -251,6 +261,42 @@
     return c.status === stage;
   }
   const isLatest = c => !S.claims.some(x => x.id === c.id && x.version > c.version);
+
+  /* ---------------- Fraud flags ----------------
+     duplicate: same member + payee, approved amount within 5%, received within 30 days
+     outlier:   approved amount more than 2 standard deviations above the insurer's average for that claim type */
+  const OPEN_FOR_FLAGS = ['pending_review', 'pending_approval', 'bridge_funding', 'approved'];
+  function flags(c) {
+    const out = [];
+    if (!c || c.status === 'cancelled' || c.status === 'superseded') return out;
+    const peers = S.claims.filter(x => x.partner === c.partner && x.id !== c.id && x.status !== 'superseded' && x.status !== 'cancelled');
+    const dup = peers.find(x => x.member === c.member && x.payee === c.payee && Math.abs(x.approved - c.approved) <= c.approved * 0.05 &&
+      Math.abs(new Date(x.received) - new Date(c.received)) <= 30 * 864e5);
+    if (dup) out.push({ kind: 'duplicate', label: 'Possible duplicate', note: 'Similar to ' + dup.id + ' (same member and payee, ' + CC.fmt.money(dup.approved) + ', received ' + CC.fmt.date(dup.received) + ')', other: dup.key });
+    const same = S.claims.filter(x => x.partner === c.partner && x.type === c.type && x.status !== 'superseded').map(x => x.approved);
+    const mean = same.reduce((a, b) => a + b, 0) / same.length;
+    const sd = Math.sqrt(same.reduce((a, b) => a + (b - mean) ** 2, 0) / same.length);
+    if (c.approved > mean + 2 * sd) out.push({ kind: 'outlier', label: 'High cost', note: CC.fmt.money(c.approved) + ' is ' + (c.approved / mean).toFixed(1) + '× the average ' + c.type + ' claim (' + CC.fmt.money(mean) + ')' });
+    return out;
+  }
+  function flagged(partnerCode) { return claimsOf(partnerCode).filter(c => OPEN_FOR_FLAGS.includes(c.status) && isLatest(c) && flags(c).length); }
+
+  /* ---------------- Pool forecast ----------------
+     Average daily approvals from the pool over the last 30 days → days until "free for new approvals" reaches zero. */
+  function forecast(partnerCode, poolCode) {
+    const F = poolFigures(partnerCode, poolCode);
+    const now = Date.now() > NOW.getTime() ? new Date() : NOW;
+    const since = now.getTime() - 30 * 864e5;
+    const recent = claimsOf(partnerCode).filter(c => c.source === 'pool' && c.decidedAt && new Date(c.decidedAt).getTime() >= since && (!poolCode || c.pool === poolCode));
+    const queue = F.pendingReview + sumApproved(claimsOf(partnerCode).filter(c => c.status === 'pending_approval' && (!poolCode || c.pool === poolCode)));
+    // recent pace, or the waiting queue decided over the next 14 days, whichever is higher
+    const perDay = Math.max(sumApproved(recent) / 30, queue / 14);
+    const days = perDay > 0 ? Math.max(0, Math.floor(F.free / perDay)) : null;
+    const series = [];
+    for (let d = 0; d <= 30; d += 3) series.push(Math.round(F.free - perDay * d));
+    const runsOut = days !== null ? new Date(now.getTime() + days * 864e5) : null;
+    return { perDay, days, runsOut, series, queue, free: F.free, coversQueue: F.free >= queue };
+  }
 
   /* ---------------- Permissions ---------------- */
   const can = {
@@ -469,7 +515,7 @@
   global.PStore = {
     ROLES, STATUS, STAGES, BRIDGE_STATUS, DECISIONS, RETURN_REASONS, MIN,
     get state() { return S; }, load, reset, save,
-    claim, partner, pool, claimsOf, poolFigures, pipeline, inStage, isLatest, sumApproved, proposal, bridge, canTakeOff, can,
+    claim, partner, pool, claimsOf, poolFigures, pipeline, flags, flagged, forecast, inStage, isLatest, sumApproved, proposal, bridge, canTakeOff, can,
     decide, approveProposal, rejectProposal, withdrawProposal, selectBridge, takeOff,
     addPartner, addPool, setPartnerStatus, sync, saveUser, signIn
   };

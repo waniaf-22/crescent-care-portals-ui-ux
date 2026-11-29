@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Claims — Member Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="member" data-page="claims" data-title="My Claims">
 <main id="page">
@@ -13,11 +17,21 @@
     <select class="input" id="policy" style="max-width:340px"></select>
   </div>
 
+  <!-- Claim tracker -->
+  <section class="card mb-16" id="trackers">
+    <div class="card-head"><div><h3 data-i18n>Claims in progress</h3><p>Follow each claim like a delivery, from submission to money in your account.</p></div><span class="badge info" id="track-count"></span></div>
+    <div id="track-list"></div>
+  </section>
+
   <!-- Claim form -->
   <section class="card mb-16">
     <div class="card-head">
-      <div><h3>New reimbursement claim</h3><p>Claimant: <strong id="claimant"></strong></p></div>
-      <button class="btn primary" id="add-claim"></button>
+      <div><h3 data-i18n>New reimbursement claim</h3><p>Claimant: <strong id="claimant"></strong></p></div>
+      <div class="row">
+        <button class="btn soft" id="snap" type="button"></button>
+        <button class="btn primary" id="add-claim"></button>
+        <input type="file" id="snap-file" accept="image/*" capture="environment" class="hidden">
+      </div>
     </div>
     <form class="card-body hidden" id="claim-form" novalidate>
       <div class="field mb-16"><label>Claimant name</label><input class="input" id="claimant-input" readonly style="max-width:360px"></div>
@@ -40,8 +54,8 @@
   </section>
 
   <div class="tabs" data-tabs="claims">
-    <button data-tab="submitted" class="active">Submitted <span class="tab-count" id="c-sub">0</span></button>
-    <button data-tab="processed">Processed <span class="tab-count" id="c-proc">0</span></button>
+    <button data-tab="submitted" class="active"><span data-i18n>Submitted</span> <span class="tab-count" id="c-sub">0</span></button>
+    <button data-tab="processed"><span data-i18n>Processed</span> <span class="tab-count" id="c-proc">0</span></button>
   </div>
 
   <!-- Submitted -->
@@ -89,7 +103,66 @@
     CC.$('#claimant-input').value = P.name;
     CC.$('#add-claim').innerHTML = CC.icon('plus') + 'Add Claim';
     CC.$('#add-row').innerHTML = CC.icon('plus', 'ic-sm') + 'Add document';
-    CC.$('#submit-claim').innerHTML = CC.icon('send') + 'Submit Claim';
+    CC.$('#submit-claim').innerHTML = CC.icon('send') + CC.t('Submit Claim');
+    CC.$('#snap').innerHTML = CC.icon('camera') + CC.t('Snap receipt');
+
+    /* ---------- Claim tracker ---------- */
+    function renderTrackers() {
+      const subs = Member.submitted().map(c => Member.trackerHtml(c, c.ref + ' · ' + f.money(c.amount), (Member.policy(c.policyNo) || {}).type + ' · submitted ' + f.date(c.date) + ' · ' + c.docs.length + ' document(s)'));
+      const appr = M.processed.filter(c => c.status === 'Valid Claim').map(c => Member.trackerHtml(c, c.claimNo + ' · ' + f.money(c.payable), c.patient + ' (' + c.relation + ') · ' + c.serviceCode + ' · ' + f.date(c.date)));
+      const all = appr.concat(subs);
+      CC.$('#track-count').textContent = all.length + ' in progress';
+      CC.$('#track-list').innerHTML = all.join('') || '<div class="empty-state small">No claims in progress</div>';
+    }
+    renderTrackers();
+
+    /* ---------- Snap a receipt (simulated text recognition) ---------- */
+    const MERCHANTS = ['Greenview Medical Centre', 'Northpoint Diagnostics', 'City Lab Network', 'Wellness Pharmacy', 'Cantt Family Clinic'];
+    CC.$('#snap').addEventListener('click', () => CC.$('#snap-file').click());
+    CC.$('#snap-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const seed = file.size + file.name.length;
+      const found = {
+        merchant: MERCHANTS[seed % MERCHANTS.length],
+        amount: Math.round(((seed % 9500) + 1200) / 50) * 50,
+        date: new Date(Date.now() - 864e5 * (1 + seed % 4)),
+        type: /lab|report/i.test(file.name) ? 'Lab Report' : /rx|prescri/i.test(file.name) ? 'Prescription' : 'Invoice'
+      };
+      const m = CC.modal({
+        title: CC.icon('sparkles') + ' Reading your receipt', size: 'lg', actions: [],
+        body: `<div class="scan-box" id="sb"><img src="${url}" alt="Receipt"><div class="scan-line"></div></div>
+          <div class="mt-16" id="sr"><div class="row muted"><span class="typing-dots"><span></span><span></span><span></span></span> Finding the amount, date and hospital…</div></div>`
+      });
+      const sb = CC.$('#sb', m.el);
+      [[18, 10, 60, 9], [12, 70, 40, 7], [55, 82, 35, 8]].forEach((b, i) => setTimeout(() => {
+        const d = document.createElement('div'); d.className = 'scan-hl';
+        Object.assign(d.style, { left: b[0] + '%', top: b[1] + '%', width: b[2] + '%', height: b[3] + '%' }); sb.appendChild(d);
+      }, 500 + i * 500));
+      setTimeout(() => {
+        const line = CC.$('.scan-line', m.el); if (line) line.remove();
+        m.setTitle(CC.icon('check-circle') + ' Receipt read');
+        CC.$('#sr', m.el).innerHTML = `<div class="extracted">
+            <div><span>Hospital / pharmacy</span><strong>${found.merchant}</strong><em>98% sure</em></div>
+            <div><span>Date</span><strong>${f.date(found.date)}</strong><em>96% sure</em></div>
+            <div><span>Total amount</span><strong>${f.money(found.amount)}</strong><em>99% sure</em></div>
+            <div><span>Document type</span><strong>${found.type}</strong><em>94% sure</em></div></div>
+          <p class="small muted mt-8">Check the details before submitting. You can change anything in the form.</p>`;
+        m.setActions([{ label: 'Retake', onClick: mm => { mm.close(); CC.$('#snap-file').value = ''; CC.$('#snap-file').click(); } },
+          { label: CC.icon('check', 'ic-sm') + 'Use these details', cls: 'primary', onClick: mm => {
+            mm.close();
+            form.classList.remove('hidden'); CC.$('#add-claim').classList.add('hidden'); resetForm();
+            const row = CC.$('.doc-row', rows);
+            row.querySelector('select').value = found.type;
+            try { const dt = new DataTransfer(); dt.items.add(file); row.querySelector('input[type=file]').files = dt.files; } catch (err) { /* older browsers: user re-attaches */ }
+            CC.$('#amount').value = found.amount;
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            CC.toast('Form filled from your receipt. Add any other documents, then submit.');
+          } }]);
+      }, 2300);
+      e.target.value = '';
+    });
 
     /* ---------- Claim form ---------- */
     const form = CC.$('#claim-form'), rows = CC.$('#doc-rows');
@@ -125,6 +198,7 @@
       Member.addSubmitted({ id: ref, ref, policyNo: sel.value, date: new Date().toISOString(), amount, docs: docs.map(d => ({ type: d.type, name: d.file.name })) });
       form.classList.add('hidden'); CC.$('#add-claim').classList.remove('hidden');
       CC.toast('Claim submitted. Reference ' + ref);
+      renderTrackers();
       CC.activateTab('claims', 'submitted');
       renderLists();
     });
@@ -171,7 +245,7 @@
       const groups = DOC_TYPES.map(t => [t, r.docs.filter(d => d.type === t)]).filter(g => g[1].length);
       CC.modal({
         title: 'Submitted claim', subtitle: r.ref, size: 'lg',
-        body: `<div class="kv"><div><span>National ID</span><strong>${P.cnic}</strong></div><div><span>Policy number</span><strong>${r.policyNo}</strong></div>
+        body: `<div class="card mb-16" style="box-shadow:none">${Member.trackerHtml(r, 'Progress', 'Reference ' + r.ref)}</div><div class="kv"><div><span>National ID</span><strong>${P.cnic}</strong></div><div><span>Policy number</span><strong>${r.policyNo}</strong></div>
           <div><span>Reference</span><strong>${r.ref}</strong></div><div><span>Date</span><strong>${f.datetime(r.date)}</strong></div><div><span>Claim amount</span><strong>${f.money(r.amount)}</strong></div></div>
           ${groups.map(([t, list]) => `<div class="section-title mt-24">${t}s</div><ul class="list-plain file-list">${list.map(d =>
             `<li>${CC.icon('file')}<span class="grow">${f.esc(d.name)}</span><button class="btn sm icon ghost" data-dl="${f.esc(d.name)}" aria-label="Download">${CC.icon('download', 'ic-sm')}</button></li>`).join('')}</ul>`).join('')}`

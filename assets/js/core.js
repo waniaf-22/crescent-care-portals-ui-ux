@@ -64,6 +64,30 @@
     trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
     inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
     sort: '<path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    smartphone: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+    camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    'map-pin': '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    navigation: '<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    mic: '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+    'mic-off': '<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/>',
+    'video-off': '<path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/>',
+    'phone-off': '<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/>',
+    sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h7"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+    maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+    'trending-down': '<polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>',
+    palette: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/>',
+    'play-circle': '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
     help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
   };
   function icon(name, cls) {
@@ -132,7 +156,7 @@
   const PORTALS = {
     member: {
       name: 'Member Portal', login: 'login.html',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['profile', 'Profile', 'user'], ['utilization', 'Utilization', 'pie'], ['claims', 'My Claims', 'file-text']]
+      nav: [['dashboard', 'Dashboard', 'grid'], ['card', 'My Card', 'card'], ['family', 'Family', 'heart'], ['utilization', 'Utilization', 'pie'], ['claims', 'My Claims', 'file-text'], ['hospitals', 'Hospitals', 'map-pin'], ['doctor', 'Doctor Online', 'video'], ['profile', 'Profile', 'user']]
     },
     hr: {
       name: 'HR Portal', login: '../member/login.html?as=hr',
@@ -149,15 +173,100 @@
     }
   };
 
+  /* ---------------- Preferences: theme, language, brand ---------------- */
+  const ROOT = (document.currentScript && document.currentScript.src || '').replace(/assets\/js\/core\.js.*$/, '');
+  const BRANDS = [
+    { id: 'crescent', name: 'Crescent Care', mark: 'CC', color: null },
+    { id: 'nimbus', name: 'Nimbus Textiles', mark: 'NT', color: '#0e7490' },
+    { id: 'orbit', name: 'Orbit Logistics', mark: 'OL', color: '#ea580c' },
+    { id: 'kestrel', name: 'Kestrel Pharma', mark: 'KP', color: '#be123c' },
+    { id: 'summit', name: 'Summit Foods', mark: 'SF', color: '#15803d' }
+  ];
+  const prefs = {
+    get theme() { return store.get('cc.theme', 'light'); },
+    get lang() { return store.get('cc.lang', 'en'); },
+    get brand() { return BRANDS.find(b => b.id === store.get('cc.brand', 'crescent')) || BRANDS[0]; }
+  };
+  function applyPrefs() {
+    const html = document.documentElement;
+    html.dataset.theme = prefs.theme;
+    html.lang = prefs.lang === 'ur' ? 'ur' : 'en';
+    html.dir = prefs.lang === 'ur' ? 'rtl' : 'ltr';
+    const b = prefs.brand;
+    if (document.body) {
+      if (b.color) document.body.style.setProperty('--primary', b.color); else document.body.style.removeProperty('--primary');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e';
+    }
+  }
+  function setPref(k, v) {
+    store.set('cc.' + k, v);
+    applyPrefs();
+    if (k === 'theme') document.dispatchEvent(new CustomEvent('themechange')); else location.reload();
+  }
+
+  /* Urdu dictionary: English text → Urdu. Anything missing stays in English. */
+  const UR = {
+    'Dashboard': 'ڈیش بورڈ', 'My Card': 'میرا کارڈ', 'Family': 'خاندان', 'Utilization': 'استعمال', 'My Claims': 'میرے کلیمز',
+    'Hospitals': 'ہسپتال', 'Doctor Online': 'آن لائن ڈاکٹر', 'Profile': 'پروفائل', 'Log out': 'لاگ آؤٹ',
+    'Reports': 'رپورٹس', 'Downloads': 'ڈاؤن لوڈز', 'Approval': 'منظوری', 'Bills': 'بلز', 'Overview': 'جائزہ', 'Claims': 'کلیمز',
+    'Approvals': 'منظوریاں', 'Bridge funding': 'برج فنڈنگ', 'Partners': 'پارٹنرز', 'Users': 'صارفین', 'Claim details': 'کلیم کی تفصیل',
+    'Member Portal': 'ممبر پورٹل', 'HR Portal': 'ایچ آر پورٹل', 'Provider Portal': 'پرووائیڈر پورٹل', 'Partner Portal': 'پارٹنر پورٹل',
+    'Good morning': 'صبح بخیر', 'Good afternoon': 'سہ پہر بخیر', 'Good evening': 'شام بخیر',
+    'Notifications': 'اطلاعات', 'Mark all read': 'سب پڑھ لیا', 'No new notifications': 'کوئی نئی اطلاع نہیں',
+    'My insurance cards': 'میرے انشورنس کارڈز', 'Profile summary': 'پروفائل کا خلاصہ', 'Claims summary': 'کلیمز کا خلاصہ',
+    'Utilization summary': 'استعمال کا خلاصہ', 'Recent claims': 'حالیہ کلیمز', 'Available limits': 'دستیاب حدود', 'For you': 'آپ کے لیے',
+    'Family members': 'اہلِ خانہ', 'More Details': 'مزید تفصیل', 'View Claims': 'کلیمز دیکھیں', 'Submit Claim': 'کلیم جمع کریں',
+    'Add Claim': 'نیا کلیم', 'Snap receipt': 'رسید کی تصویر لیں', 'Claims in progress': 'زیرِ کارروائی کلیمز', 'Submitted': 'جمع شدہ',
+    'Processed': 'مکمل شدہ', 'Find a hospital': 'ہسپتال تلاش کریں', 'Book a consultation': 'مشورہ بُک کریں', 'Show at hospital': 'ہسپتال میں دکھائیں',
+    'Add to phone': 'فون میں شامل کریں', 'Download card': 'کارڈ ڈاؤن لوڈ کریں', 'Share': 'شیئر کریں', 'Ask Crescent': 'کریسنٹ سے پوچھیں',
+    'Policy details': 'پالیسی کی تفصیل', 'Dependents': 'زیرِ کفالت افراد', 'Individual statistics': 'انفرادی اعداد و شمار',
+    'Cover left': 'باقی کوریج', 'Reminders': 'یاد دہانیاں', 'Upcoming consultations': 'آنے والی مشاورت', 'Your family': 'آپ کا خاندان',
+    'Tap the card to flip it': 'کارڈ پلٹنے کے لیے اس پر ٹیپ کریں', 'New reimbursement claim': 'نیا ری ایمبرسمنٹ کلیم',
+    'Our doctors': 'ہمارے ڈاکٹرز', 'Nearby': 'قریب ترین', 'Open now': 'ابھی کھلا ہے', 'Cashless': 'کیش لیس', 'Directions': 'راستہ',
+    'Call': 'کال کریں', 'Book': 'بُک کریں', 'Start guided tour': 'رہنمائی کا دورہ شروع کریں', 'Demo controls': 'ڈیمو کنٹرولز'
+  };
+  function t(s) { return prefs.lang === 'ur' && UR[s] ? UR[s] : s; }
+  function applyI18n(root) {
+    if (prefs.lang !== 'ur') return;
+    (root || document).querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n || el.textContent.trim();
+      el.dataset.i18n = key;
+      if (UR[key]) el.textContent = UR[key];
+    });
+  }
+
+  /* Installable app (PWA) */
+  let installEvent = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; document.dispatchEvent(new CustomEvent('installable')); });
+  function canInstall() { return !!installEvent; }
+  function install() {
+    if (!installEvent) return false;
+    installEvent.prompt();
+    installEvent.userChoice.finally(() => { installEvent = null; });
+    return true;
+  }
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && ROOT) {
+    window.addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js').catch(() => {}));
+  }
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      if (document.querySelector('script[src="' + src + '"]')) return res();
+      const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.body.appendChild(s);
+    });
+  }
+
   function greeting() {
     const h = new Date().getHours();
-    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return t(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
   }
 
   /* ---------------- App shell ----------------
      Usage: <body data-portal="member" data-page="dashboard" data-title="Dashboard">
             <main id="page"> ...page content... </main>
-     The shell wraps #page with sidebar + top bar. */
+     The shell wraps #page with sidebar + top bar.
+     opts: sideOrg, sideFoot, navCounts, topRight, menuItems, guard,
+           notifications(user) → [{ id, icon, tone, title, text, href, at }] */
   function initShell(opts) {
     opts = opts || {};
     const body = document.body;
@@ -171,6 +280,7 @@
     const navItems = (portalKey === 'partner' && user.role === 'portal_admin') ? portal.adminNav : portal.nav;
     if (opts.guard && !opts.guard(user)) { location.replace(navItems[0][0] + '.html'); return null; }
 
+    const brand = prefs.brand;
     const pageEl = document.getElementById('page');
     const app = document.createElement('div');
     app.className = 'app';
@@ -178,33 +288,40 @@
     const sideOrg = opts.sideOrg ? '<div class="side-org">' + opts.sideOrg(user) + '</div>' : '';
     const counts = opts.navCounts ? opts.navCounts(user) : {};
     const navHtml = navItems.map(([id, label, ic]) =>
-      '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '">' + icon(ic) + '<span>' + label + '</span>' +
+      '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '">' + icon(ic) + '<span>' + t(label) + '</span>' +
       (counts[id] ? '<span class="count">' + counts[id] + '</span>' : '') + '</a>').join('');
 
+    const notes = opts.notifications ? opts.notifications(user) : null;
+    const readKey = 'cc.read.' + portalKey;
     const menuExtra = opts.menuItems ? opts.menuItems(user) : '';
     app.innerHTML =
       '<aside class="sidebar" id="sidebar">' +
-        '<div class="brand"><div class="brand-mark">CC</div><div class="brand-text"><strong>Crescent Care</strong><span>' + portal.name + '</span></div></div>' +
+        '<div class="brand"><div class="brand-mark">' + brand.mark + '</div><div class="brand-text"><strong>' + fmt.esc(brand.name) + '</strong><span>' + t(portal.name) + '</span></div></div>' +
         sideOrg +
         '<nav class="nav">' + navHtml + '</nav>' +
         '<div class="side-foot">' +
           (opts.sideFoot ? opts.sideFoot(user) : '') +
-          '<button class="btn ghost" data-logout>' + icon('logout') + 'Log out</button>' +
+          '<button class="btn ghost" data-logout>' + icon('logout') + t('Log out') + '</button>' +
         '</div>' +
       '</aside>' +
       '<div class="backdrop" data-close-nav></div>' +
       '<div class="main">' +
         '<header class="topbar">' +
           '<button class="btn icon ghost menu-btn" data-open-nav aria-label="Open menu">' + icon('menu') + '</button>' +
-          '<div class="titles"><div class="greet">' + greeting() + ', ' + fmt.esc(user.firstName || user.name) + '</div><div class="page-title">' + fmt.esc(title) + '</div></div>' +
+          '<div class="titles"><div class="greet">' + greeting() + ', ' + fmt.esc(user.firstName || user.name) + '</div><div class="page-title">' + fmt.esc(t(title)) + '</div></div>' +
           '<div class="spacer"></div>' +
           (opts.topRight ? opts.topRight(user) : '') +
+          '<button class="btn icon ghost hidden" data-install title="Install app" aria-label="Install app">' + icon('smartphone') + '</button>' +
+          '<button class="btn icon ghost top-lang" data-lang title="اردو / English" aria-label="Change language">' + (prefs.lang === 'ur' ? 'EN' : 'اردو') + '</button>' +
+          '<button class="btn icon ghost" data-theme-toggle title="Dark / light mode" aria-label="Toggle dark mode">' + icon(prefs.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
+          (notes ? '<div class="account notif"><button class="btn icon ghost" data-notif aria-label="Notifications">' + icon('bell') + '<span class="dot-count hidden" id="notif-count"></span></button>' +
+            '<div class="menu notif-menu" id="notif-menu"></div></div>' : '') +
           '<div class="account">' +
             '<button data-account aria-label="Account menu"><span class="avatar">' + fmt.initials(user.name) + '</span>' + icon('chevron-down', 'ic-sm') + '</button>' +
             '<div class="menu" id="account-menu">' +
               '<div class="menu-head"><strong>' + fmt.esc(user.name) + '</strong><span class="muted small">' + fmt.esc(user.subtitle || '') + '</span></div>' +
               menuExtra +
-              '<button class="menu-item danger" data-logout>' + icon('logout') + 'Log out</button>' +
+              '<button class="menu-item danger" data-logout>' + icon('logout') + t('Log out') + '</button>' +
             '</div>' +
           '</div>' +
         '</header>' +
@@ -214,25 +331,78 @@
     pageEl.parentNode.insertBefore(app, pageEl);
     app.querySelector('#content').appendChild(pageEl);
     if (!document.querySelector('.toasts')) {
-      const t = document.createElement('div'); t.className = 'toasts'; document.body.appendChild(t);
+      const tt = document.createElement('div'); tt.className = 'toasts'; document.body.appendChild(tt);
     }
 
     // interactions
+    const menus = Array.from(app.querySelectorAll('.menu'));
     const menu = app.querySelector('#account-menu');
-    app.querySelector('[data-account]').addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('open'); });
-    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('open'); });
+    app.querySelector('[data-account]').addEventListener('click', e => {
+      e.stopPropagation();
+      menus.forEach(m => { if (m !== menu) m.classList.remove('open'); });
+      menu.classList.toggle('open');
+    });
+    document.addEventListener('click', e => { menus.forEach(m => { if (!m.contains(e.target)) m.classList.remove('open'); }); });
     app.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', () => {
       session.clear(portalKey);
       location.href = portal.login;
     }));
     app.querySelector('[data-open-nav]').addEventListener('click', () => body.classList.add('nav-open'));
     app.querySelector('[data-close-nav]').addEventListener('click', () => body.classList.remove('nav-open'));
+    app.querySelector('[data-lang]').addEventListener('click', () => setPref('lang', prefs.lang === 'ur' ? 'en' : 'ur'));
+    const themeBtn = app.querySelector('[data-theme-toggle]');
+    themeBtn.addEventListener('click', () => setPref('theme', prefs.theme === 'dark' ? 'light' : 'dark'));
+    document.addEventListener('themechange', () => { themeBtn.innerHTML = icon(prefs.theme === 'dark' ? 'sun' : 'moon'); });
+    const inst = app.querySelector('[data-install]');
+    const showInstall = () => inst.classList.toggle('hidden', !canInstall());
+    document.addEventListener('installable', showInstall);
+    showInstall();
+    inst.addEventListener('click', () => install());
+
+    // notifications
+    if (notes) {
+      const panel = app.querySelector('#notif-menu');
+      const renderNotes = () => {
+        const read = store.get(readKey, []);
+        const unread = notes.filter(n => !read.includes(n.id)).length;
+        const cnt = app.querySelector('#notif-count');
+        cnt.textContent = unread;
+        cnt.classList.toggle('hidden', !unread);
+        panel.innerHTML = '<div class="menu-head row between"><strong>' + t('Notifications') + '</strong>' +
+          (unread ? '<button class="btn sm ghost" data-read-all>' + t('Mark all read') + '</button>' : '') + '</div>' +
+          (notes.length ? notes.map(n => '<a class="notif-item ' + (read.includes(n.id) ? '' : 'unread') + '" href="' + (n.href || '#') + '" data-nid="' + n.id + '">' +
+            '<span class="tile-ic ' + (n.tone || '') + '">' + icon(n.icon || 'bell', 'ic-sm') + '</span>' +
+            '<span class="notif-text"><strong>' + fmt.esc(n.title) + '</strong><span>' + fmt.esc(n.text) + '</span>' + (n.at ? '<em>' + fmt.esc(n.at) + '</em>' : '') + '</span></a>').join('')
+            : '<div class="empty-state small">' + t('No new notifications') + '</div>');
+      };
+      renderNotes();
+      app.querySelector('[data-notif]').addEventListener('click', e => {
+        e.stopPropagation();
+        menus.forEach(m => { if (m !== panel) m.classList.remove('open'); });
+        panel.classList.toggle('open');
+      });
+      panel.addEventListener('click', e => {
+        e.stopPropagation();
+        if (e.target.closest('[data-read-all]')) { store.set(readKey, notes.map(n => n.id)); renderNotes(); return; }
+        const a = e.target.closest('[data-nid]');
+        if (!a) return;
+        const r = store.get(readKey, []);
+        if (!r.includes(a.dataset.nid)) { r.push(a.dataset.nid); store.set(readKey, r); }
+        if (a.getAttribute('href') === '#') { e.preventDefault(); renderNotes(); }
+      });
+    }
 
     bindTabs(document);
     // decorate collapsible filter headers
     document.querySelectorAll('.filters > summary').forEach(s => {
       if (!s.querySelector('.ic')) s.innerHTML = icon('filter', 'ic-sm') + '<span>' + s.innerHTML + '</span>' + icon('chevron-down', 'chev');
     });
+    applyI18n(document);
+    // portal extras: demo controls everywhere, AI assistant in the member portal
+    if (ROOT) {
+      loadScript(ROOT + 'assets/js/demo.js');
+      if (portalKey === 'member') loadScript(ROOT + 'assets/js/assistant.js');
+    }
     return user;
   }
 
@@ -508,8 +678,10 @@
     toast('Downloading ' + name);
   }
 
+  applyPrefs();
+
   global.CC = {
-    icon, fmt, badge, store, session, PORTALS, initShell, bindTabs, activateTab, toast, modal, confirm: confirmDialog,
+    icon, fmt, badge, store, session, PORTALS, initShell, ROOT, BRANDS, prefs, setPref, applyPrefs, t, applyI18n, canInstall, install, loadScript, bindTabs, activateTab, toast, modal, confirm: confirmDialog,
     table, readForm, clearForm, has, exportCsv, downloadBlob, fakeDownload, gauge, qs, $, $$, monthCalendar, greeting
   };
 })(window);

@@ -5,37 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — Member Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="member" data-page="dashboard" data-title="Dashboard">
 <main id="page">
 
+  <!-- For you: personal nudges -->
+  <section class="mb-16">
+    <div class="row between mb-8"><h2 data-i18n>For you</h2><a class="small" href="card.html">Show my digital card</a></div>
+    <div class="nudges" id="nudges"></div>
+  </section>
+
   <!-- 1. Insurance cards -->
   <section class="mb-16">
-    <div class="row between mb-8"><h2>My insurance cards</h2><span class="muted small" id="card-count"></span></div>
+    <div class="row between mb-8"><h2 data-i18n>My insurance cards</h2><span class="muted small" id="card-count"></span></div>
     <div class="card-carousel" id="cards"></div>
   </section>
 
   <div class="grid g-3">
     <!-- 2. Profile summary -->
     <section class="card span-2">
-      <div class="card-head"><div><h3>Profile summary</h3></div><a class="btn sm soft" href="profile.html">More Details</a></div>
+      <div class="card-head"><div><h3 data-i18n>Profile summary</h3></div><a class="btn sm soft" href="profile.html">More Details</a></div>
       <div class="card-body">
         <div class="kv" id="profile-kv"></div>
-        <div class="section-title mt-16">Family members</div>
+        <div class="section-title mt-16" data-i18n>Family members</div>
         <div class="table-wrap"><table class="table" id="family"></table></div>
       </div>
     </section>
 
     <!-- 5. Claims summary -->
     <section class="card">
-      <div class="card-head"><h3>Claims summary</h3></div>
+      <div class="card-head"><h3 data-i18n>Claims summary</h3></div>
       <div class="card-body stack" id="claims-summary"></div>
     </section>
   </div>
 
   <!-- 3. Utilization summary -->
   <section class="card mt-16">
-    <div class="card-head"><div><h3>Utilization summary</h3><p>Policy year 2026</p></div><a class="btn sm soft" href="utilization.html">See utilization</a></div>
+    <div class="card-head"><div><h3 data-i18n>Utilization summary</h3><p>Policy year 2026</p></div><a class="btn sm soft" href="utilization.html">See utilization</a></div>
     <div class="card-body grid g-3">
       <div>
         <h4 class="mb-8">Spending by policy type</h4>
@@ -57,13 +67,13 @@
   <div class="grid g-3 mt-16">
     <!-- 4. Recent claims -->
     <section class="card span-2">
-      <div class="card-head"><h3>Recent claims</h3><a class="btn sm soft" href="claims.html">View Claims</a></div>
+      <div class="card-head"><h3 data-i18n>Recent claims</h3><a class="btn sm soft" href="claims.html">View Claims</a></div>
       <div class="card-body tight" id="recent"></div>
     </section>
 
     <!-- 6. Available limits -->
     <section class="card">
-      <div class="card-head"><h3>Available limits</h3></div>
+      <div class="card-head"><h3 data-i18n>Available limits</h3></div>
       <div class="card-body grid g-2" id="avail"></div>
     </section>
   </div>
@@ -76,6 +86,7 @@
 <script>
   if (Member.init()) {
     const M = Member.data, f = CC.fmt, P = M.profile;
+    CC.$('#nudges').innerHTML = Member.alerts().map(n => `<a class="nudge" href="${n.href}"><span class="tile-ic ${n.tone}">${CC.icon(n.icon)}</span><span><strong>${f.esc(n.title)}</strong><span>${f.esc(n.text)}</span></span></a>`).join('');
     const nil = v => v === null || v === undefined ? '<strong>NIL</strong>' : '<strong>' + (typeof v === 'number' ? f.money(v) : v) + '</strong>';
 
     // 1. Insurance cards

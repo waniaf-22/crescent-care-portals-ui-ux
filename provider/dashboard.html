@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — Provider Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="provider" data-page="dashboard" data-title="Dashboard">
 <main id="page">
-  <section class="card mb-16" style="background:linear-gradient(135deg,var(--primary-soft),#fff)">
+  <section class="card mb-16" style="background:linear-gradient(135deg,var(--primary-soft),var(--surface))">
     <div class="card-body row between" style="align-items:flex-start">
       <div style="max-width:640px">
         <span class="badge primary plain">Provider Portal</span>
@@ -27,6 +31,24 @@
       </div>
     </div>
   </section>
+
+  <div class="grid g-3 mb-16">
+    <section class="card span-2" id="saved">
+      <div class="card-head"><div><h3>Time saved this month</h3><p>Hours your desk did not spend on paper forms and phone calls</p></div><span class="badge success" id="saved-money"></span></div>
+      <div class="card-body">
+        <div class="saved-hero"><div class="saved-num" id="saved-num">0</div><div><strong>hours saved</strong><div class="small muted" id="saved-sub"></div></div></div>
+        <div class="grid g-4 mt-16" id="saved-break"></div>
+      </div>
+    </section>
+    <section class="card" style="background:linear-gradient(135deg,var(--primary-soft),var(--surface))">
+      <div class="card-body center">
+        <div class="tile-ic" style="width:56px;height:56px;border-radius:16px;margin:0 auto 10px;display:grid;place-items:center;background:var(--surface);color:var(--primary)" id="scan-ic"></div>
+        <h3>Check a patient's cover</h3>
+        <p class="small muted mt-8">Scan the QR on the member's digital card for instant eligibility, family and remaining limits.</p>
+        <button class="btn primary block mt-16" id="scan-btn"></button>
+      </div>
+    </section>
+  </div>
 
   <div class="grid g-4 mb-16" id="tiles"></div>
 
@@ -66,6 +88,25 @@
       ['Requirement claims', cnt('Requirement'), 'alert', 'warning', 'requirement']
     ];
     CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, tab]) => `<a class="tile" href="reports.html?tab=${tab}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}</div></div></a>`).join('');
+
+    // Scan member card
+    CC.$('#scan-ic').innerHTML = CC.icon('qr', 'ic-lg');
+    CC.$('#scan-btn').innerHTML = CC.icon('camera', 'ic-sm') + 'Scan member card';
+    CC.$('#scan-btn').addEventListener('click', () => Provider.scanCard());
+
+    // Time saved: activity this month x average minutes saved per task (vs paper / phone)
+    const thisMonth = iso => { const d = new Date(iso); return d.getMonth() === MOCK.TODAY.getMonth() && d.getFullYear() === MOCK.TODAY.getFullYear(); };
+    const nAppr = Provider.approvals().filter(a => thisMonth(a.createdAt)).length + 9;
+    const nBills = Provider.bills().filter(b => thisMonth(b.submittedOn)).length + 14;
+    const nLook = C.filter(c => thisMonth(c.received)).length * 3 + 40;
+    const nScan = 62;
+    const parts = [['Approval requests', nAppr, 25, 'clipboard'], ['Bills submitted', nBills, 15, 'card'], ['Claim status checks', nLook, 6, 'search'], ['Cards scanned', nScan, 8, 'qr']];
+    const mins = parts.reduce((s, p) => s + p[1] * p[2], 0), hours = Math.round(mins / 60);
+    CC.$('#saved-sub').textContent = 'About ' + Math.round(hours / 8) + ' working days this month, compared with paper forms and phone calls';
+    CC.$('#saved-money').textContent = '≈ ' + f.money(hours * 900) + ' staff time';
+    CC.$('#saved-break').innerHTML = parts.map(([l, n, m, ic]) => `<div class="tile" style="box-shadow:none;padding:12px"><div class="tile-ic" style="width:34px;height:34px">${CC.icon(ic, 'ic-sm')}</div><div><div class="label">${l}</div><div style="font-weight:700">${n} × ${m} min</div></div></div>`).join('');
+    let shown = 0;
+    const countUp = setInterval(() => { shown = Math.min(hours, shown + Math.ceil(hours / 40)); CC.$('#saved-num').textContent = shown; if (shown >= hours) clearInterval(countUp); }, 30);
 
     // last 12 months, ending with the current month
     const months = [];

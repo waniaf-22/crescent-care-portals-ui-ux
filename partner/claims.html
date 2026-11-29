@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claims — Partner Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="partner" data-page="claims" data-title="Claims">
 <main id="page">
@@ -20,6 +24,7 @@
       <option value="approved:-1">Approved amount: high to low</option><option value="approved:1">Approved amount: low to high</option>
       <option value="id:1">Claim number</option>
     </select>
+    <label class="check"><input type="checkbox" id="only-flags"> Flagged only</label>
     <button class="btn" id="export"></button>
   </div>
 
@@ -55,7 +60,8 @@
   const user = Partner.init();
   if (user) {
     const f = CC.fmt;
-    let stage = PStore.STAGES.some(s => s[0] === CC.qs('stage')) ? CC.qs('stage') : 'pending_review';
+    let stage = PStore.STAGES.some(s => s[0] === CC.qs('stage')) ? CC.qs('stage') : CC.qs('flag') ? 'all' : 'pending_review';
+    let onlyFlags = !!CC.qs('flag');
     const canReview = PStore.can.review(user);
     const mine = () => PStore.claimsOf(user.partner);
 
@@ -68,7 +74,8 @@
     CC.$('#sel-review').innerHTML = CC.icon('check-circle', 'ic-sm') + (user.role === 'reviewer' ? 'Review and propose' : 'Review selected');
 
     const cols = [
-      { key: 'id', label: 'Claim', sort: true, render: r => Partner.claimLink(r) + '<div class="small muted">' + (r.type === 'cashless' ? 'Cashless' : 'Reimbursement') + '</div>', csv: r => r.id },
+      { key: 'id', label: 'Claim', sort: true, render: r => Partner.claimLink(r) + '<div class="small muted">' + (r.type === 'cashless' ? 'Cashless' : 'Reimbursement') + '</div>' +
+          PStore.flags(r).map(x => '<div class="mt-8"><span class="flag-badge ' + (x.kind === 'outlier' ? 'outlier' : '') + '" title="' + f.esc(x.note) + '">' + CC.icon(x.kind === 'outlier' ? 'alert-triangle' : 'flag') + x.label + '</span></div>').join(''), csv: r => r.id },
       { key: 'client', label: 'Client / member', sort: true, render: r => f.esc(r.client) + '<div class="small muted">' + f.esc(r.member) + ' · ' + r.policy + '</div>', csv: r => r.client + ' / ' + r.member },
       { key: 'payee', label: 'Payee', render: r => f.esc(r.payee) + '<div class="small muted">' + (r.payeeType === 'hospital' ? 'Hospital' : 'Member') + '</div>' },
       { key: 'approved', label: 'Approved amount', num: true, sort: true, render: r => f.money(r.approved) },
@@ -90,13 +97,15 @@
 
     function render(keepPage) {
       const q = CC.$('#q').value.trim(), F = CC.readForm(CC.$('#filters'));
-      t.setRows(mine().filter(c => PStore.inStage(c, stage) &&
+      t.setRows(mine().filter(c => PStore.inStage(c, stage) && (!onlyFlags || PStore.flags(c).length) &&
         (!q || [c.id, c.member, c.policy, c.payee, c.client].some(v => CC.has(v, q))) &&
         (!F.type || c.type === F.type) && (!F.clientType || c.clientType === F.clientType) && (!F.client || c.client === F.client) &&
         (!F.payeeType || c.payeeType === F.payeeType) && (!F.from || c.received.slice(0, 10) >= F.from) && (!F.to || c.received.slice(0, 10) <= F.to)), keepPage);
     }
     CC.$('[data-tabs="stage"]').addEventListener('tabchange', e => { stage = e.detail; history.replaceState(null, '', '?stage=' + stage); t.clearSelection(); render(); });
     CC.$('#q').addEventListener('input', () => render());
+    CC.$('#only-flags').checked = onlyFlags;
+    CC.$('#only-flags').addEventListener('change', e => { onlyFlags = e.target.checked; render(); });
     CC.$('#filters').addEventListener('input', () => render());
     CC.$('#clear').addEventListener('click', () => { CC.clearForm(CC.$('#filters')); render(); });
     CC.$('#sort').addEventListener('change', e => { const [k, d] = e.target.value.split(':'); t.setSort(k, Number(d)); });

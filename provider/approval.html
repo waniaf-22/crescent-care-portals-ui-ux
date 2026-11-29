@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Approval — Provider Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
 </head>
 <body data-portal="provider" data-page="approval" data-title="Approval">
 <main id="page">
@@ -31,7 +35,7 @@
           <div class="field" style="flex:1"><label id="q-label">National ID</label><input class="input" id="q" placeholder="xxxxx-xxxxxxx-x"></div>
           <button class="btn primary" id="search"></button>
         </div>
-        <div class="small muted mt-8">Try <a href="#" data-try="35202-4567891-3">35202-4567891-3</a> or <a href="#" data-try="HC-HOS-104201">HC-HOS-104201</a></div>
+        <div class="row mt-8"><button type="button" class="btn sm soft" id="scan-card"></button><span class="small muted">or try <a href="#" data-try="35202-4567891-3">35202-4567891-3</a> / <a href="#" data-try="HC-HOS-104201">HC-HOS-104201</a></span></div>
         <div class="alert danger hidden mt-16" id="s-err"></div>
         <div class="hidden mt-24" id="found">
           <div class="alert success mb-16" id="found-msg"></div>
@@ -163,6 +167,10 @@
     }
     CC.$('#card').addEventListener('change', fillPatients);
     CC.$('#search').addEventListener('click', doSearch);
+    CC.$('#scan-card').innerHTML = CC.icon('qr', 'ic-sm') + 'Scan member card';
+    const useCard = no => { CC.$('input[name=by][value=card]').click(); q.value = no; doSearch(); };
+    CC.$('#scan-card').addEventListener('click', () => Provider.scanCard(r => useCard(r.card.no)));
+    if (CC.qs('card')) setTimeout(() => useCard(CC.qs('card')), 0);
     q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
 
     /* ---------- Step 4: files ---------- */
