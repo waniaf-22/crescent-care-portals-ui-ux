@@ -15,7 +15,7 @@
      key = folder name of the portal (also body[data-portal], used by the page logic). */
   const PORTALS = {
     partner:  { slug: 'partner-in', wordmark: 'Partner In', tagline: 'Crescent Care', themeColor: { light: '#1C0E08', dark: '#1C0E08' }, mark: { light: '#873715', dark: '#9D4925' } },
-    member:   { slug: 'member', wordmark: 'Member Portal', tagline: 'Crescent Care', themeColor: { light: '#F2F5F4', dark: '#081C12' }, mark: { light: '#0F452B', dark: '#1B7A4A' } },
+    member:   { slug: 'member', wordmark: 'Member Portal', tagline: 'Crescent Care', themeColor: { light: '#F8FAF8', dark: '#0B2B1B' }, mark: { light: '#104D2B', dark: '#20C653' } },
     hr:       { slug: 'hr', wordmark: 'HR Portal', tagline: 'Crescent Care', themeColor: { light: '#F3F2F5', dark: '#10091B' }, mark: { light: '#512F8A', dark: '#7245C8' } },
     provider: { slug: 'provider', wordmark: 'Provider Portal', tagline: 'Crescent Care', themeColor: { light: '#EAF0FB', dark: '#101645' }, mark: { light: '#2956E9', dark: '#2956E9' } }
   };

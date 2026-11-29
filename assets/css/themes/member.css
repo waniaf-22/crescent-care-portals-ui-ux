@@ -1,19 +1,47 @@
-/* Member Portal: token file (forest green). Only these variables differ between portals. */
+/* Member Portal: token file. Palette (exact): Forest #0B2B1B, Dark Emerald #104D2B, Emerald #168B45, Vibrant #20C653,
+   Lime #55D96B, Sage #DCEBDD, Light Green #EEF6EF, Background #F8FAF8, Card White #FFFFFF, Dark Text #17231B.
+   Forest = navigation, emerald = primary actions and accents, lime = highlights, white and sage = content surfaces. */
 html[data-portal="member"][data-theme="light"] {
-  --canvas: #F2F5F4; --ink: #0B2217; --muted: #4B685A;
-  --brand: #0F452B; --brand-strong: #0A2C1B; --brand-soft: #E9F5EE; --brand-text: #0F452B;
-  --brand-fill: #0F452B; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 11.0:1 */
-  --mesh-1: #E3F1E9; --mesh-2: #CFE9DB; --mesh-3: #E7EEF0;
-  --hero-gradient: linear-gradient(135deg, #0A2C1B, #1B7A4A); --gauge-1: #A9DCC0; --gauge-2: #3FA06C;
-  --hero-scrim-1: rgba(3, 14, 8, .24); --hero-scrim-2: rgba(3, 14, 8, .5); --hero-radial: rgba(36, 154, 92, .12);
-  --glow: rgba(36, 154, 92, .40); --focus-ring: #1B7A4A;
+  --canvas: #F8FAF8; --ink: #17231B; --muted: #4A5E50;
+  --brand: #168B45; --brand-strong: #104D2B; --brand-soft: #EEF6EF; --brand-text: #104D2B;
+  --brand-fill: #104D2B; --brand-fill-on: #FFFFFF;           /* white on Dark Emerald: 9.9:1 (white on Emerald #168B45 is 4.36:1, under AA for small text) */
+  --mesh-1: #EEF6EF; --mesh-2: #DCEBDD; --mesh-3: #F8FAF8;
+  --hero-gradient: linear-gradient(135deg, #0B2B1B, #168B45); --gauge-1: #DCEBDD; --gauge-2: #55D96B;
+  --hero-scrim-1: rgba(3, 14, 8, .22); --hero-scrim-2: rgba(3, 14, 8, .45); --hero-radial: rgba(32, 198, 83, .12);
+  --glow: rgba(32, 198, 83, .35); --focus-ring: #168B45;
 }
 html[data-portal="member"][data-theme="dark"] {
-  --canvas: #081C12; --ink: #F0F5F2; --muted: #AECBBD;
-  --brand: #1B7A4A; --brand-strong: #249A5C; --brand-soft: rgba(36, 154, 92, .22); --brand-text: #92E8BE;
-  --brand-fill: #1B7A4A; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 5.3:1 (the brighter strong shade is only 3.6:1) */
-  --mesh-1: #081C12; --mesh-2: #0F2E1F; --mesh-3: rgba(27, 122, 74, .22);
-  --hero-gradient: linear-gradient(135deg, #0A2C1B, #1B7A4A); --gauge-1: #A9DCC0; --gauge-2: #3FA06C;
-  --hero-scrim-1: rgba(3, 14, 8, .24); --hero-scrim-2: rgba(3, 14, 8, .5); --hero-radial: rgba(36, 154, 92, .12);
-  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(36, 154, 92, .40); --focus-ring: #92E8BE;
+  --canvas: #0B2B1B; --ink: #EEF6EF; --muted: #B4CDBB;
+  --brand: #20C653; --brand-strong: #55D96B; --brand-soft: rgba(32, 198, 83, .18); --brand-text: #55D96B;
+  --brand-fill: #20C653; --brand-fill-on: #0B2B1B;           /* Forest text on Vibrant Green: 6.7:1 (white would be 2.3:1) */
+  --mesh-1: #0B2B1B; --mesh-2: #104D2B; --mesh-3: rgba(22, 139, 69, .25);
+  --hero-gradient: linear-gradient(135deg, #0B2B1B, #168B45); --gauge-1: #DCEBDD; --gauge-2: #55D96B;
+  --hero-scrim-1: rgba(3, 14, 8, .22); --hero-scrim-2: rgba(3, 14, 8, .45); --hero-radial: rgba(32, 198, 83, .12);
+  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(32, 198, 83, .35); --focus-ring: #55D96B;
 }
+
+/* primary actions: Dark Emerald in light, Vibrant Green in dark (ds.css sets these on body) */
+html[data-portal="member"][data-theme="light"] body { --ink-fill: #104D2B; --ink-on: #FFFFFF; }
+html[data-portal="member"][data-theme="dark"] body { --ink-fill: #20C653; --ink-on: #0B2B1B; }
+
+/* navigation: a solid Forest rail in both themes, sage text, lime highlight for the current page */
+html[data-portal="member"][data-theme] body .sidebar {
+  background: #0B2B1B; border-color: rgba(220, 235, 221, .14);
+  --ink: #F8FAF8; --ink-2: #DCEBDD; --muted: #A9C7B1; --surface-2: rgba(220, 235, 221, .09); --surface-3: rgba(220, 235, 221, .12);
+  --brand-soft: rgba(220, 235, 221, .12); --brand-text: #55D96B; --line: rgba(220, 235, 221, .14); --rose-ink: #FFB3BC;
+  --ink-fill: #20C653; --ink-on: #0B2B1B;
+}
+html[data-portal="member"][data-theme] body .sidebar .nav a.active { background: #20C653; color: #0B2B1B; }
+html[data-portal="member"][data-theme] body .sidebar .nav a.active .ic { color: #0B2B1B; }
+
+/* member count badges and flagged states stay soft chips */
+html[data-portal="member"][data-theme] body { --count-bg: var(--chip-rose); --count-on: var(--rose-ink); }
+html[data-portal="member"][data-theme] body .sidebar .nav a .count { background: #FBE3E6; color: #8F1B2E; }
+
+/* insurance card art in the portal palette (was blue, red and purple) */
+html[data-portal="member"] .scard.hc.hc-opd { background: radial-gradient(120% 90% at 0% 100%, rgba(85, 217, 107, .22), transparent 55%), linear-gradient(160deg, #104D2B, #0B2B1B); }
+html[data-portal="member"] .scard.hc.hc-hos { background: radial-gradient(120% 90% at 100% 0%, rgba(85, 217, 107, .30), transparent 55%), linear-gradient(160deg, #168B45, #104D2B); }
+html[data-portal="member"] .scard.hc.hc-phs { background: radial-gradient(120% 90% at 0% 100%, rgba(220, 235, 221, .22), transparent 55%), linear-gradient(160deg, #0B2B1B, #168B45); }
+html[data-portal="member"] .hc-opd .hc-band, html[data-portal="member"] .hc-hos .hc-band, html[data-portal="member"] .hc-phs .hc-band { background: rgba(0, 0, 0, .2); }
+html[data-portal="member"][data-theme] body .sidebar .side-org strong { color: #F8FAF8; }
+html[data-portal="member"][data-theme] body .sidebar .side-org span { color: #C9DECE; }
