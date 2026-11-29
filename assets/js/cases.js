@@ -69,7 +69,10 @@
           '<div class="table-wrap"><table class="table pref-table"><thead><tr><th>What</th>' + CHANNELS.map(c => '<th class="center">' + ic(c[2], 'ic-sm') + '<span>' + c[1] + '</span></th>').join('') + '</tr></thead><tbody>' +
           TOPICS.map(t => '<tr><td><strong>' + t[1] + '</strong><div class="small muted">' + t[2] + '</div></td>' +
             CHANNELS.map(c => '<td class="center"><label class="switch"><input type="checkbox" data-t="' + t[0] + '" data-c="' + c[0] + '" ' + ((pr[t[0]] || {})[c[0]] ? 'checked' : '') +
-              ' aria-label="' + t[1] + ' by ' + c[1] + '"><span></span></label></td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+              ' aria-label="' + t[1] + ' by ' + c[1] + '"><span></span></label></td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+          '<div class="pref-acc">' + TOPICS.map(t => '<details><summary><span>' + t[1] + '<small>' + t[2] + '</small></span></summary>' +
+            CHANNELS.map(c => '<div class="pa-row"><span>' + ic(c[2], 'ic-sm') + ' ' + c[1] + '</span><label class="switch"><input type="checkbox" data-t="' + t[0] + '" data-c="' + c[0] + '" ' + ((pr[t[0]] || {})[c[0]] ? 'checked' : '') +
+              ' aria-label="' + t[1] + ' by ' + c[1] + ' (list)"><span></span></label></div>').join('') + '</details>').join('') + '</div>';
       };
       const m = CC.modal({
         title: 'Alert preferences', subtitle: 'Pick the channels for each update', size: 'lg', body: draw(),
@@ -78,7 +81,12 @@
           { label: 'Done', cls: 'primary', onClick: mm => mm.close() }
         ]
       });
-      m.body.addEventListener('change', e => { const i = e.target.closest('input[data-t]'); if (i) { Notify.set(p, i.dataset.t, i.dataset.c, i.checked); } });
+      m.body.addEventListener('change', e => {
+        const i = e.target.closest('input[data-t]');
+        if (!i) return;
+        Notify.set(p, i.dataset.t, i.dataset.c, i.checked);
+        m.body.querySelectorAll('input[data-t="' + i.dataset.t + '"][data-c="' + i.dataset.c + '"]').forEach(x => { x.checked = i.checked; }); // keep table and list in sync
+      });
     }
   };
 
@@ -203,7 +211,7 @@
       host.innerHTML =
         '<div class="page-head"><div><p>Every claim, approval and bill on one timeline, with the same story for everyone involved.</p></div>' +
         '<div class="row"><button class="btn" id="open-prefs">' + ic('bell', 'ic-sm') + 'Alert preferences</button></div></div>' +
-        '<div class="case-layout"><section class="card case-list-card"><div class="case-tools"><div class="input-group grow">' + ic('search') + '<input class="input" id="cq" placeholder="Search cases" aria-label="Search cases"></div>' +
+        '<div class="case-layout" data-view="list"><section class="card case-list-card"><div class="case-tools"><div class="input-group grow">' + ic('search') + '<input class="input" id="cq" placeholder="Search cases" aria-label="Search cases"></div>' +
         '<div class="chips" id="cf" role="group" aria-label="Filter cases"></div></div><div class="case-list" id="cl"></div></section>' +
         '<section class="card case-detail" id="cd" aria-live="polite"></section></div>' +
         '<div class="card mt-16"><div class="card-head"><div><h3>Recent messages</h3><p>What was sent to you on each channel (preview)</p></div></div><div class="card-body" id="hist"></div></div>';
@@ -226,7 +234,7 @@
       const drawDetail = () => {
         const c = list.find(x => x.id === sel), el = CC.$('#cd');
         if (!c) { el.innerHTML = '<div class="empty-state">' + ic('clock') + '<div>Pick a case to see its timeline</div></div>'; return; }
-        el.innerHTML = '<div class="card-head"><div><div class="small muted">' + esc(c.kind) + '</div><h2>' + esc(c.title) + '</h2><p>' + esc(c.sub) + '</p></div><div class="cd-amount"><b>' + f.money(c.amount) + '</b>' + Cases.stateBadge(c) + '</div></div>' +
+        el.innerHTML = '<div class="card-head"><div><button type="button" class="btn sm ghost cd-back">' + ic('arrow-left', 'ic-sm') + 'All cases</button><div class="small muted">' + esc(c.kind) + '</div><h2>' + esc(c.title) + '</h2><p>' + esc(c.sub) + '</p></div><div class="cd-amount"><b>' + f.money(c.amount) + '</b>' + Cases.stateBadge(c) + '</div></div>' +
           '<div class="card-body">' + Cases.stepper(c) +
           (c.state === 'action' ? '<div class="alert warning mt-16">' + ic('alert-triangle') + '<span><strong>Action needed.</strong> ' + esc(c.actionNote || 'More information is needed to continue.') + '</span></div>' : '') +
           '<div class="row between mt-16"><h3>Timeline</h3><div class="row">' + (c.href ? '<a class="btn sm" href="' + c.href + '">Open claim</a>' : '') +
@@ -248,7 +256,8 @@
       };
       host.addEventListener('click', e => {
         const chip = e.target.closest('[data-f]'); if (chip) { filter = chip.dataset.f; drawFilters(); drawList(); return; }
-        const it = e.target.closest('.case-item'); if (it) { sel = it.dataset.id; drawList(); drawDetail(); const d = CC.$('#cd'); if (window.innerWidth < 900 && d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        if (e.target.closest('.cd-back')) { CC.$('.case-layout').dataset.view = 'list'; return; }
+        const it = e.target.closest('.case-item'); if (it) { sel = it.dataset.id; drawList(); drawDetail(); CC.$('.case-layout').dataset.view = 'detail'; if (window.innerWidth < 900) window.scrollTo({ top: 0, behavior: 'smooth' }); }
         if (e.target.closest('#open-prefs')) Notify.openPrefs(p);
       });
       host.addEventListener('input', e => { if (e.target.id === 'cq') { q = e.target.value.toLowerCase(); drawList(); } });

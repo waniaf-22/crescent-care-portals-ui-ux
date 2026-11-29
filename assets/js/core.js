@@ -181,7 +181,12 @@
   /* ---------------- Preferences: theme, language ---------------- */
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/assets\/js\/core\.js.*$/, '');
   const prefs = {
-    get theme() { return store.get('cc.theme', 'light'); },
+    get theme() {
+      const v = store.get('cc.theme', null);
+      if (v === 'light' || v === 'dark') return v;
+      const sys = document.body && document.body.dataset.portal === 'partner' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      return sys ? 'dark' : 'light';
+    },
     /* Urdu is offered in the Member portal only; HR, Provider and Partner always use English */
     get langAllowed() { return !!document.body && document.body.dataset.portal === 'member' && !!document.body.dataset.page; },
     get lang() { return prefs.langAllowed ? store.get('cc.lang', 'en') : 'en'; },
@@ -327,6 +332,9 @@
     const pageSub = dashLike ? (opts.hello || HELLO[portalKey]) : (headP ? headP.textContent.trim() : '');
     if (headH1) headH1.remove();
     if (headP && !dashLike) headP.remove();
+    const isPartner = portalKey === 'partner';
+    const heroTitle = isPartner ? (dashLike ? greeting() + ', ' + (user.firstName || user.name) : (headH1 ? headH1.textContent.trim() : t(title))) : '';
+    const heroTitleBar = isPartner ? (headH1 ? headH1.textContent.trim() : t(title)) : pageTitle;
     const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     const roundBtn = (attrs, ic, label) => '<button class="round-btn" ' + attrs + ' aria-label="' + label + '" title="' + label + '">' + ic + '</button>';
 
@@ -350,10 +358,15 @@
       '<div class="main">' +
         '<header class="topbar">' +
           roundBtn('data-open-nav', icon('menu'), 'Open menu').replace('round-btn', 'round-btn menu-btn') +
-          '<div class="top-titles"><h1 class="top-title">' + fmt.esc(pageTitle) + '</h1>' + (pageSub ? '<p class="top-sub">' + fmt.esc(pageSub) + '</p>' : '') + '</div>' +
+          (isPartner
+            ? '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + navItems[0][0] + '.html">' + fmt.esc(t(portal.name)) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + fmt.esc(heroTitleBar) + '</span></nav>' +
+              '<span class="top-date-chip">' + today + '</span>'
+            : '<div class="top-titles"><h1 class="top-title">' + fmt.esc(pageTitle) + '</h1>' + (pageSub ? '<p class="top-sub">' + fmt.esc(pageSub) + '</p>' : '') + '</div>') +
           '<div class="spacer"></div>' +
-          '<label class="top-search">' + icon('search') + '<input type="search" placeholder="' + t('Search') + '" data-jump list="cc-pages" aria-label="Search pages"></label>' +
-          '<datalist id="cc-pages">' + navItems.map(n => '<option value="' + fmt.esc(t(n[1])) + '">').join('') + '</datalist>' +
+          (isPartner
+            ? '<button type="button" class="palette-btn" data-palette aria-label="Search or jump to a page (Ctrl K)">' + icon('search') + '<span>Search or jump to\u2026</span><kbd>Ctrl K</kbd></button>'
+            : '<label class="top-search">' + icon('search') + '<input type="search" placeholder="' + t('Search') + '" data-jump list="cc-pages" aria-label="Search pages"></label>' +
+              '<datalist id="cc-pages">' + navItems.map(n => '<option value="' + fmt.esc(t(n[1])) + '">').join('') + '</datalist>') +
           (opts.topRight ? opts.topRight(user) : '') +
           roundBtn('data-install', icon('smartphone'), 'Install app').replace('round-btn', 'round-btn hidden') +
           (prefs.langAllowed ? '<button class="round-btn top-lang" data-lang title="اردو / English" aria-label="Change language">' + (prefs.lang === 'ur' ? 'EN' : 'اردو') + '</button>' : '') +
@@ -370,10 +383,24 @@
           '</div>' +
         '</header>' +
         '<div class="content" id="content"></div>' +
-      '</div>';
+      '</div>' +
+      (isPartner
+        ? '<nav class="bottom-bar" aria-label="Main">' + navItems.slice(0, 4).map(([id, label, ic]) =>
+            '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '"' + (id === page ? ' aria-current="page"' : '') + '>' + icon(ic) + '<span>' + t(label.replace('Bridge funding', 'Bridge')) + '</span>' +
+            (counts[id] ? '<i class="bb-count">' + counts[id] + '</i>' : '') + '</a>').join('') +
+          '<button type="button" data-more>' + icon('menu') + '<span>' + t('More') + '</span></button></nav>'
+        : '');
 
     pageEl.parentNode.insertBefore(app, pageEl);
     app.querySelector('#content').appendChild(pageEl);
+    if (isPartner) {
+      const hero = document.createElement('header');
+      hero.className = 'page-hero';
+      hero.innerHTML = '<div class="ph-text"><h1>' + fmt.esc(heroTitle) + '</h1>' + (pageSub ? '<p>' + fmt.esc(pageSub) + '</p>' : '') + '</div><div class="ph-actions"></div>';
+      const head = pageEl.querySelector('.page-head'), acts = hero.querySelector('.ph-actions');
+      if (head) { Array.from(head.children).forEach(ch => { if (ch.children.length || ch.tagName === 'BUTTON' || ch.tagName === 'A') acts.appendChild(ch); }); head.remove(); }
+      pageEl.parentNode.insertBefore(hero, pageEl);
+    }
     if (!pageEl.hasAttribute('tabindex')) pageEl.setAttribute('tabindex', '-1');
     const skip = document.createElement('a'); skip.className = 'skip-link'; skip.href = '#page'; skip.textContent = 'Skip to content';
     skip.addEventListener('click', e => { e.preventDefault(); pageEl.focus(); });
@@ -421,7 +448,7 @@
       location.href = portal.login;
     }));
     const setBtn = app.querySelector('[data-settings]');
-    if (setBtn) setBtn.addEventListener('click', () => { body.classList.remove('nav-open'); if (global.Notify) global.Notify.openPrefs(portalKey); });
+    if (setBtn) setBtn.addEventListener('click', () => { body.classList.remove('nav-open'); if (isPartner && global.PartnerUI) global.PartnerUI.openSettings(); else if (global.Notify) global.Notify.openPrefs(portalKey); });
     const helpBtn = app.querySelector('[data-help]');
     if (helpBtn) helpBtn.addEventListener('click', () => {
       body.classList.remove('nav-open');
@@ -594,7 +621,8 @@
   function activateTab(grp, tab) {
     const bar = document.querySelector('[data-tabs="' + grp + '"]');
     if (!bar) return;
-    bar.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+    bar.setAttribute('role', 'tablist');
+    bar.querySelectorAll('[data-tab]').forEach(x => { const on = x.dataset.tab === tab; x.classList.toggle('active', on); x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', on); });
     document.querySelectorAll('[data-tab-panel^="' + grp + ':"]').forEach(p => p.classList.toggle('hidden', p.dataset.tabPanel !== grp + ':' + tab));
     bar.dispatchEvent(new CustomEvent('tabchange', { detail: tab }));
   }
@@ -615,7 +643,7 @@
      CC.modal({ title, body, size:'lg', actions:[{label, cls, onClick(m)}] }) → { el, close, setBody, setActions } */
   function modal(o) {
     const ov = document.createElement('div');
-    ov.className = 'modal-overlay';
+    ov.className = 'modal-overlay' + (o.side ? ' side' : '');
     const tid = 'mt-' + Math.random().toString(36).slice(2, 7);
     const opener = document.activeElement;
     ov.innerHTML = '<div class="modal ' + (o.size || '') + '" role="dialog" aria-modal="true" aria-labelledby="' + tid + '">' +
@@ -718,7 +746,7 @@
         if (o.rowNumbers) h += '<td class="muted">' + (start + i + 1) + '</td>';
         o.columns.forEach(c => {
           const v = c.render ? c.render(r, start + i) : fmt.esc(r[c.key]);
-          h += '<td class="' + (c.num ? 'num' : '') + (c.cls ? ' ' + c.cls : '') + '">' + (v === undefined || v === null || v === '' ? '—' : v) + '</td>';
+          h += '<td data-label="' + fmt.esc(c.label || '') + '" class="' + (c.num ? 'num' : '') + (c.cls ? ' ' + c.cls : '') + '">' + (v === undefined || v === null || v === '' ? '—' : v) + '</td>';
         });
         h += '</tr>';
       });

@@ -5,7 +5,7 @@
 
   function statusBadge(c) {
     const label = PStore.STATUS[c.status];
-    let h = CC.badge(label);
+    let h = CC.badge(label, c.status === 'returned' ? 'danger' : undefined);
     if (c.paymentFlag) h += ' ' + CC.badge(c.paymentFlag, 'danger');
     return h;
   }
