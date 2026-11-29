@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bridge funding — Partner Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/partner.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
@@ -13,8 +16,12 @@
 <body data-portal="partner" data-page="bridge" data-title="Bridge funding">
 <main id="page">
   <div class="page-head"><div><h1>Bridge funding</h1><p>When the pool cannot cover claims, the company pays them from its own money and invoices you later.</p></div></div>
-  <div class="grid g-3 mb-16" id="kpis"></div>
-  <div class="tabs" data-tabs="bf">
+  <div class="stat-row" id="kpis"></div>
+  <section class="life-card" aria-label="Request lifecycle">
+    <div class="row between mb-8"><h2>Where your requests are</h2><span class="small muted">Every request moves left to right</span></div>
+    <ol class="life" id="life"></ol>
+  </section>
+  <div class="tabs" data-tabs="bf" style="margin-top:var(--s6)">
     <button data-tab="open" class="active">Open <span class="tab-count" id="n-open"></span></button>
     <button data-tab="closed">Closed or not approved <span class="tab-count" id="n-closed"></span></button>
   </div>
@@ -44,10 +51,17 @@
         { key: 'requested', label: 'Requested', num: true, sort: true, render: r => f.money(r.requested) },
         { key: 'selected', label: 'Selected for funding', num: true, render: r => r.selected === null ? '—' : f.money(r.selected) },
         { key: 'owed', label: 'Owed', num: true, render: r => r.owed ? f.money(r.owed) : '—' },
-        { key: 'status', label: 'Status', render: sBadge }
+        { key: 'status', label: 'Status', render: sBadge },
+        { key: 'action', label: '', render: r => r.status === 'awaiting_selection'
+            ? (user.role === 'admin' ? '<button class="btn sm primary" data-select="' + r.ref + '">Select claims</button>' : '<button class="btn sm" data-select="' + r.ref + '">View request</button>') : '' }
       ],
       onRowClick: b => open(b.ref)
     });
+    // the call-to-action opens the request directly and does not trigger the row click as well
+    document.getElementById('page').addEventListener('click', e => {
+      const b = e.target.closest('[data-select]'); if (!b) return;
+      e.stopPropagation(); open(b.dataset.select, true);
+    }, true);
 
     function render() {
       PStore.load();
@@ -58,10 +72,15 @@
       t.setRows(all.filter(b => tab === 'open' ? OPEN.includes(b.status) : !OPEN.includes(b.status)), true);
       const F = PStore.poolFigures(user.partner);
       CC.$('#kpis').innerHTML = [
-        ['clock', 'Awaiting finance head', all.filter(b => b.status === 'awaiting_finance').reduce((s, b) => s + b.requested, 0), 'warning'],
-        ['check-circle', 'Approved, awaiting selection', all.filter(b => b.status === 'awaiting_selection').reduce((s, b) => s + b.requested, 0), 'violet'],
-        ['bridge', 'Owed to the company', F.owed, 'info']
-      ].map(([ic, l, v, tn]) => `<div class="tile"><div class="tile-ic ${tn}">${CC.icon(ic)}</div><div><div class="label">${l}</div><div class="value">${f.money(v)}</div></div></div>`).join('');
+        ['saffron', 'Awaiting finance head', all.filter(b => b.status === 'awaiting_finance').reduce((s, b) => s + b.requested, 0)],
+        ['iris', 'Approved, awaiting selection', all.filter(b => b.status === 'awaiting_selection').reduce((s, b) => s + b.requested, 0)],
+        ['rose', 'Owed to the company', F.owed]
+      ].map(([tn, l, v]) => `<div class="stat ${tn}"><i></i><span>${l}</span><b>${f.money(v)}</b></div>`).join('');
+      // lifecycle: how many requests sit at each step
+      const closedFunded = all.filter(b => b.status === 'closed' && b.selected), invoiced = all.filter(b => b.owed > 0);
+      const steps = [['Requested', all.length, ''], ['Finance head', all.filter(b => b.status === 'awaiting_finance').length, 'now'],
+        ['Select claims', all.filter(b => b.status === 'awaiting_selection').length, 'now'], ['Funded', closedFunded.length, ''], ['Invoiced', invoiced.length, '']];
+      CC.$('#life').innerHTML = steps.map(([l, n, k], i) => `<li class="${n && k ? 'active' : ''} ${i === 0 ? 'first' : ''}"><span class="life-dot">${i + 1}</span><span class="life-label">${l}</span><b>${n}</b></li>`).join('');
     }
     CC.$('[data-tabs="bf"]').addEventListener('tabchange', e => { tab = e.detail; render(); });
 
@@ -147,5 +166,6 @@
     if (sel) open(sel);
   }
 </script>
+<i id="end" hidden></i>
 </body>
 </html>

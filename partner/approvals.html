@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Approvals — Partner Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/partner.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
@@ -69,7 +72,7 @@
         } });
       }
       const m = CC.modal({
-        title: 'Proposal ' + p.ref + ' ' + CC.badge(p.status[0].toUpperCase() + p.status.slice(1)), size: 'lg',
+        title: 'Proposal ' + p.ref + ' ' + CC.badge(p.status[0].toUpperCase() + p.status.slice(1)), side: true,
         body: `<div class="kv">
             <div><span>Decision</span><strong>${PStore.DECISIONS[p.decision]}</strong></div><div><span>Total</span><strong>${f.money(p.total)}</strong></div>
             <div><span>Proposed by</span><strong>${f.esc(p.proposedByName)}</strong></div><div><span>Date</span><strong>${f.datetime(p.at)}</strong></div>
@@ -78,7 +81,7 @@
           <div class="section-title mt-24">${p.decision === 'return' ? 'Requirement' : 'Reason'}</div>
           <div style="background:var(--surface-2);padding:10px 12px;border-radius:8px">${f.esc(p.reason || '—')}</div>
           ${p.decisionNote ? `<div class="section-title mt-16">Rejection reason</div><div class="alert danger">${f.esc(p.decisionNote)}</div>` : ''}
-          ${pending && own && PStore.can.checker(user) ? '<div class="alert warning mt-16">' + CC.icon('alert') + '<span>You made this proposal, so you cannot approve it.</span></div>' : ''}
+          ${pending && own && PStore.can.checker(user) ? '<div class="lock-note mt-16">' + CC.icon('lock') + '<span><strong>Another admin has to decide this one.</strong> You made this proposal, so you cannot approve or reject it.</span></div>' : ''}
           ${claims.length ? `<div class="section-title mt-24">Claims (${claims.length})</div><div class="table-wrap"><table class="table">
             <thead><tr><th>Claim</th><th>Member</th><th>Payee</th><th class="num">Approved amount</th><th>Status</th></tr></thead>
             <tbody>${claims.map(c => `<tr><td>${Partner.claimLink(c)}</td><td>${f.esc(c.member)}</td><td>${f.esc(c.payee)}</td><td class="num">${f.money(c.approved)}</td><td>${Partner.statusBadge(c)}</td></tr>`).join('')}</tbody></table></div>`
@@ -108,5 +111,6 @@
     if (CC.qs('ref')) { const p = PStore.proposal(CC.qs('ref')); if (p && p.partner === user.partner) open(p); }
   }
 </script>
+<i id="end" hidden></i>
 </body>
 </html>

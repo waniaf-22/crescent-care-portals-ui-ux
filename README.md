@@ -55,6 +55,17 @@ Notes: the AI assistant and the HR summary are rule-based on the demo data. To u
 - **Charts:** `assets/js/charts.js` draws bars in the primary blue and lines in black, orange, green and violet (see `BASE`).
 - **Logo:** `assets/brand/logo.svg` is a vector recreation of the Crescent Care mark. Replace it with the official artwork when you have it (keep the file name), and regenerate the PNG icons in `assets/icons/`.
 
+## Partner portal design system
+
+The Partner portal has its own look, layered on top of the shared stylesheet and scoped to `body[data-portal="partner"]` so the other portals are unchanged.
+
+- **Files:** `assets/css/partner.css` (tokens and components), `assets/js/ui.js` (surface detection, sliding tabs, count-up, crescent gauge, command palette, settings sheet) and `assets/fonts/` (Figtree and Bricolage Grotesque, self-hosted).
+- **Palette:** lagoon, ink, saffron, iris, moss and rose tokens for light and dark. Dark is a separate deep-teal palette, and the theme follows the system by default (Settings has System / Light / Dark).
+- **Surface tiers:** `data-surface` on `<html>` is `mac` (rich glass), `desktop` (subtle glass) or `touch` (solid). Settings has Glass effect: Auto / Rich / Subtle / Off. Reduced transparency and a missing `backdrop-filter` both fall back to solid surfaces.
+- **Navigation:** floating rail on desktop, bottom tab bar on small screens, Ctrl or Cmd + K command palette. Tables become cards under 820px, and modals become bottom sheets. Approvals use a side drawer (`CC.modal({ side: true })`).
+- **Motion:** the only choreographed moment is the Overview gauge sweep and count-up. Page changes use cross-document view transitions where the browser supports them.
+- **Fonts and numbers:** amounts use tabular numerals.
+
 ## Folder structure
 
 ```
