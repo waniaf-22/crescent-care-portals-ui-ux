@@ -184,7 +184,7 @@
     get theme() {
       const v = store.get('cc.theme', null);
       if (v === 'light' || v === 'dark') return v;
-      const sys = document.body && document.body.dataset.portal === 'partner' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      const sys = document.documentElement.hasAttribute('data-ds') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
       return sys ? 'dark' : 'light';
     },
     /* Urdu is offered in the Member portal only; HR, Provider and Partner always use English */
@@ -332,16 +332,18 @@
     const pageSub = dashLike ? (opts.hello || HELLO[portalKey]) : (headP ? headP.textContent.trim() : '');
     if (headH1) headH1.remove();
     if (headP && !dashLike) headP.remove();
-    const isPartner = portalKey === 'partner';
-    const heroTitle = isPartner ? (dashLike ? greeting() + ', ' + (user.firstName || user.name) : (headH1 ? headH1.textContent.trim() : t(title))) : '';
-    const heroTitleBar = isPartner ? (headH1 ? headH1.textContent.trim() : t(title)) : pageTitle;
+    const useDS = document.documentElement.hasAttribute('data-ds');
+    const heroTitle = useDS ? (dashLike ? greeting() + ', ' + (user.firstName || user.name) : (headH1 ? headH1.textContent.trim() : t(title))) : '';
+    const heroTitleBar = useDS ? (headH1 ? headH1.textContent.trim() : t(title)) : pageTitle;
     const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     const roundBtn = (attrs, ic, label) => '<button class="round-btn" ' + attrs + ' aria-label="' + label + '" title="' + label + '">' + ic + '</button>';
 
     app.innerHTML =
       '<aside class="sidebar" id="sidebar">' +
         '<div class="brand"><img class="brand-logo" src="' + ROOT + 'assets/brand/logo.svg" alt="Crescent Care">' +
-          '<div class="brand-text"><strong>Crescent Care</strong><span>' + t(portal.name) + '</span></div>' +
+          (useDS && global.DS && global.DS.config
+          ? '<div class="brand-text"><strong class="wordmark">' + fmt.esc(global.DS.config.wordmark) + '</strong><span>' + fmt.esc(global.DS.config.tagline) + '</span></div>'
+          : '<div class="brand-text"><strong>Crescent Care</strong><span>' + t(portal.name) + '</span></div>') +
           '<button class="rail-toggle" data-rail aria-label="Expand or collapse menu">' + icon('chevron-right', 'ic-sm') + '</button></div>' +
         sideOrg +
         '<nav class="nav">' + navHtml + '</nav>' +
@@ -358,12 +360,12 @@
       '<div class="main">' +
         '<header class="topbar">' +
           roundBtn('data-open-nav', icon('menu'), 'Open menu').replace('round-btn', 'round-btn menu-btn') +
-          (isPartner
+          (useDS
             ? '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + navItems[0][0] + '.html">' + fmt.esc(t(portal.name)) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + fmt.esc(heroTitleBar) + '</span></nav>' +
               '<span class="top-date-chip">' + today + '</span>'
             : '<div class="top-titles"><h1 class="top-title">' + fmt.esc(pageTitle) + '</h1>' + (pageSub ? '<p class="top-sub">' + fmt.esc(pageSub) + '</p>' : '') + '</div>') +
           '<div class="spacer"></div>' +
-          (isPartner
+          (useDS
             ? '<button type="button" class="palette-btn" data-palette aria-label="Search or jump to a page (Ctrl K)">' + icon('search') + '<span>Search or jump to\u2026</span><kbd>Ctrl K</kbd></button>'
             : '<label class="top-search">' + icon('search') + '<input type="search" placeholder="' + t('Search') + '" data-jump list="cc-pages" aria-label="Search pages"></label>' +
               '<datalist id="cc-pages">' + navItems.map(n => '<option value="' + fmt.esc(t(n[1])) + '">').join('') + '</datalist>') +
@@ -384,7 +386,7 @@
         '</header>' +
         '<div class="content" id="content"></div>' +
       '</div>' +
-      (isPartner
+      (useDS
         ? '<nav class="bottom-bar" aria-label="Main">' + navItems.slice(0, 4).map(([id, label, ic]) =>
             '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '"' + (id === page ? ' aria-current="page"' : '') + '>' + icon(ic) + '<span>' + t(label.replace('Bridge funding', 'Bridge')) + '</span>' +
             (counts[id] ? '<i class="bb-count">' + counts[id] + '</i>' : '') + '</a>').join('') +
@@ -393,7 +395,7 @@
 
     pageEl.parentNode.insertBefore(app, pageEl);
     app.querySelector('#content').appendChild(pageEl);
-    if (isPartner) {
+    if (useDS) {
       const hero = document.createElement('header');
       hero.className = 'page-hero';
       hero.innerHTML = '<div class="ph-text"><h1>' + fmt.esc(heroTitle) + '</h1>' + (pageSub ? '<p>' + fmt.esc(pageSub) + '</p>' : '') + '</div><div class="ph-actions"></div>';
@@ -448,7 +450,7 @@
       location.href = portal.login;
     }));
     const setBtn = app.querySelector('[data-settings]');
-    if (setBtn) setBtn.addEventListener('click', () => { body.classList.remove('nav-open'); if (isPartner && global.PartnerUI) global.PartnerUI.openSettings(); else if (global.Notify) global.Notify.openPrefs(portalKey); });
+    if (setBtn) setBtn.addEventListener('click', () => { body.classList.remove('nav-open'); if (useDS && global.PartnerUI) global.PartnerUI.openSettings(); else if (global.Notify) global.Notify.openPrefs(portalKey); });
     const helpBtn = app.querySelector('[data-help]');
     if (helpBtn) helpBtn.addEventListener('click', () => {
       body.classList.remove('nav-open');

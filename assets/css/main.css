@@ -2498,3 +2498,7 @@ html[data-theme] .tile > div:last-child { margin-top: 0; }
   html[data-theme] .round-btn.top-lang { padding: 0 10px; }
   html[data-theme] .topbar .avatar { width: 40px; height: 40px; }
 }
+
+/* alert preferences: the switch matrix on wide screens, a list of categories on narrow ones. Only one is ever shown. */
+.pref-acc { display: none; }
+@media (max-width: 900px) { .pref-table { display: none; } .pref-acc { display: block; } }

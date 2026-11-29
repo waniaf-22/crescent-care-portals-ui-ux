@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Overview — Partner Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
-  <link rel="stylesheet" href="../assets/css/partner.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
   <link rel="expect" href="#end" blocking="render">
   <script src="../assets/js/ui.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#EDF2F1">
 </head>
 <body data-portal="partner" data-page="overview" data-title="Overview">
 <main id="page">
@@ -25,7 +26,7 @@
 
   <section class="needs" id="needs" aria-label="Needs you"></section>
 
-  <section class="hero-card" aria-label="Pool health">
+  <section class="hero-card on-hero" aria-label="Pool health">
     <div class="hero-gauge" id="gauge"></div>
     <div class="hero-side">
       <div class="hero-top"><div><span class="eyebrow">Pool health</span><h2 id="pool-name"></h2></div><span id="health"></span></div>
@@ -93,7 +94,7 @@
       CC.$('#pool-name').textContent = code ? PStore.pool(code).name + ' (' + code + ')' : P.pools.length + ' pools combined';
       CC.$('#health').innerHTML = `<span class="health ${F.health}">${CC.icon(F.health === 'healthy' ? 'check-circle' : 'alert-triangle', 'ic-sm')}${F.healthLabel}</span>`;
       PartnerUI.gauge(CC.$('#gauge'), { balance: F.balance, promised: F.promised, free: F.free, owed: F.owed }, { animate: first });
-      const rows = [['ink', 'Money in your pool', F.balance], ['lagoon', 'Free for new approvals', F.free], ['saffron', 'Promised to approved claims', F.promised], ['rose', 'Owed to the company', F.owed]];
+      const rows = [['ink', 'Money in your pool', F.balance], ['brand', 'Free for new approvals', F.free], ['saffron', 'Promised to approved claims', F.promised], ['rose', 'Owed to the company', F.owed]];
       CC.$('#figures').innerHTML = rows.map(([c, l, v]) => `<div class="lg ${c}"><dt><i></i>${l}</dt><dd class="figure" data-v="${v}">${money(v)}</dd></div>`).join('');
       if (first) CC.$$('#figures dd').forEach(el => PartnerUI.countUp(el, +el.dataset.v, { format: money, duration: 1100 }));
       const pct = F.balance ? Math.min(100, F.promised / F.balance * 100) : 0;
@@ -105,7 +106,7 @@
       CC.$('#pipeline').innerHTML =
         step('pending_review', 'Pending review', 'saffron', PL.pending_approval.n ? '+ ' + PL.pending_approval.n + ' pending approval' : '') +
         step('bridge_funding', 'Bridge funding', 'iris', '') +
-        step('approved', 'Approved', 'lagoon', 'Pool ' + f.compact(PL.approved.pool) + ' · Bridge ' + f.compact(PL.approved.bridge)) +
+        step('approved', 'Approved', 'brand', 'Pool ' + f.compact(PL.approved.pool) + ' · Bridge ' + f.compact(PL.approved.bridge)) +
         step('in_payment', 'In payment', 'iris', '') +
         step('paid', 'Paid', 'moss', '');
 
@@ -123,7 +124,7 @@
       CC.$('#flags-tile').innerHTML = `<div class="card-head"><div><h3>${CC.icon('flag', 'ic-sm')} Fraud flags</h3><p>Open claims that need a closer look</p></div></div>
         <div class="card-body"><div class="forecast-num" style="color:${FL.length ? 'var(--rose-ink)' : 'var(--moss-ink)'}">${FL.length}</div><div class="muted mb-16">flagged claims · ${f.money(PStore.sumApproved(FL))}</div>
         <div class="row"><span class="flag-badge">${CC.icon('flag')}${dups} possible duplicate${dups === 1 ? '' : 's'}</span><span class="flag-badge outlier">${CC.icon('alert-triangle')}${outs} high cost</span></div>
-        <div class="small mt-16" style="color:var(--lagoon-ink);font-weight:600">Review flagged claims →</div></div>`;
+        <div class="small mt-16" style="color:var(--brand-text);font-weight:600">Review flagged claims →</div></div>`;
       first = false;
     }
     CC.$('#pool').addEventListener('change', render);

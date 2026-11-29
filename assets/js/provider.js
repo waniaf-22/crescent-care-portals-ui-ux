@@ -9,7 +9,7 @@
     data: D, OUTSTANDING,
     init() {
       return CC.initShell({
-        sideOrg: () => '<strong>' + CC.fmt.esc(D.hospital.name) + '</strong><span>' + CC.fmt.esc(D.hospital.address) + '</span>',
+        sideOrg: u => '<strong>' + CC.fmt.esc(D.hospital.name) + '</strong><span>' + CC.fmt.esc(D.hospital.address) + '</span>' + (u && u.title ? '<span class="role">' + CC.fmt.esc(u.title) + '</span>' : ''),
       });
     },
     approvals() { return CC.store.get(KA, []).concat(D.approvals); },

@@ -55,16 +55,17 @@ Notes: the AI assistant and the HR summary are rule-based on the demo data. To u
 - **Charts:** `assets/js/charts.js` draws bars in the primary blue and lines in black, orange, green and violet (see `BASE`).
 - **Logo:** `assets/brand/logo.svg` is a vector recreation of the Crescent Care mark. Replace it with the official artwork when you have it (keep the file name), and regenerate the PNG icons in `assets/icons/`.
 
-## Partner portal design system
+## Design system (Partner In, Provider Portal)
 
-The Partner portal has its own look, layered on top of the shared stylesheet and scoped to `body[data-portal="partner"]` so the other portals are unchanged.
+One shared design system, one token file per portal. A portal is switched on by `assets/js/ui.js`, which reads its registry and sets `<html data-ds data-portal="<slug>" data-theme data-surface>` (the `body[data-portal]` attribute used by the page logic is untouched).
 
-- **Files:** `assets/css/partner.css` (tokens and components), `assets/js/ui.js` (surface detection, sliding tabs, count-up, crescent gauge, command palette, settings sheet) and `assets/fonts/` (Figtree and Bricolage Grotesque, self-hosted).
-- **Palette:** lagoon, ink, saffron, iris, moss and rose tokens for light and dark. Dark is a separate deep-teal palette, and the theme follows the system by default (Settings has System / Light / Dark).
-- **Surface tiers:** `data-surface` on `<html>` is `mac` (rich glass), `desktop` (subtle glass) or `touch` (solid). Settings has Glass effect: Auto / Rich / Subtle / Off. Reduced transparency and a missing `backdrop-filter` both fall back to solid surfaces.
-- **Navigation:** floating rail on desktop, bottom tab bar on small screens, Ctrl or Cmd + K command palette. Tables become cards under 820px, and modals become bottom sheets. Approvals use a side drawer (`CC.modal({ side: true })`).
-- **Motion:** the only choreographed moment is the Overview gauge sweep and count-up. Page changes use cross-document view transitions where the browser supports them.
-- **Fonts and numbers:** amounts use tabular numerals.
+- **Add a portal:** add an entry to `PORTALS` in `ui.js`, create `assets/css/themes/<slug>.css` that overrides the token contract below, link `ds.css` + the theme file + `ui.js` in its pages, and map its pages onto the patterns. Nothing else is portal-specific.
+- **Token contract (per portal, light and dark):** `--canvas --ink --muted --brand --brand-strong --brand-soft --brand-text --brand-fill --brand-fill-on --mesh-1/2/3 --hero-gradient --gauge-1/2 --glow --focus-ring`, and in dark `--glass-surface --hairline`. Components never hardcode a brand colour.
+- **Fixed in every portal:** spacing (4px base), radii, type scale (Bricolage Grotesque for titles and figures, Figtree for body, both self-hosted in `assets/fonts/`), shadows, motion, blur, and the status colours saffron `#F0A22E`, iris `#5668F0`, moss `#3A9D5D`, rose `#E0495A` (chips use a dot plus label; where a brand hue is close to a status hue the status stays a soft tinted chip).
+- **Surface tiers:** `data-surface` is `mac` (rich glass), `desktop` (subtle glass) or `touch` (solid). Settings has Glass effect: Auto / Rich / Subtle / Off. Reduced transparency and a missing `backdrop-filter` fall back to solid.
+- **Shell:** floating rail on desktop, bottom tab bar on small screens, Ctrl or Cmd + K palette, Settings sheet, system theme by default. Tables become cards under 820px, keep a sticky first column above that, and modals become bottom sheets (`CC.modal({ side: true })` gives a side drawer).
+- **Components in `ds.css` / `ui.js`:** Button, status chips, sliding tabs, Card, DataTable, Drawer/Sheet, Modal, Switch, Stepper, Toast, Skeleton, EmptyState, command palette and `DS.gaugeSegments()` (the crescent gauge for any list of segments).
+- **Motion:** the only choreographed moment is the dashboard gauge sweep and count-up. Page changes use view transitions where supported.
 
 ## Folder structure
 

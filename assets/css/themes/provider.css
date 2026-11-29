@@ -1,0 +1,17 @@
+/* Provider Portal: token file. Only these variables differ between portals. */
+html[data-portal="provider"][data-theme="light"] {
+  --canvas: #EAF0FB; --ink: #101645; --muted: #4A5585;
+  --brand: #2956E9; --brand-strong: #1B3FC0; --brand-soft: #E3EAFD; --brand-text: #2956E9;
+  --brand-fill: #2956E9; --brand-fill-on: #FFFFFF;
+  --mesh-1: #DCE7FA; --mesh-2: #B9CDF2; --mesh-3: #E9EDFA;
+  --hero-gradient: linear-gradient(135deg, #222D65, #2956E9); --gauge-1: #DDEFFF; --gauge-2: #99B0D6;
+  --glow: rgba(61, 106, 249, .28); --focus-ring: #3D6AF9;
+}
+html[data-portal="provider"][data-theme="dark"] {
+  --canvas: #101645; --ink: #EAF0FB; --muted: #99B0D6;
+  --brand: #2956E9; --brand-strong: #3D6AF9; --brand-soft: rgba(61, 106, 249, .22); --brand-text: #7FA2FF;
+  --brand-fill: #2956E9; --brand-fill-on: #FFFFFF;           /* #2956E9 only as a fill; #7FA2FF for text, links and icons */
+  --mesh-1: #131B49; --mesh-2: #222D65; --mesh-3: rgba(49, 92, 162, .45);
+  --hero-gradient: linear-gradient(135deg, #222D65, #2956E9); --gauge-1: #DDEFFF; --gauge-2: #99B0D6;
+  --glass-surface: rgba(255, 255, 255, .08); --hairline: rgba(255, 255, 255, .14); --glow: rgba(61, 106, 249, .45); --focus-ring: #7FA2FF;
+}

@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Approval — Provider Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/provider.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#EAF0FB">
 </head>
 <body data-portal="provider" data-page="approval" data-title="Approval">
 <main id="page">
@@ -22,7 +26,7 @@
   <!-- ============ Approval Request wizard ============ -->
   <section data-tab-panel="ap:request">
     <div class="card"><div class="card-body">
-      <div class="stepper" id="stepper"></div>
+      <div class="stepper" id="stepper" role="list" aria-label="Approval request steps"></div>
 
       <!-- Step 1 -->
       <div class="wstep" data-step="1">
@@ -216,7 +220,7 @@
       return true;
     }
     function show() {
-      CC.$('#stepper').innerHTML = STEPS.map((s, i) => `<div class="step ${i + 1 < step ? 'done' : i + 1 === step ? 'active' : ''}"><span class="circle">${i + 1 < step ? CC.icon('check', 'ic-sm') : i + 1}</span>${s}</div>`).join('');
+      CC.$('#stepper').innerHTML = STEPS.map((s, i) => `<div class="step ${i + 1 < step ? 'done' : i + 1 === step ? 'active' : ''}" role="listitem"${i + 1 === step ? ' aria-current="step"' : ''}><span class="circle">${i + 1 < step ? CC.icon('check', 'ic-sm') : i + 1}</span>${s}</div>`).join('');
       CC.$$('.wstep').forEach(w => w.classList.toggle('hidden', Number(w.dataset.step) !== step));
       CC.$('#back').innerHTML = CC.icon('arrow-left', 'ic-sm') + 'Back';
       CC.$('#back').disabled = step === 1;
@@ -290,5 +294,6 @@
     addFile(); show(); renderAll();
   }
 </script>
+<i id="end" hidden></i>
 </body>
 </html>

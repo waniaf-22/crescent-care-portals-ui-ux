@@ -7,8 +7,36 @@
    ========================================================================== */
 (function (global) {
   'use strict';
-  if (global.PartnerUI) return;
+  if (global.DS) return;
   const root = document.documentElement;
+
+  /* ---------------- portal registry ----------------
+     Add a portal here, add assets/css/themes/<slug>.css, and map its pages: nothing else is portal-specific.
+     key = folder name of the portal (also body[data-portal], used by the page logic). */
+  const PORTALS = {
+    partner:  { slug: 'partner-in', wordmark: 'Partner In', tagline: 'Crescent Care', themeColor: { light: '#EDF2F1', dark: '#08171A' }, mark: { light: '#0B6F66', dark: '#19A89A' } },
+    provider: { slug: 'provider', wordmark: 'Provider Portal', tagline: 'Crescent Care', themeColor: { light: '#EAF0FB', dark: '#101645' }, mark: { light: '#2956E9', dark: '#2956E9' } }
+  };
+  const portalOf = () => Object.keys(PORTALS).find(k => location.pathname.indexOf('/' + k + '/') > -1) || null;
+  const KEY = portalOf(), CONFIG = KEY ? PORTALS[KEY] : null;
+  if (CONFIG) { root.setAttribute('data-ds', ''); root.dataset.portal = CONFIG.slug; }
+  const portalKey = () => (document.body && document.body.dataset.portal) || KEY;
+
+  /* per-portal browser chrome: theme-color meta and a generated crescent favicon in the brand colour */
+  function applyChrome() {
+    if (!CONFIG) return;
+    const th = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    let m = document.querySelector('meta[name="theme-color"]');
+    if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+    m.content = CONFIG.themeColor[th];
+    const c = CONFIG.mark[th];
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="' + c + '"/><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="40" cy="27" r="17" fill="#000"/></mask><circle cx="30" cy="32" r="18" fill="#fff" mask="url(#m)"/></svg>';
+    let l = document.querySelector('link[rel="icon"]');
+    if (!l) { l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
+    l.type = 'image/svg+xml'; l.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  new MutationObserver(applyChrome).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('DOMContentLoaded', applyChrome);
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
@@ -42,7 +70,7 @@
     ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px';
     ind.style.transform = 'translate(' + a.offsetLeft + 'px,' + a.offsetTop + 'px)';
   }
-  function enhanceSegments() { document.querySelectorAll('body[data-portal="partner"] .tabs, body[data-portal="partner"] .seg').forEach(place); }
+  function enhanceSegments() { document.querySelectorAll('html[data-ds] .tabs, html[data-ds] .seg').forEach(place); }
   let sched = 0;
   const queue = () => { if (sched) return; sched = requestAnimationFrame(() => { sched = 0; enhanceSegments(); }); };
 
@@ -57,36 +85,49 @@
   }
 
   /* ---------------- crescent gauge ----------------
-     d = { balance, promised, free, owed }  (money). A 270 degree arc: promised (saffron), free (lagoon), owed (thin rose ring). */
-  function gauge(host, d, o) {
+     gaugeSegments(host, spec): a 270 degree arc made of any number of segments.
+       spec = { total, segments: [{ value, tone, label }], ring: { value, tone } | null,
+                center: { label, value, sub }, format, aria }
+       tone = 'gauge-1' | 'gauge-2' | 'saffron' | 'moss' | 'rose'  (portal tints or fixed status colours)
+     gauge(host, {balance, promised, free, owed}) is the Partner pool variant built on top of it. */
+  function gaugeSegments(host, spec, o) {
     o = o || {};
-    const fmt = o.format || (v => Math.round(v).toLocaleString('en-US'));
-    const R = 124, SW = 22, C = 160, SWEEP = 270, START = 135;
+    const fmt = spec.format || (v => Math.round(v).toLocaleString('en-US'));
+    const R = 124, SW = 22, C = 160, SWEEP = 270, START = 135, gap = 3;
     const pt = (r, deg) => { const a = deg * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
-    const arc = (r, a0, a1) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1), large = (a1 - a0) > 180 ? 1 : 0; return 'M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2); };
-    const bal = Math.max(1, d.balance), over = d.free < 0;
-    const pr = Math.min(1, Math.max(0, d.promised) / bal), fr = over ? 0 : Math.max(0, 1 - pr);
-    const owedP = Math.min(1, Math.max(0, d.owed) / bal);
-    const gap = 3;                                                     // visual gap between segments, in degrees
-    const a0 = START, aP = START + SWEEP * pr, aF = START + SWEEP * (pr + fr);
-    const len = r => 2 * Math.PI * r * SWEEP / 360;
-    const seg = (cls, r, from, to, w) => (to - from) > 0.4 ? '<path class="g-seg ' + cls + '" d="' + arc(r, from, to) + '" stroke-width="' + w + '" pathLength="100"/>' : '';
-    const p0 = a0, p1 = Math.max(a0, aP - (pr > 0 && fr > 0 ? gap / 2 : 0)), f0 = Math.min(aF, aP + (pr > 0 && fr > 0 ? gap / 2 : 0)), f1 = aF;
-    host.innerHTML = '<svg class="gauge" viewBox="0 0 320 320" role="img" aria-label="' + esc('Pool: ' + fmt(d.free) + ' free, ' + Math.round(pr * 100) + '% promised to approved claims' + (d.owed ? ', ' + fmt(d.owed) + ' owed to the company' : '')) + '">' +
-      '<path class="g-track" d="' + arc(R, START, START + SWEEP) + '" stroke-width="' + SW + '"/>' +
-      seg('promised', R, p0, p1, SW) + seg('free', R, f0, f1, SW) + (over ? seg('over', R, START, START + SWEEP, SW) : '') +
-      '<path class="g-track thin" d="' + arc(R + 22, START, START + SWEEP) + '" stroke-width="4"/>' +
-      (owedP > 0 ? '<path class="g-seg owed" d="' + arc(R + 22, START, START + SWEEP * owedP) + '" stroke-width="4" pathLength="100"/>' : '') +
-      '</svg><div class="g-center"><span class="g-label">Free for new approvals</span><b class="g-value" data-count></b><span class="g-sub">' + Math.round(pr * 100) + '% of the pool is promised</span></div>';
-    const v = host.querySelector('[data-count]');
-    if (o.animate === false) v.textContent = 'Rs ' + fmt(d.free); else countUp(v, d.free, { format: x => 'Rs ' + fmt(x), duration: o.duration || 1200 });
-    // sweep: draw each segment from its start
+    const arc = (r, a0, a1) => { const p0 = pt(r, a0), p1 = pt(r, a1), large = (a1 - a0) > 180 ? 1 : 0; return 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2); };
+    const total = Math.max(1, spec.total || spec.segments.reduce((s, x) => s + Math.max(0, x.value), 0));
+    let at = START;
+    const live = spec.segments.filter(x => x.value > 0);
+    const paths = live.map((x, i) => {
+      const span = SWEEP * Math.min(1, x.value / total), from = at + (i > 0 ? gap / 2 : 0), to = at + span - (i < live.length - 1 ? gap / 2 : 0);
+      at += span;
+      return to - from > 0.4 ? '<path class="g-seg t-' + x.tone + '" d="' + arc(R, from, to) + '" stroke-width="' + SW + '" pathLength="100"/>' : '';
+    }).join('');
+    const ring = spec.ring && spec.ring.value > 0 ? '<path class="g-seg t-' + (spec.ring.tone || 'rose') + '" d="' + arc(R + 22, START, START + SWEEP * Math.min(1, spec.ring.value / total)) + '" stroke-width="4" pathLength="100"/>' : '';
+    const aria = spec.aria || (spec.segments.map(x => (x.label || x.tone) + ' ' + fmt(x.value)).join(', '));
+    host.innerHTML = '<svg class="gauge" viewBox="0 0 320 320" role="img" aria-label="' + esc(aria) + '">' +
+      '<path class="g-track" d="' + arc(R, START, START + SWEEP) + '" stroke-width="' + SW + '"/>' + paths +
+      '<path class="g-track thin" d="' + arc(R + 22, START, START + SWEEP) + '" stroke-width="4"/>' + ring + '</svg>' +
+      '<div class="g-center"><span class="g-label">' + esc(spec.center.label) + '</span><b class="g-value" data-count></b><span class="g-sub">' + esc(spec.center.sub || '') + '</span></div>';
+    const v = host.querySelector('[data-count]'), shown = x => (spec.center.prefix || '') + fmt(x);
+    if (o.animate === false) v.textContent = shown(spec.center.value); else countUp(v, spec.center.value, { format: shown, duration: o.duration || 1200 });
     host.querySelectorAll('.g-seg').forEach((p, i) => {
       if (reduceMotion() || o.animate === false) return;
       p.style.strokeDasharray = '0 100'; p.style.transition = 'none';
       requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = 'stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1) ' + (i * 0.12) + 's'; p.style.strokeDasharray = '100 100'; }));
     });
     return host;
+  }
+  function gauge(host, d, o) {
+    const over = d.free < 0, pr = Math.min(1, Math.max(0, d.promised) / Math.max(1, d.balance));
+    return gaugeSegments(host, {
+      total: Math.max(1, d.balance), format: v => Math.round(v).toLocaleString('en-US'),
+      segments: over ? [{ value: d.balance, tone: 'rose', label: 'Overdrawn' }] : [{ value: Math.max(0, d.promised), tone: 'saffron', label: 'Promised to approved claims' }, { value: Math.max(0, d.balance - d.promised), tone: 'gauge-1', label: 'Free for new approvals' }],
+      ring: d.owed ? { value: d.owed, tone: 'rose' } : null,
+      center: { label: 'Free for new approvals', value: d.free, prefix: 'Rs ', sub: Math.round(pr * 100) + '% of the pool is promised' },
+      aria: 'Pool: Rs ' + Math.round(d.free).toLocaleString('en-US') + ' free, ' + Math.round(pr * 100) + '% promised to approved claims' + (d.owed ? ', Rs ' + Math.round(d.owed).toLocaleString('en-US') + ' owed to the company' : '')
+    }, o);
   }
 
   /* ---------------- command palette ---------------- */
@@ -97,7 +138,7 @@
     const shortcuts = [{ label: 'Flagged claims', hint: 'Go to', href: 'claims.html?flag=1' }, { label: 'Claims returned to the claims department', hint: 'Go to', href: 'claims.html?stage=returned' }];
     const acts = [
       { label: 'Settings', hint: 'Open', run: () => openSettings() },
-      { label: 'Alert preferences', hint: 'Open', run: () => global.Notify && global.Notify.openPrefs('partner') },
+      { label: 'Alert preferences', hint: 'Open', run: () => global.Notify && global.Notify.openPrefs(portalKey()) },
       { label: 'Toggle light and dark theme', hint: 'Action', run: () => CC.setPref('theme', CC.prefs.theme === 'dark' ? 'light' : 'dark') },
       { label: 'Get help', hint: 'Open', run: () => { const b = document.querySelector('[data-help]'); if (b) b.click(); } },
       { label: 'Log out', hint: 'Action', run: () => { const b = document.querySelector('[data-logout]'); if (b) b.click(); } }
@@ -132,7 +173,7 @@
     draw(); input.focus();
   }
   addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && document.body && document.body.dataset.portal === 'partner') { e.preventDefault(); const p = document.querySelector('.palette'); if (p) p.remove(); else openPalette(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && document.body && root.hasAttribute('data-ds')) { e.preventDefault(); const p = document.querySelector('.palette'); if (p) p.remove(); else openPalette(); }
   });
   document.addEventListener('click', e => { if (e.target.closest('[data-palette]')) openPalette(); if (e.target.closest('[data-more]')) openMore(); });
 
@@ -151,7 +192,7 @@
     const m = CC.modal({ title: 'Settings', subtitle: 'Appearance and notifications', body: draw(), actions: [{ label: 'Done', cls: 'primary', onClick: mm => mm.close() }] });
     m.body.addEventListener('click', e => {
       const b = e.target.closest('[data-set] button'), p = e.target.closest('[data-open-prefs]');
-      if (p) { m.close(); if (global.Notify) global.Notify.openPrefs('partner'); return; }
+      if (p) { m.close(); if (global.Notify) global.Notify.openPrefs(portalKey()); return; }
       if (!b) return;
       const k = b.parentElement.dataset.set, v = b.dataset.v;
       if (k === 'theme') CC.setPref('theme', v);
@@ -187,5 +228,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  global.PartnerUI = { countUp, gauge, openPalette, openSettings, openMore, applySurface, enhanceSegments, actions: [] };
+  global.DS = { config: CONFIG, key: KEY, portals: PORTALS, countUp, gauge, gaugeSegments, openPalette, openSettings, openMore, applySurface, enhanceSegments, actions: [] };
+  global.PartnerUI = global.DS; // name used by earlier pages
 })(window);

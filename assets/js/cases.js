@@ -63,7 +63,7 @@
     },
     openPrefs(p) {
       p = p || portalKey();
-      const draw = () => {
+      const drawAll = () => {
         const pr = Notify.prefs(p);
         return '<p class="muted small" style="margin-top:0">Choose how you hear about each kind of update. This is a preview: no real messages are sent until your SMS, WhatsApp and email services are connected.</p>' +
           '<div class="table-wrap"><table class="table pref-table"><thead><tr><th>What</th>' + CHANNELS.map(c => '<th class="center">' + ic(c[2], 'ic-sm') + '<span>' + c[1] + '</span></th>').join('') + '</tr></thead><tbody>' +
@@ -74,7 +74,16 @@
             CHANNELS.map(c => '<div class="pa-row"><span>' + ic(c[2], 'ic-sm') + ' ' + c[1] + '</span><label class="switch"><input type="checkbox" data-t="' + t[0] + '" data-c="' + c[0] + '" ' + ((pr[t[0]] || {})[c[0]] ? 'checked' : '') +
               ' aria-label="' + t[1] + ' by ' + c[1] + ' (list)"><span></span></label></div>').join('') + '</details>').join('') + '</div>';
       };
+      // exactly one layout is rendered per breakpoint: the switch matrix on wide screens, an accordion on narrow ones
+      const narrowQ = window.matchMedia('(max-width: 900px)');
+      const draw = () => {
+        const h = drawAll();
+        return narrowQ.matches ? h.replace(/<div class="table-wrap"><table class="table pref-table">[\s\S]*?<\/table><\/div>/, '') : h.replace(/<div class="pref-acc">[\s\S]*$/, '');
+      };
+      const redraw = () => m.setBody(draw());
+      narrowQ.addEventListener('change', redraw);
       const m = CC.modal({
+        onClose: () => narrowQ.removeEventListener('change', redraw),
         title: 'Alert preferences', subtitle: 'Pick the channels for each update', size: 'lg', body: draw(),
         actions: [
           { label: ic('send', 'ic-sm') + 'Send a test message', onClick: () => Notify.send(p, 'claim', { title: 'Test message', text: 'This is how your updates will look on each channel.' }) },
