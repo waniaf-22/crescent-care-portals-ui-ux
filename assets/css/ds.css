@@ -716,3 +716,22 @@ html[data-ds][data-theme] body .delta.flat:not(.hero-card *) { background: var(-
 html[data-ds][data-theme] body #tiles > .tile:first-child .delta.good { background: var(--chip-moss); color: var(--moss-ink); }
 html[data-ds][data-theme] body #tiles > .tile:first-child .delta.bad { background: var(--chip-rose); color: var(--rose-ink); }
 html[data-ds][data-theme] body #tiles > .tile:first-child .delta.flat { background: var(--surface-3); color: var(--ink-2); }
+
+/* ==========================================================================
+   Hero visuals (hero-viz.js): rings, donut, pool capsule, monthly bars
+   ========================================================================== */
+html[data-ds][data-theme] body {
+  .hero-viz .viz { width: 100%; height: 100%; display: block; overflow: visible; }
+  .hero-viz .g-center { inset: 30% 24% 26%; }
+  .hero-viz .g-value { font-size: clamp(20px, 2.3vw, 30px); }
+  .vz-track { fill: var(--surface-3); } .on-hero .vz-track { fill: rgba(255, 255, 255, .16); }
+  .vz-f-gauge-1 { fill: var(--gauge-1); } .vz-f-gauge-2 { fill: var(--gauge-2); } .vz-f-saffron { fill: var(--saffron); } .vz-f-rose { fill: var(--rose); } .vz-f-moss { fill: var(--moss); }
+  .vz-tick { stroke: currentColor; stroke-width: 1.5; opacity: .55; }
+  .vz-text { fill: currentColor; font: 600 11px var(--font-body); opacity: .85; } .vz-strong { opacity: 1; font-weight: 700; }
+  .vz-grid { stroke: currentColor; opacity: .3; stroke-width: 1.5; }
+  .vz-budget { stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 6 5; opacity: .95; }
+  .vz-ghost { fill: currentColor; opacity: .22; }
+  .viz-side { position: absolute; left: 50%; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; text-align: left; }
+  .viz-owed { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); margin-top: 8px; }
+  .viz-owed i { width: 10px; height: 10px; border-radius: 3px; background: var(--rose); flex: none; }
+}

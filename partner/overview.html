@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
   <link rel="expect" href="#end" blocking="render">
   <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
@@ -93,7 +94,12 @@
       needs();
       CC.$('#pool-name').textContent = code ? PStore.pool(code).name + ' (' + code + ')' : P.pools.length + ' pools combined';
       CC.$('#health').innerHTML = `<span class="health ${F.health}">${CC.icon(F.health === 'healthy' ? 'check-circle' : 'alert-triangle', 'ic-sm')}${F.healthLabel}</span>`;
-      PartnerUI.gauge(CC.$('#gauge'), { balance: F.balance, promised: F.promised, free: F.free, owed: F.owed }, { animate: first });
+      const prPct = Math.round(Math.min(1, Math.max(0, F.promised) / Math.max(1, F.balance)) * 100);
+      DS.vizPool(CC.$('#gauge'), {
+        balance: F.balance, promised: F.promised, owed: F.owed, owedLabel: F.owed ? 'Owed to the company Rs ' + Math.round(F.owed).toLocaleString('en-US') : '',
+        center: { label: 'Free for new approvals', value: Math.max(0, F.free), prefix: 'Rs ', sub: prPct + '% of the pool is promised' },
+        aria: 'Pool: Rs ' + Math.round(F.free).toLocaleString('en-US') + ' free, ' + prPct + '% promised to approved claims' + (F.owed ? ', Rs ' + Math.round(F.owed).toLocaleString('en-US') + ' owed to the company' : '')
+      });
       const rows = [['ink', 'Money in your pool', F.balance], ['brand', 'Free for new approvals', F.free], ['saffron', 'Promised to approved claims', F.promised], ['rose', 'Owed to the company', F.owed]];
       CC.$('#figures').innerHTML = rows.map(([c, l, v]) => `<div class="lg ${c}"><dt><i></i>${l}</dt><dd class="figure" data-v="${v}">${money(v)}</dd></div>`).join('');
       if (first) CC.$$('#figures dd').forEach(el => PartnerUI.countUp(el, +el.dataset.v, { format: money, duration: 1100 }));

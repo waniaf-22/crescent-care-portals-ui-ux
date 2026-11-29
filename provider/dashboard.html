@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../assets/css/themes/provider.css">
   <link rel="expect" href="#end" blocking="render">
   <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
@@ -130,10 +131,10 @@
     const preV = sumAmt(C.filter(c => c.status === 'Pre-Authorization'));
     const outV = sumAmt(C.filter(c => c.status === 'Valid Claim' || c.status === 'Requirement'));
     const totalV = Math.max(1, paidV + preV + outV);
-    DS.gaugeSegments(CC.$('#gauge'), {
+    DS.vizDonut(CC.$('#gauge'), {
       total: totalV, format: v => f.compact(v).replace(/^Rs /, ''),
       segments: [{ value: paidV, tone: 'gauge-1', label: 'Paid' }, { value: outV, tone: 'saffron', label: 'Outstanding' }, { value: preV, tone: 'gauge-2', label: 'Pre-authorization expected' }],
-      center: { label: 'Paid so far', value: paidV, prefix: 'Rs ', sub: Math.round(paidV / totalV * 100) + '% of claim value' },
+      center: { label: 'Paid so far', value: paidV, prefix: 'Rs ', format: v => f.compact(v).replace(/^Rs /, ''), sub: Math.round(paidV / totalV * 100) + '% of claim value' },
       aria: 'Claim value by status: paid ' + f.compact(paidV) + ', outstanding ' + f.compact(outV) + ', pre-authorization expected ' + f.compact(preV)
     });
     CC.$('#gauge-note').innerHTML = '<span class="key gauge-1"></span>Paid ' + f.compact(paidV) + ' <span class="key saffron"></span>Outstanding ' + f.compact(outV) + ' <span class="key gauge-2"></span>Pre-auth expected ' + f.compact(preV) + '<span class="muted"> · outstanding excludes pre-authorization; the KPI above includes it</span>';

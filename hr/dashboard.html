@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../assets/css/themes/hr.css">
   <link rel="expect" href="#end" blocking="render">
   <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
@@ -132,11 +133,11 @@
 
     // hero gauge: claims cost (payable) against the premium paid, same figures as the loss ratio
     const budget = H.policies.reduce((s, p) => s + p.premium, 0), usedV = Math.min(HR.agg(C).payable, budget), leftV = Math.max(0, budget - HR.agg(C).payable);
-    DS.gaugeSegments(CC.$('#gauge'), {
-      total: Math.max(1, budget), format: v => f.compact(v).replace(/^Rs /, ''),
-      segments: [{ value: usedV, tone: 'gauge-2', label: 'Claims cost' }, { value: leftV, tone: 'gauge-1', label: 'Premium not yet used' }],
-      center: { label: 'Used', value: Math.round(usedV / Math.max(1, budget) * 100), prefix: '', sub: 'percent of ' + f.compact(budget) + ' premium' },
-      aria: 'Claims cost ' + f.compact(usedV) + ' of ' + f.compact(budget) + ' premium'
+    const nowM = MOCK.TODAY.getMonth(), MN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const perMonth = MN.map((_, m) => m > nowM ? null : HR.agg(C.filter(c => new Date(c.intimationDate).getMonth() === m)).payable);
+    DS.vizBars(CC.$('#gauge'), {
+      values: perMonth, labels: MN, line: budget / 12, lineLabel: 'Monthly budget ' + f.compact(budget / 12), title: 'Claims cost by month',
+      aria: 'Claims cost by month against a monthly budget of ' + f.compact(budget / 12) + '. Year to date ' + f.compact(usedV) + ' of ' + f.compact(budget)
     });
     CC.$('#figures').innerHTML = [['Claims cost', usedV, 'gauge-2'], ['Premium left', leftV, 'gauge-1'], ['Premium paid', budget, 'mute']].map(([l, v, d]) => `<div class="lg dot-${d}"><dt><i></i>${l}</dt><dd class="figure">${f.compact(v)}</dd></div>`).join('');
     CC.$('#gauge-note').textContent = 'Claims cost is the payable amount year to date, across ' + H.policies.length + ' policies.';

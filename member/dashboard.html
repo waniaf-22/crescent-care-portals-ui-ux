@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../assets/css/themes/member.css">
   <link rel="expect" href="#end" blocking="render">
   <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
@@ -111,14 +112,13 @@
 
     // hero gauge: cover used vs remaining across all policies (same totals as the rest of the page)
     const TH = Member.totals();
-    DS.gaugeSegments(CC.$('#gauge'), {
-      total: Math.max(1, TH.limit), format: v => f.compact(v).replace(/^Rs /, ''),
-      segments: [{ value: TH.used, tone: 'gauge-2', label: 'Used' }, { value: TH.balance, tone: 'gauge-1', label: 'Remaining' }],
-      center: { label: 'Cover left', value: TH.balance, prefix: 'Rs ', sub: Math.round(TH.balance / Math.max(1, TH.limit) * 100) + '% of ' + f.compact(TH.limit) },
-      aria: 'Cover used ' + f.compact(TH.used) + ' of ' + f.compact(TH.limit) + ', remaining ' + f.compact(TH.balance)
+    DS.vizRings(CC.$('#gauge'), {
+      rings: TH.byPolicy.map((x, i) => ({ value: x.used, total: x.limit, tone: ['gauge-2', 'gauge-1', 'saffron'][i % 3] })),
+      center: { label: 'Cover left', value: TH.balance, prefix: 'Rs ', format: v => f.compact(v).replace(/^Rs /, ''), sub: Math.round(TH.balance / Math.max(1, TH.limit) * 100) + '% of ' + f.compact(TH.limit) },
+      aria: 'Cover used per policy: ' + TH.byPolicy.map(x => x.policy.type + ' ' + Math.round(x.used / Math.max(1, x.limit) * 100) + '%').join(', ') + '. Remaining ' + f.compact(TH.balance) + ' of ' + f.compact(TH.limit)
     });
-    CC.$('#figures').innerHTML = [['Remaining', TH.balance, 'gauge-1'], ['Used', TH.used, 'gauge-2'], ['Total cover', TH.limit, 'mute']].map(([l, v, d]) => `<div class="lg dot-${d}"><dt><i></i>${l}</dt><dd class="figure">${f.compact(v)}</dd></div>`).join('');
-    CC.$('#gauge-note').textContent = 'Across ' + M.policies.length + ' policies and every covered family member.';
+    CC.$('#figures').innerHTML = TH.byPolicy.map((x, i) => `<div class="lg dot-${['gauge-2', 'gauge-1', 'saffron'][i % 3]}"><dt><i></i>${f.esc(x.policy.type)}</dt><dd class="figure">${f.compact(x.balance)}<span class="small muted" style="font-weight:500">left · ${Math.round(x.used / Math.max(1, x.limit) * 100)}% used</span></dd></div>`).join('');
+    CC.$('#gauge-note').textContent = 'Each ring is one policy: the filled part is what has been used.';
 
     // 1. Insurance cards: health-card style, stacked; tap a card behind to bring it forward
     const T0 = Member.totals();
