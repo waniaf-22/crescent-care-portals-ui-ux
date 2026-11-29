@@ -1,0 +1,19 @@
+/* HR Portal: token file (plum). Only these variables differ between portals. */
+html[data-portal="hr"][data-theme="light"] {
+  --canvas: #F3F2F5; --ink: #140C22; --muted: #564B68;
+  --brand: #512F8A; --brand-strong: #442773; --brand-soft: #EEE9F7; --brand-text: #512F8A;
+  --brand-fill: #512F8A; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 9.9:1 */
+  --mesh-1: #EAE4F5; --mesh-2: #D7CBEE; --mesh-3: #ECEDF4;
+  --hero-gradient: linear-gradient(135deg, #442773, #7C55C4); --gauge-1: #CDBDEA; --gauge-2: #7C55C4;
+  --hero-scrim-1: rgba(10, 5, 20, .24); --hero-scrim-2: rgba(10, 5, 20, .5); --hero-radial: rgba(139, 99, 219, .12);
+  --glow: rgba(139, 99, 219, .42); --focus-ring: #7C55C4;
+}
+html[data-portal="hr"][data-theme="dark"] {
+  --canvas: #10091B; --ink: #F2F0F5; --muted: #B9AECB;
+  --brand: #7245C8; --brand-strong: #8B63DB; --brand-soft: rgba(139, 99, 219, .22); --brand-text: #B395E4;
+  --brand-fill: #7245C8; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 6.2:1 (the brighter strong shade is only 4.3:1) */
+  --mesh-1: #10091B; --mesh-2: #1B102E; --mesh-3: rgba(114, 69, 200, .22);
+  --hero-gradient: linear-gradient(135deg, #442773, #7C55C4); --gauge-1: #CDBDEA; --gauge-2: #7C55C4;
+  --hero-scrim-1: rgba(10, 5, 20, .24); --hero-scrim-2: rgba(10, 5, 20, .5); --hero-radial: rgba(139, 99, 219, .12);
+  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(139, 99, 219, .42); --focus-ring: #B395E4;
+}

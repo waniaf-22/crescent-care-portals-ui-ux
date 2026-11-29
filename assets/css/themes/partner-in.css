@@ -7,7 +7,6 @@ html[data-portal="partner-in"][data-theme="light"] {
   --hero-gradient: linear-gradient(135deg, #6D2C11, #D0693E); --gauge-1: #EBC4B2; --gauge-2: #D0693E;
   --hero-scrim-1: rgba(20, 8, 3, .32); --hero-scrim-2: rgba(20, 8, 3, .5); --hero-radial: rgba(208, 105, 62, .12);
   --glow: rgba(208, 105, 62, .40); --focus-ring: #D0693E;
-  --count-bg: var(--chip-rose); --count-on: var(--rose-ink);   /* flagged counts stay soft rose chips, never solid */
 }
 html[data-portal="partner-in"][data-theme="dark"] {
   --canvas: #1C0E08; --ink: #F5F1F0; --muted: #CBB7AE;
@@ -17,5 +16,8 @@ html[data-portal="partner-in"][data-theme="dark"] {
   --hero-gradient: linear-gradient(135deg, #6D2C11, #D0693E); --gauge-1: #EBC4B2; --gauge-2: #D0693E;
   --hero-scrim-1: rgba(20, 8, 3, .32); --hero-scrim-2: rgba(20, 8, 3, .5); --hero-radial: rgba(208, 105, 62, .12);
   --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(208, 105, 62, .40); --focus-ring: #E8AB92;
-  --count-bg: var(--chip-rose); --count-on: var(--rose-ink);
 }
+/* flagged counts stay soft rose chips, never solid: set on body because ds.css defines the count tokens there */
+html[data-portal="partner-in"][data-theme] body { --count-bg: var(--chip-rose); --count-on: var(--rose-ink); }
+/* inside the active (inverted) nav pill the soft chip needs an opaque tint to stay readable */
+html[data-portal="partner-in"][data-theme] body .nav a.active .count, html[data-portal="partner-in"][data-theme] body .nav a[aria-current] .count { background: #FBE3E6; color: #8F1B2E; }

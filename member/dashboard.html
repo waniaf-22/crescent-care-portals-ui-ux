@@ -5,16 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — Member Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#F2F5F4">
 </head>
 <body data-portal="member" data-page="dashboard" data-title="Dashboard">
 <main id="page">
 
   <!-- Quick actions: the four things members do most -->
   <nav class="quick mb-24" id="quick" aria-label="Quick actions"></nav>
+
+  <!-- ONE hero: cover used vs remaining -->
+  <section class="hero-card on-hero mb-24" aria-label="Your cover at a glance">
+    <div class="hero-gauge" id="gauge"></div>
+    <div class="hero-side">
+      <div class="hero-top"><div><span class="eyebrow">Your cover at a glance</span><h2>How much of your cover is left</h2></div><a class="btn sm" href="utilization.html">See utilization</a></div>
+      <dl class="legend" id="figures"></dl>
+      <p class="hero-note" id="gauge-note"></p>
+    </div>
+  </section>
 
   <!-- For you: the top personal nudges (the rest live in the bell) -->
   <section class="mb-24">
@@ -94,6 +108,17 @@
 
     // For you: top 3
     CC.$('#nudges').innerHTML = Member.alerts().slice(0, 3).map(n => `<a class="nudge" href="${n.href}"><span class="tile-ic ${n.tone}">${CC.icon(n.icon)}</span><span><strong>${f.esc(n.title)}</strong><span>${f.esc(n.text)}</span></span></a>`).join('');
+
+    // hero gauge: cover used vs remaining across all policies (same totals as the rest of the page)
+    const TH = Member.totals();
+    DS.gaugeSegments(CC.$('#gauge'), {
+      total: Math.max(1, TH.limit), format: v => f.compact(v).replace(/^Rs /, ''),
+      segments: [{ value: TH.used, tone: 'gauge-2', label: 'Used' }, { value: TH.balance, tone: 'gauge-1', label: 'Remaining' }],
+      center: { label: 'Cover left', value: TH.balance, prefix: 'Rs ', sub: Math.round(TH.balance / Math.max(1, TH.limit) * 100) + '% of ' + f.compact(TH.limit) },
+      aria: 'Cover used ' + f.compact(TH.used) + ' of ' + f.compact(TH.limit) + ', remaining ' + f.compact(TH.balance)
+    });
+    CC.$('#figures').innerHTML = [['Remaining', TH.balance, 'gauge-1'], ['Used', TH.used, 'gauge-2'], ['Total cover', TH.limit, 'mute']].map(([l, v, d]) => `<div class="lg dot-${d}"><dt><i></i>${l}</dt><dd class="figure">${f.compact(v)}</dd></div>`).join('');
+    CC.$('#gauge-note').textContent = 'Across ' + M.policies.length + ' policies and every covered family member.';
 
     // 1. Insurance cards: health-card style, stacked; tap a card behind to bring it forward
     const T0 = Member.totals();
@@ -211,5 +236,6 @@
       <div class="mini-stats"><div><strong>${proc.length + subs.length}</strong><span>Total</span></div><div><strong>${subs.length}</strong><span>Submitted</span></div><div><strong>${proc.length}</strong><span>Processed</span></div></div>`;
   }
 </script>
+<i id="end" hidden></i>
 </body>
 </html>

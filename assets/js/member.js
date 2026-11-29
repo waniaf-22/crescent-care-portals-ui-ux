@@ -163,7 +163,7 @@
     data: M, STEPS, HOSPITALS, HOME, DOCTORS,
     init() {
       const user = CC.initShell({
-        sideOrg: () => '<strong>' + f.esc(M.profile.employer) + '</strong><span>Employee ID ' + M.profile.employeeId + '</span>',
+        sideOrg: () => '<strong>' + f.esc(M.profile.name) + '</strong><span>' + f.esc(M.policies[0].category) + ' plan · Member ID ' + M.people.self.memberCode + '</span><span>' + f.esc(M.profile.employer) + '</span>',
         menuItems: () => '<a href="card.html">' + CC.icon('qr') + 'My digital card</a><a href="doctor.html">' + CC.icon('video') + 'Doctor Online</a>',
         notifications: alerts
       });

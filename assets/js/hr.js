@@ -64,7 +64,7 @@
     data: H, agg, OUTSTANDING, insights,
     init() {
       return CC.initShell({
-        sideOrg: u => '<strong>' + CC.fmt.esc(H.company.name) + '</strong><span>Company code ' + H.company.code + '</span>'
+        sideOrg: u => '<strong>' + CC.fmt.esc(H.company.name) + '</strong><span>Company code ' + H.company.code + '</span>' + '<span class="role">' + CC.fmt.esc(H.user.title) + '</span>'
       });
     },
     policyOptions(includeAll) {

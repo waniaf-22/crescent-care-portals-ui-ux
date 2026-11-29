@@ -104,6 +104,8 @@ html[data-ds][data-theme] body {
   .brand-text strong { font-family: var(--font-display); font-weight: 650; font-size: 18px; letter-spacing: -.02em; }
   .brand-text span { color: var(--muted); }
   .side-org { background: var(--surface-2); border-radius: var(--r-md); border: 0; }
+  .side-org strong, .side-org span { display: block; overflow-wrap: anywhere; }
+  .side-org span.role { display: inline-block; }
   .nav-group { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
   .nav a { border-radius: var(--r-pill); color: var(--ink-2); font-weight: 500; position: relative; }
   .nav a:not(.active):hover { background: var(--brand-soft); color: var(--ink); }

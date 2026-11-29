@@ -5,13 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — HR Portal</title>
   <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/hr.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#F3F2F5">
 </head>
 <body data-portal="hr" data-page="dashboard" data-title="Dashboard">
 <main id="page">
+  <!-- ONE hero: claims cost against the premium (budget) -->
+  <section class="hero-card on-hero mb-24" aria-label="Utilization against budget">
+    <div class="hero-gauge" id="gauge"></div>
+    <div class="hero-side">
+      <div class="hero-top"><div><span class="eyebrow">Utilization vs budget</span><h2>How much of the premium claims have used</h2></div><a class="btn sm" href="reports.html">Open reports</a></div>
+      <dl class="legend" id="figures"></dl>
+      <p class="hero-note" id="gauge-note"></p>
+    </div>
+  </section>
+
   <!-- AI summary (with the main actions) + calendar -->
   <div class="grid g-3 mb-24">
     <section class="card ai-summary span-2" id="ai-summary">
@@ -116,6 +130,17 @@
       e.currentTarget.textContent = open ? 'Show ' + CC.$$('#ai-bullets .extra').length + ' more' : 'Show less';
     });
 
+    // hero gauge: claims cost (payable) against the premium paid, same figures as the loss ratio
+    const budget = H.policies.reduce((s, p) => s + p.premium, 0), usedV = Math.min(HR.agg(C).payable, budget), leftV = Math.max(0, budget - HR.agg(C).payable);
+    DS.gaugeSegments(CC.$('#gauge'), {
+      total: Math.max(1, budget), format: v => f.compact(v).replace(/^Rs /, ''),
+      segments: [{ value: usedV, tone: 'gauge-2', label: 'Claims cost' }, { value: leftV, tone: 'gauge-1', label: 'Premium not yet used' }],
+      center: { label: 'Used', value: Math.round(usedV / Math.max(1, budget) * 100), prefix: '', sub: 'percent of ' + f.compact(budget) + ' premium' },
+      aria: 'Claims cost ' + f.compact(usedV) + ' of ' + f.compact(budget) + ' premium'
+    });
+    CC.$('#figures').innerHTML = [['Claims cost', usedV, 'gauge-2'], ['Premium left', leftV, 'gauge-1'], ['Premium paid', budget, 'mute']].map(([l, v, d]) => `<div class="lg dot-${d}"><dt><i></i>${l}</dt><dd class="figure">${f.compact(v)}</dd></div>`).join('');
+    CC.$('#gauge-note').textContent = 'Claims cost is the payable amount year to date, across ' + H.policies.length + ' policies.';
+
     // Headline tiles
     const A = HR.agg(C);
     const premium = H.policies.reduce((s, p) => s + p.premium, 0);
@@ -214,5 +239,6 @@
     CC.charts.combo('#c-combo', months, { label: 'Payable amount', data: payM, money: true }, { label: 'No. of claims', data: intim });
   }
 </script>
+<i id="end" hidden></i>
 </body>
 </html>

@@ -400,7 +400,7 @@
       hero.className = 'page-hero';
       hero.innerHTML = '<div class="ph-text"><h1>' + fmt.esc(heroTitle) + '</h1>' + (pageSub ? '<p>' + fmt.esc(pageSub) + '</p>' : '') + '</div><div class="ph-actions"></div>';
       const head = pageEl.querySelector('.page-head'), acts = hero.querySelector('.ph-actions');
-      if (head) { Array.from(head.children).forEach(ch => { if (ch.children.length || ch.tagName === 'BUTTON' || ch.tagName === 'A') acts.appendChild(ch); }); head.remove(); }
+      if (head) { Array.from(head.children).forEach(ch => { if (ch.children.length || ['BUTTON', 'A', 'SELECT', 'INPUT', 'LABEL'].includes(ch.tagName)) acts.appendChild(ch); }); head.remove(); }
       pageEl.parentNode.insertBefore(hero, pageEl);
     }
     if (!pageEl.hasAttribute('tabindex')) pageEl.setAttribute('tabindex', '-1');
