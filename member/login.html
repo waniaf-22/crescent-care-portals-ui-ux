@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Crescent Care</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<!-- Shared sign-in page for the Member and HR portals. ?as=hr opens the HR variant. -->
+<body data-portal="member">
+  <div class="auth">
+    <div class="auth-side">
+      <div class="row"><div class="brand-mark">CC</div><strong style="font-size:16px">Crescent Care</strong></div>
+      <div>
+        <h1 id="side-title">Your health cover, in one place.</h1>
+        <p id="side-text">Check your cover and your family's, see how much of each limit is left, and submit reimbursement claims online.</p>
+        <ul id="side-list"></ul>
+      </div>
+      <div class="small" style="opacity:.7">© 2026 Crescent Care. All rights reserved.</div>
+    </div>
+
+    <div class="auth-main">
+      <div class="auth-box">
+        <div class="seg mb-16" id="who">
+          <button type="button" data-who="member" class="active">Member</button>
+          <button type="button" data-who="hr">HR</button>
+        </div>
+        <h2 id="form-title">Sign in to Member Portal</h2>
+        <p class="muted" id="form-sub">Use the username and password from your welcome email.</p>
+
+        <form id="login" novalidate>
+          <div class="alert danger hidden" id="err"></div>
+          <div class="field hidden" id="company-field">
+            <label for="company">Company code</label>
+            <div class="input-group"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
+              <input class="input" id="company" autocomplete="organization" placeholder="e.g. NTX001"></div>
+          </div>
+          <div class="field">
+            <label for="username">Username</label>
+            <div class="input-group"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input class="input" id="username" autocomplete="username" placeholder="Username"></div>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-group"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+          </div>
+          <button class="btn primary block" type="submit" style="height:42px">Sign In</button>
+          <div class="auth-links">
+            <a href="#" id="signup">Create an account</a>
+            <a href="#" id="support">Contact support</a>
+          </div>
+        </form>
+
+        <div class="demo-box" id="demo"></div>
+        <p class="small mt-16"><a href="../index.html">← All portals</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script>
+    const M = MOCK.member, H = MOCK.hr;
+    let who = CC.qs('as') === 'hr' ? 'hr' : 'member';
+
+    const COPY = {
+      member: {
+        title: 'Your health cover, in one place.',
+        text: "Check your cover and your family's, see how much of each limit is left, and submit reimbursement claims online.",
+        list: ['Insurance cards for every policy', 'Limit utilization per family member', 'Submit and track reimbursement claims'],
+        form: 'Sign in to Member Portal', sub: 'Use the username and password from your welcome email.',
+        demo: 'Demo: <button type="button" data-fill>ahmed.raza / demo123</button>'
+      },
+      hr: {
+        title: "Your company's health programme at a glance.",
+        text: 'Monitor people covered, premium, claims and costs. Filter, export and download forms.',
+        list: ['Headline KPIs and trends', 'Policy-wise and employee-wise claim analysis', 'Exportable reports and forms'],
+        form: 'Sign in to HR Portal', sub: 'HR users sign in with their company code, username and password.',
+        demo: 'Demo: <button type="button" data-fill>NTX001 / hr.admin / demo123</button>'
+      }
+    };
+
+    function apply() {
+      document.body.dataset.portal = who;
+      const c = COPY[who];
+      CC.$('#side-title').textContent = c.title;
+      CC.$('#side-text').textContent = c.text;
+      CC.$('#side-list').innerHTML = c.list.map(x => '<li>' + CC.icon('check-circle') + x + '</li>').join('');
+      CC.$('#form-title').textContent = c.form;
+      CC.$('#form-sub').textContent = c.sub;
+      CC.$('#demo').innerHTML = c.demo;
+      CC.$('#company-field').classList.toggle('hidden', who !== 'hr');
+      CC.$$('#who button').forEach(b => b.classList.toggle('active', b.dataset.who === who));
+      CC.$('#err').classList.add('hidden');
+      history.replaceState(null, '', who === 'hr' ? '?as=hr' : location.pathname);
+    }
+    CC.$('#who').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { who = b.dataset.who; apply(); } });
+    CC.$('#demo').addEventListener('click', e => {
+      if (!e.target.matches('[data-fill]')) return;
+      if (who === 'hr') { CC.$('#company').value = H.credentials.company; CC.$('#username').value = H.credentials.username; }
+      else CC.$('#username').value = M.credentials.username;
+      CC.$('#password').value = 'demo123';
+    });
+    CC.$('#signup').addEventListener('click', e => { e.preventDefault(); CC.toast('Account sign-up will open the registration flow.', 'info'); });
+    CC.$('#support').addEventListener('click', e => { e.preventDefault(); CC.toast('Support: support@crescentcare.example · 042-111-000-222', 'info'); });
+
+    CC.$('#login').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = CC.$('#username').value.trim(), p = CC.$('#password').value, c = CC.$('#company').value.trim().toUpperCase();
+      const err = CC.$('#err');
+      const fail = msg => { err.innerHTML = CC.icon('alert') + '<span>' + msg + '</span>'; err.classList.remove('hidden'); };
+      if (!u || !p || (who === 'hr' && !c)) return fail('Please fill in all fields.');
+
+      if (who === 'member') {
+        if (u !== M.credentials.username || p !== M.credentials.password) return fail('Invalid username or password.');
+        CC.session.set('member', { name: M.profile.name, firstName: M.profile.firstName, subtitle: M.profile.employer, employer: M.profile.employer });
+        location.href = 'dashboard.html';
+      } else {
+        if (c !== H.credentials.company || u !== H.credentials.username || p !== H.credentials.password) return fail('Invalid company code, username or password.');
+        CC.session.set('hr', { name: H.user.name, firstName: H.user.firstName, subtitle: H.user.title + ' · ' + H.company.name, company: H.company });
+        location.href = '../hr/dashboard.html';
+      }
+    });
+    apply();
+  </script>
+</body>
+</html>

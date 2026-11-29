@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Provider Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-portal="provider">
+  <div class="auth">
+    <div class="auth-side">
+      <div class="row"><div class="brand-mark">CC</div><strong style="font-size:16px">Crescent Care · Provider Portal</strong></div>
+      <div>
+        <h1>For hospitals and clinics on our panel.</h1>
+        <p>Track your claims, request treatment approval before admission, and submit bills, all in one place.</p>
+        <ul id="side-list"></ul>
+      </div>
+      <div class="small" style="opacity:.7">© 2026 Crescent Care. All rights reserved.</div>
+    </div>
+    <div class="auth-main">
+      <div class="auth-box">
+        <h2>Sign in</h2>
+        <p class="muted">Each login belongs to one hospital or clinic.</p>
+        <form id="login" novalidate>
+          <div class="alert danger hidden" id="err"></div>
+          <div class="field"><label for="username">Username</label><input class="input" id="username" autocomplete="username"></div>
+          <div class="field"><label for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password"></div>
+          <button class="btn primary block" type="submit" style="height:42px">Sign In</button>
+        </form>
+        <div class="demo-box">Demo: <button type="button" id="fill">greenview.desk / demo123</button></div>
+        <p class="small mt-16"><a href="../index.html">← All portals</a></p>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script>
+    const D = MOCK.provider;
+    CC.$('#side-list').innerHTML = ['Claims by status with full details', '5-step pre-authorization request', 'Bill submission and tracking']
+      .map(x => '<li>' + CC.icon('check-circle') + x + '</li>').join('');
+    CC.$('#fill').addEventListener('click', () => { CC.$('#username').value = D.credentials.username; CC.$('#password').value = D.credentials.password; });
+    CC.$('#login').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = CC.$('#username').value.trim(), p = CC.$('#password').value, err = CC.$('#err');
+      if (u !== D.credentials.username || p !== D.credentials.password) {
+        err.innerHTML = CC.icon('alert') + '<span>Invalid username or password.</span>'; err.classList.remove('hidden'); return;
+      }
+      CC.session.set('provider', { name: D.user.name, firstName: D.user.firstName, title: D.user.title, subtitle: D.hospital.name });
+      location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

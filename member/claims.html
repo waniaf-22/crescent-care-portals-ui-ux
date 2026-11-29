@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Claims — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-portal="member" data-page="claims" data-title="My Claims">
+<main id="page">
+  <div class="page-head">
+    <div><h1>My Claims</h1><p>Submit a reimbursement claim and follow it until it is settled.</p></div>
+    <select class="input" id="policy" style="max-width:340px"></select>
+  </div>
+
+  <!-- Claim form -->
+  <section class="card mb-16">
+    <div class="card-head">
+      <div><h3>New reimbursement claim</h3><p>Claimant: <strong id="claimant"></strong></p></div>
+      <button class="btn primary" id="add-claim"></button>
+    </div>
+    <form class="card-body hidden" id="claim-form" novalidate>
+      <div class="field mb-16"><label>Claimant name</label><input class="input" id="claimant-input" readonly style="max-width:360px"></div>
+      <div class="label-text mb-8">Documents <span class="req" style="color:var(--danger)">*</span></div>
+      <div id="doc-rows"></div>
+      <button type="button" class="btn sm soft" id="add-row"></button>
+      <div class="form-grid mt-16" style="max-width:720px">
+        <div class="field" id="amount-field">
+          <label for="amount">Claim amount (Rs) <span class="req">*</span></label>
+          <input class="input" id="amount" type="number" min="1" step="1" placeholder="0">
+          <span class="error-text">Enter an amount greater than zero.</span>
+        </div>
+      </div>
+      <div class="alert danger hidden mt-16" id="form-err"></div>
+      <div class="row mt-16">
+        <button class="btn primary" type="submit" id="submit-claim"></button>
+        <button class="btn ghost" type="button" id="cancel-claim">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="tabs" data-tabs="claims">
+    <button data-tab="submitted" class="active">Submitted <span class="tab-count" id="c-sub">0</span></button>
+    <button data-tab="processed">Processed <span class="tab-count" id="c-proc">0</span></button>
+  </div>
+
+  <!-- Submitted -->
+  <section data-tab-panel="claims:submitted">
+    <details class="filters" open>
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-sub">
+        <div class="form-grid">
+          <div class="field"><label>Reference number</label><input class="input" name="ref" placeholder="REF-26-…"></div>
+          <div class="field"><label>Date</label><input class="input" type="date" name="date"></div>
+        </div>
+      </div>
+    </details>
+    <div class="card"><div id="t-sub"></div></div>
+  </section>
+
+  <!-- Processed -->
+  <section data-tab-panel="claims:processed" class="hidden">
+    <details class="filters" open>
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-proc">
+        <div class="form-grid">
+          <div class="field"><label>Patient name</label><input class="input" name="patient"></div>
+          <div class="field"><label>Claim number</label><input class="input" name="claimNo"></div>
+          <div class="field"><label>Date</label><input class="input" type="date" name="date"></div>
+          <div class="field"><label>Claim status</label><select class="input" name="status"><option value="">All</option><option>Paid</option><option>Valid Claim</option><option>Rejected</option></select></div>
+        </div>
+      </div>
+    </details>
+    <div class="card"><div id="t-proc"></div></div>
+  </section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, P = M.profile, f = CC.fmt;
+    const DOC_TYPES = ['Invoice', 'Medical Report', 'Lab Report', 'Prescription'];
+    const sel = CC.$('#policy');
+    sel.innerHTML = Member.policyOptions(M.policies[0].no);
+
+    CC.$('#claimant').textContent = P.name;
+    CC.$('#claimant-input').value = P.name;
+    CC.$('#add-claim').innerHTML = CC.icon('plus') + 'Add Claim';
+    CC.$('#add-row').innerHTML = CC.icon('plus', 'ic-sm') + 'Add document';
+    CC.$('#submit-claim').innerHTML = CC.icon('send') + 'Submit Claim';
+
+    /* ---------- Claim form ---------- */
+    const form = CC.$('#claim-form'), rows = CC.$('#doc-rows');
+    function addRow() {
+      const n = rows.children.length + 1;
+      const d = document.createElement('div');
+      d.className = 'doc-row';
+      d.innerHTML = `<span class="num">${n}</span>
+        <select class="input" name="dtype">${DOC_TYPES.map(t => '<option>' + t + '</option>').join('')}</select>
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png">
+        <button type="button" class="btn sm icon ghost" data-remove aria-label="Remove">${CC.icon('trash', 'ic-sm')}</button>`;
+      rows.appendChild(d);
+      renumber();
+    }
+    function renumber() { CC.$$('.doc-row', rows).forEach((r, i) => { r.querySelector('.num').textContent = i + 1; r.querySelector('[data-remove]').disabled = rows.children.length === 1; }); }
+    rows.addEventListener('click', e => { if (e.target.closest('[data-remove]')) { e.target.closest('.doc-row').remove(); renumber(); } });
+    CC.$('#add-row').addEventListener('click', addRow);
+    function resetForm() { rows.innerHTML = ''; addRow(); CC.$('#amount').value = ''; CC.$('#form-err').classList.add('hidden'); CC.$('#amount-field').classList.remove('invalid'); }
+    CC.$('#add-claim').addEventListener('click', () => { form.classList.remove('hidden'); resetForm(); CC.$('#add-claim').classList.add('hidden'); });
+    CC.$('#cancel-claim').addEventListener('click', () => { form.classList.add('hidden'); CC.$('#add-claim').classList.remove('hidden'); });
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const docs = CC.$$('.doc-row', rows).map(r => ({ type: r.querySelector('select').value, file: r.querySelector('input[type=file]').files[0] }));
+      const amount = Number(CC.$('#amount').value);
+      const err = CC.$('#form-err');
+      const missing = docs.filter(d => !d.file).length;
+      CC.$('#amount-field').classList.toggle('invalid', !(amount > 0));
+      if (missing) { err.innerHTML = CC.icon('alert') + '<span>Choose a file for every document row (' + missing + ' missing), or remove empty rows.</span>'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      if (!(amount > 0)) return;
+      const ref = 'REF-26-' + (55200 + Math.floor(Math.random() * 700));
+      Member.addSubmitted({ id: ref, ref, policyNo: sel.value, date: new Date().toISOString(), amount, docs: docs.map(d => ({ type: d.type, name: d.file.name })) });
+      form.classList.add('hidden'); CC.$('#add-claim').classList.remove('hidden');
+      CC.toast('Claim submitted. Reference ' + ref);
+      CC.activateTab('claims', 'submitted');
+      renderLists();
+    });
+
+    /* ---------- Lists ---------- */
+    const tSub = CC.table('#t-sub', {
+      rows: [], empty: 'No submitted claims for this policy',
+      columns: [
+        { key: 'ref', label: 'Reference no.', sort: true, render: r => '<span class="mono">' + r.ref + '</span>' },
+        { key: 'date', label: 'Date', sort: true, render: r => f.datetime(r.date) },
+        { key: 'docs', label: 'Documents', render: r => r.docs.length },
+        { key: 'amount', label: 'Amount', num: true, sort: true, render: r => f.money(r.amount) },
+        { key: 'v', label: '', render: () => '<button class="btn sm" data-action="view">' + CC.icon('eye', 'ic-sm') + 'View</button>' }
+      ],
+      onAction: (a, r) => viewSubmitted(r)
+    });
+    const tProc = CC.table('#t-proc', {
+      rows: [], empty: 'No processed claims for this policy',
+      columns: [
+        { key: 'patient', label: 'Patient name', sort: true },
+        { key: 'relation', label: 'Relation' },
+        { key: 'date', label: 'Date', sort: true, render: r => f.date(r.date) },
+        { key: 'claimNo', label: 'Claim no.', render: r => '<span class="mono">' + r.claimNo + '</span>' },
+        { key: 'amount', label: 'Amount', num: true, sort: true, render: r => f.money(r.amount) },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status) },
+        { key: 'v', label: '', render: () => '<button class="btn sm" data-action="view">' + CC.icon('eye', 'ic-sm') + 'View</button>' }
+      ],
+      onAction: (a, r) => viewProcessed(r)
+    });
+
+    function renderLists() {
+      const pol = sel.value;
+      const fs = CC.readForm(CC.$('#f-sub')), fp = CC.readForm(CC.$('#f-proc'));
+      const subs = Member.submitted().filter(c => c.policyNo === pol && CC.has(c.ref, fs.ref) && (!fs.date || c.date.slice(0, 10) === fs.date));
+      const proc = M.processed.filter(c => c.policyNo === pol && CC.has(c.patient, fp.patient) && CC.has(c.claimNo, fp.claimNo) && (!fp.date || c.date === fp.date) && (!fp.status || c.status === fp.status))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      tSub.setRows(subs); tProc.setRows(proc);
+      CC.$('#c-sub').textContent = subs.length; CC.$('#c-proc').textContent = proc.length;
+    }
+    sel.addEventListener('change', renderLists);
+    ['#f-sub', '#f-proc'].forEach(id => CC.$(id).addEventListener('input', renderLists));
+
+    function viewSubmitted(r) {
+      const groups = DOC_TYPES.map(t => [t, r.docs.filter(d => d.type === t)]).filter(g => g[1].length);
+      CC.modal({
+        title: 'Submitted claim', subtitle: r.ref, size: 'lg',
+        body: `<div class="kv"><div><span>National ID</span><strong>${P.cnic}</strong></div><div><span>Policy number</span><strong>${r.policyNo}</strong></div>
+          <div><span>Reference</span><strong>${r.ref}</strong></div><div><span>Date</span><strong>${f.datetime(r.date)}</strong></div><div><span>Claim amount</span><strong>${f.money(r.amount)}</strong></div></div>
+          ${groups.map(([t, list]) => `<div class="section-title mt-24">${t}s</div><ul class="list-plain file-list">${list.map(d =>
+            `<li>${CC.icon('file')}<span class="grow">${f.esc(d.name)}</span><button class="btn sm icon ghost" data-dl="${f.esc(d.name)}" aria-label="Download">${CC.icon('download', 'ic-sm')}</button></li>`).join('')}</ul>`).join('')}`
+      }).el.addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (b) CC.fakeDownload(b.dataset.dl); });
+    }
+    function viewProcessed(r) {
+      CC.modal({
+        title: 'Claim ' + r.claimNo, subtitle: CC.badge(r.status), size: 'lg',
+        body: `<div class="kv">
+          <div><span>Name</span><strong>${r.patient}</strong></div><div><span>Relation</span><strong>${r.relation}</strong></div>
+          <div><span>National ID</span><strong>${P.cnic}</strong></div><div><span>Age</span><strong>${r.age}</strong></div>
+          <div><span>Policy number</span><strong>${r.policyNo}</strong></div><div><span>Claim number</span><strong>${r.claimNo}</strong></div>
+          <div><span>Date</span><strong>${f.date(r.date)}</strong></div><div><span>Service code</span><strong>${r.serviceCode}</strong></div>
+          <div><span>Payable amount</span><strong>${f.money(r.payable)}</strong></div><div><span>Paid amount</span><strong>${f.money(r.paid)}</strong></div>
+          <div><span>Service provider</span><strong>${r.provider} <span class="badge plain">${r.providerType}</span></strong></div>
+          <div><span>Treatment dates</span><strong>${f.date(r.from)} – ${f.date(r.to)}</strong></div>
+          <div><span>Claim status</span><strong>${CC.badge(r.status)}</strong></div></div>`
+      });
+    }
+    renderLists();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Provider Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-portal="provider" data-page="dashboard" data-title="Dashboard">
+<main id="page">
+  <section class="card mb-16" style="background:linear-gradient(135deg,var(--primary-soft),#fff)">
+    <div class="card-body row between" style="align-items:flex-start">
+      <div style="max-width:640px">
+        <span class="badge primary plain">Provider Portal</span>
+        <h1 class="mt-16">Welcome to the Crescent Care Provider Portal</h1>
+        <p class="muted mt-8">Monitor your hospital's claims, ask for approval before admitting an insured patient, and submit bills for treated patients.</p>
+        <div class="row mt-16"><a class="btn primary" href="approval.html">New approval request</a><a class="btn" href="bills.html">Submit a bill</a></div>
+      </div>
+      <div class="card" style="min-width:260px;box-shadow:none">
+        <div class="card-body">
+          <div style="font-size:30px;font-weight:700;font-variant-numeric:tabular-nums" id="clock"></div>
+          <div class="muted" id="today"></div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:12px 0">
+          <strong id="h-name"></strong>
+          <div class="small muted" id="h-addr"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid g-4 mb-16" id="tiles"></div>
+
+  <div class="grid g-2">
+    <section class="card"><div class="card-head"><div><h3>Payable amount by month</h3><p>Past 12 months</p></div></div><div class="card-body"><div class="chart-box" id="c-pay"></div></div></section>
+    <section class="card"><div class="card-head"><div><h3>Claims reported by month</h3><p>Past 12 months</p></div></div><div class="card-body"><div class="chart-box" id="c-count"></div></div></section>
+    <section class="card span-2"><div class="card-head"><div><h3>Claims and payable amount</h3><p>Both measures together</p></div></div><div class="card-body"><div class="chart-box lg" id="c-combo"></div></div></section>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/provider.js"></script>
+<script>
+  if (Provider.init()) {
+    const D = Provider.data, C = D.claims, f = CC.fmt;
+    CC.$('#h-name').textContent = D.hospital.name;
+    CC.$('#h-addr').textContent = D.hospital.address;
+    const tickClock = () => {
+      const n = new Date();
+      CC.$('#clock').textContent = n.toLocaleTimeString('en-GB');
+      CC.$('#today').textContent = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    };
+    tickClock(); setInterval(tickClock, 1000);
+
+    const cnt = s => C.filter(c => c.status === s).length;
+    const out = C.filter(c => Provider.OUTSTANDING.includes(c.status));
+    const tiles = [
+      ['Total claims', C.length, 'file-text', '', 'all'],
+      ['Paid claims', cnt('Paid'), 'check-circle', 'success', 'paid'],
+      ['Paid amount', f.compact(C.reduce((s, c) => s + c.paid, 0)), 'wallet', 'success', 'paid'],
+      ['Outstanding claims', out.length, 'clock', 'warning', 'outstanding'],
+      ['Outstanding amount', f.compact(out.reduce((s, c) => s + c.amount, 0)), 'clock', 'warning', 'outstanding'],
+      ['Pre-authorization cases', cnt('Pre-Authorization'), 'clipboard', 'violet', 'preauth'],
+      ['Rejected cases', cnt('Rejected Claim'), 'x-circle', 'danger', 'rejected'],
+      ['Requirement claims', cnt('Requirement'), 'alert', 'warning', 'requirement']
+    ];
+    CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, tab]) => `<a class="tile" href="reports.html?tab=${tab}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}</div></div></a>`).join('');
+
+    // last 12 months, ending with the current month
+    const months = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(MOCK.TODAY.getFullYear(), MOCK.TODAY.getMonth() - i, 1); months.push([d.getFullYear(), d.getMonth()]); }
+    const labels = months.map(([y, m]) => MOCK.MONTHS[m] + ' ' + String(y).slice(2));
+    const inMonth = (iso, [y, m]) => { const d = new Date(iso); return d.getFullYear() === y && d.getMonth() === m; };
+    const pay = months.map(ym => C.filter(c => c.status !== 'Rejected Claim' && inMonth(c.received, ym)).reduce((s, c) => s + c.amount, 0));
+    const count = months.map(ym => C.filter(c => inMonth(c.received, ym)).length);
+    CC.charts.bar('#c-pay', labels, [{ label: 'Payable amount', data: pay, money: true }]);
+    CC.charts.line('#c-count', labels, [{ label: 'Claims reported', data: count, fill: true, color: '#6366f1' }]);
+    CC.charts.combo('#c-combo', labels, { label: 'Payable amount', data: pay, money: true }, { label: 'Claims reported', data: count });
+  }
+</script>
+</body>
+</html>

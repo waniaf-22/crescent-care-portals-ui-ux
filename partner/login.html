@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-portal="partner">
+  <div class="auth">
+    <div class="auth-side">
+      <div class="row"><div class="brand-mark">CC</div><strong style="font-size:16px">Crescent Care · Partner Portal</strong></div>
+      <div>
+        <h1>Decide on claims. Keep your pool healthy.</h1>
+        <p>For insurer staff: review valid claims, approve payment from your claims pool, request bridge funding, and follow every claim until it is paid.</p>
+        <ul id="side-list"></ul>
+      </div>
+      <div class="small" style="opacity:.7">Payee bank details are never shown in this portal.</div>
+    </div>
+    <div class="auth-main">
+      <div class="auth-box">
+        <h2>Sign in</h2>
+        <p class="muted">Use your work email. In production this is single sign-on.</p>
+        <form id="login" novalidate>
+          <div class="alert danger hidden" id="err"></div>
+          <div class="field"><label for="email">Work email</label><input class="input" id="email" type="email" autocomplete="email" placeholder="name@company.com"></div>
+          <button class="btn primary block" type="submit" style="height:42px">Continue with single sign-on</button>
+        </form>
+        <div class="demo-box">
+          <strong>Demo accounts</strong> (click to fill)
+          <ul class="list-plain mt-8" id="accounts"></ul>
+        </div>
+        <p class="small mt-16"><a href="../index.html">← All portals</a></p>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/partner-store.js"></script>
+  <script>
+    CC.$('#side-list').innerHTML = ['Pool health and claim pipeline at a glance', 'Maker-checker approvals', 'Bridge funding when the pool runs short']
+      .map(x => '<li>' + CC.icon('check-circle') + x + '</li>').join('');
+    CC.$('#accounts').innerHTML = PStore.state.users.map(u =>
+      `<li><button type="button" data-email="${u.email}">${u.email}</button><span class="small muted">${PStore.ROLES[u.role]}${u.status !== 'active' ? ' · disabled' : ''}</span></li>`).join('');
+    CC.$('#accounts').addEventListener('click', e => { const b = e.target.closest('[data-email]'); if (b) CC.$('#email').value = b.dataset.email; });
+    CC.$('#login').addEventListener('submit', e => {
+      e.preventDefault();
+      const r = PStore.signIn(CC.$('#email').value), err = CC.$('#err');
+      if (!r.ok) { err.innerHTML = CC.icon('alert') + '<span>' + CC.fmt.esc(r.error) + '</span>'; err.classList.remove('hidden'); return; }
+      const u = r.user;
+      CC.session.set('partner', { id: u.id, email: u.email, name: u.name, firstName: u.name.split(' ')[0], role: u.role, partner: u.partner,
+        subtitle: u.partner ? PStore.partner(u.partner).name + ' · ' + PStore.ROLES[u.role] : PStore.ROLES[u.role] });
+      location.href = u.role === 'portal_admin' ? 'admin-partners.html' : 'overview.html';
+    });
+  </script>
+</body>
+</html>

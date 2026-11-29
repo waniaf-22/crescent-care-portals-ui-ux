@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-portal="partner" data-page="overview" data-title="Overview">
+<main id="page">
+  <div class="page-head">
+    <div><h1>Overview</h1><p id="updated" class="small"></p></div>
+    <div class="row">
+      <select class="input" id="pool" style="max-width:280px"></select>
+      <button class="btn" id="refresh"></button>
+    </div>
+  </div>
+
+  <div id="callout"></div>
+
+  <!-- Pool health -->
+  <section class="card mb-16">
+    <div class="card-head"><div><h3>Pool health</h3><p id="pool-name"></p></div><span id="health"></span></div>
+    <div class="card-body">
+      <div class="grid g-4" id="figures"></div>
+      <div class="mt-16">
+        <div class="row between small muted mb-8"><span>Promised to approved claims</span><span id="bar-label"></span></div>
+        <div class="progress" id="bar-wrap"><div id="bar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section class="mb-16">
+    <div class="row between mb-8"><h2>Claim pipeline</h2><span class="small muted">Click a step to list its claims</span></div>
+    <div class="pipeline" id="pipeline"></div>
+  </section>
+
+  <div class="grid g-3">
+    <a class="tile" href="claims.html?stage=returned" id="returned"></a>
+    <a class="tile" href="approvals.html" id="waiting"></a>
+    <a class="tile" href="bridge.html" id="bridges"></a>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init();
+  if (user) {
+    const f = CC.fmt, P = PStore.partner(user.partner);
+    CC.$('#pool').innerHTML = '<option value="">All pools</option>' + P.pools.map(p => `<option value="${p.code}">${p.name} (${p.code})</option>`).join('');
+    CC.$('#refresh').innerHTML = CC.icon('refresh', 'ic-sm') + 'Refresh';
+
+    function render() {
+      PStore.load();
+      const code = CC.$('#pool').value;
+      const F = PStore.poolFigures(user.partner, code);
+      CC.$('#pool-name').textContent = code ? PStore.pool(code).name + ' · ' + code : P.pools.length + ' pools combined';
+      CC.$('#health').innerHTML = `<span class="health ${F.health}">${CC.icon(F.health === 'healthy' ? 'check-circle' : 'alert-triangle', 'ic-sm')}${F.healthLabel}</span>`;
+      CC.$('#figures').innerHTML = [
+        ['wallet', 'Money in your pool', F.balance, ''], ['check-circle', 'Free for new approvals', F.free, F.free < 0 ? 'danger' : 'success'],
+        ['clock', 'Promised to approved claims', F.promised, 'warning'], ['bridge', 'Owed to the company', F.owed, 'violet']
+      ].map(([ic, l, v, t]) => `<div class="tile" style="box-shadow:none"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${f.money(v)}</div></div></div>`).join('');
+      const pct = F.balance ? Math.min(100, F.promised / F.balance * 100) : 0;
+      CC.$('#bar').style.width = pct + '%';
+      CC.$('#bar-wrap').className = 'progress ' + (F.health === 'over' ? 'danger' : F.health === 'low' ? 'warning' : 'success');
+      CC.$('#bar-label').textContent = f.pct(pct, 1) + ' of the pool · pending review needs ' + f.money(F.pendingReview);
+
+      const PL = PStore.pipeline(user.partner);
+      const step = (k, label, extra) => `<a class="pipe-step" href="claims.html?stage=${k}"><div class="ps-label">${label}</div><div class="ps-count">${PL[k].n}</div><div class="ps-amt">${f.money(PL[k].amt)}</div>${extra || ''}</a>`;
+      CC.$('#pipeline').innerHTML =
+        step('pending_review', 'Pending review', PL.pending_approval.n ? `<div class="ps-split">+ ${PL.pending_approval.n} pending approval</div>` : '') +
+        step('bridge_funding', 'Bridge funding') +
+        step('approved', 'Approved', `<div class="ps-split">Pool ${f.compact(PL.approved.pool)} · Bridge ${f.compact(PL.approved.bridge)}</div>`) +
+        step('in_payment', 'In payment') +
+        step('paid', 'Paid');
+
+      CC.$('#returned').innerHTML = `<div class="tile-ic warning">${CC.icon('undo')}</div><div><div class="label">Returned to the claims department</div><div class="value">${PL.returned.n}</div><div class="sub">${f.money(PL.returned.amt)}</div></div>`;
+      const waiting = PStore.state.proposals.filter(p => p.partner === user.partner && p.status === 'pending');
+      CC.$('#waiting').innerHTML = `<div class="tile-ic violet">${CC.icon('check-circle')}</div><div><div class="label">Proposals waiting for approval</div><div class="value">${waiting.length}</div><div class="sub">${f.money(waiting.reduce((s, p) => s + p.total, 0))}</div></div>`;
+      const open = PStore.state.bridges.filter(b => b.partner === user.partner && (b.status === 'awaiting_finance' || b.status === 'awaiting_selection'));
+      CC.$('#bridges').innerHTML = `<div class="tile-ic info">${CC.icon('bridge')}</div><div><div class="label">Open bridge funding requests</div><div class="value">${open.length}</div><div class="sub">${f.money(open.reduce((s, b) => s + b.requested, 0))} requested</div></div>`;
+
+      const ready = PStore.state.bridges.filter(b => b.partner === user.partner && b.status === 'awaiting_selection');
+      CC.$('#callout').innerHTML = ready.map(b => `<div class="alert success mb-16" style="align-items:center">${CC.icon('check-circle')}
+          <span style="flex:1">Bridge funding request <strong>${b.ref}</strong> was approved by the finance head (${f.money(b.requested)}, ${b.claimKeys.length} claims). Select the claims to fund.</span>
+          <a class="btn sm success" href="bridge.html?select=${b.ref}">${user.role === 'admin' ? 'Select claims' : 'View request'}</a></div>`).join('');
+      CC.$('#updated').textContent = 'Figures refresh automatically · updated ' + new Date().toLocaleTimeString('en-GB');
+    }
+    CC.$('#pool').addEventListener('change', render);
+    CC.$('#refresh').addEventListener('click', () => { render(); CC.toast('Figures refreshed', 'info'); });
+    setInterval(render, 30000);
+    render();
+  }
+</script>
+</body>
+</html>

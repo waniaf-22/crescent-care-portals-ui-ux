@@ -1,0 +1,71 @@
+# Crescent Care Portals: HTML frontend
+
+Four portals built from *Portals: Functional Overview*. They use plain HTML, CSS and vanilla JavaScript. There is no framework, no build step and no internet dependency (charts are drawn with a small built-in SVG library).
+
+## Run it
+
+Pages load shared scripts, so serve the folder rather than double-clicking files:
+
+```powershell
+python -m http.server 5500
+```
+
+Then open http://localhost:5500. VS Code's *Live Server* extension also works.
+
+## Demo sign-ins
+
+| Portal | Sign in | Notes |
+|---|---|---|
+| Member | `ahmed.raza` / `demo123` | 3 policies, 5 dependents |
+| HR (Client) | `NTX001` / `hr.admin` / `demo123` | Same sign-in page as Member (HR tab, `?as=hr`) |
+| Provider | `greenview.desk` / `demo123` | Greenview Medical Centre |
+| Partner | `admin@alphagen.example` (admin) · `reviewer@` / `reviewer2@` (reviewers) · `viewer@` · `disabled@` | Portal admin: `admin@crescentcare.example` |
+
+Partner actions are saved in `localStorage`. Use **Account menu → Reset demo data** to start over.
+
+## Folder structure
+
+```
+index.html                 Portal launcher
+assets/css/main.css        Design system (tokens, layout, components); accent colour per portal
+assets/js/core.js          Shell (sidebar/topbar/account menu), session, icons, tables, modals, tabs, toasts, gauges, CSV export
+assets/js/charts.js        Dependency-free SVG charts: bar, horizontal bar, line, combo (dual axis), doughnut
+assets/js/data.js          Mock data for Member, HR, Provider (seeded, so it is the same on every load)
+assets/js/member.js        Member helpers (Doctor Online, submitted-claim storage, totals)
+assets/js/hr.js            HR helpers (claim aggregation)
+assets/js/provider.js      Provider helpers (claim pop-up, national ID mask, approval/bill storage)
+assets/js/partner-store.js Partner data + ALL business rules (pool cover, maker-checker, bridge funding, versions…)
+assets/js/partner.js       Partner UI helpers (shell, badges, review → confirm → result flow)
+
+member/   login (shared with HR), dashboard, profile, utilization, claims
+hr/       dashboard, reports, downloads
+provider/ login, dashboard, reports, approval (5-step wizard), bills
+partner/  login, overview, claims, claim (details), approvals, bridge
+          admin-partners, admin-users   (portal administrator only)
+```
+
+## How a page is built
+
+Each page is just its content:
+
+```html
+<body data-portal="hr" data-page="reports" data-title="Reports">
+  <main id="page"> …content… </main>
+  <script src="../assets/js/core.js"></script> …
+```
+
+`CC.initShell()` wraps `#page` with the sidebar, top bar and account menu, highlights the nav item, and sends the user to the sign-in page if there is no session. Navigation for each portal is defined in `PORTALS` in `core.js`.
+
+## Connecting the real backend
+
+- **Data:** replace the objects in `data.js` (Member/HR/Provider) with `fetch` calls, keeping the same field names, or map your API fields to them.
+- **Partner:** every function exported by `PStore` (`decide`, `approveProposal`, `rejectProposal`, `withdrawProposal`, `selectBridge`, `takeOff`, `poolFigures`, `pipeline`, `addPartner`, `saveUser`, …) maps one-to-one to a backend endpoint. Keep the rules on the server too; the copies here only make the UI usable.
+- **Auth:** `CC.session` stores a demo session in `localStorage`. Replace it with your token/cookie handling (Partner: SSO).
+- **Downloads:** `CC.fakeDownload()` stands in for document endpoints (insurance card, forms, claim files).
+
+## Spec coverage notes
+
+- HR "Outstanding" = Valid Claim + Requirement + Pre-Authorization.
+- Partner pool health: *Overdrawn* if free < 0; *Running low* if free < 25% of the balance, or free < the amount pending review.
+- Finance-head decisions on bridge requests happen outside the portal (as in the spec). The demo data includes one request already approved (`BFR-219`) so the selection step can be tried.
+- Out of scope, as the spec says: pool top-ups, test-only tools, and payee bank details.
