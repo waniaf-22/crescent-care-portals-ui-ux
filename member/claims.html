@@ -136,7 +136,7 @@
         type: /lab|report/i.test(file.name) ? 'Lab Report' : /rx|prescri/i.test(file.name) ? 'Prescription' : 'Invoice'
       };
       const m = CC.modal({
-        title: CC.icon('sparkles') + ' Reading your receipt', size: 'lg', actions: [],
+        title: CC.icon('camera') + ' Reading your receipt', size: 'lg', actions: [],
         body: `<div class="scan-box" id="sb"><img src="${url}" alt="Receipt"><div class="scan-line"></div></div>
           <div class="mt-16" id="sr"><div class="row muted"><span class="typing-dots"><span></span><span></span><span></span></span> Finding the amount, date and hospital…</div></div>`
       });

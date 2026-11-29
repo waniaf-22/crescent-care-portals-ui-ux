@@ -109,13 +109,13 @@
 
       // bars
       const bars = series.filter(s => s.type !== 'line');
-      const gw = Math.min(band * 0.74, 42 * bars.length + 6 * (bars.length - 1));
-      const bw = (gw - 6 * (bars.length - 1)) / Math.max(1, bars.length);
+      const gw = Math.min(band * 0.5, 22 * bars.length + 4 * (bars.length - 1));
+      const bw = (gw - 4 * (bars.length - 1)) / Math.max(1, bars.length);
       bars.forEach((s, si) => {
         const yf = s.axis === 'y1' ? yR : yL;
         s.data.forEach((v, i) => {
-          const x = P.l + band * i + (band - gw) / 2 + si * (bw + 6);
-          const y = yf(v || 0), bh = P.t + ch - y, w = Math.max(1, bw), r = Math.min(10, w / 2, bh);
+          const x = P.l + band * i + (band - gw) / 2 + si * (bw + 4);
+          const y = yf(v || 0), bh = P.t + ch - y, w = Math.max(1, bw), r = Math.min(4, w / 2, bh);
           // bar with fully rounded top corners
           if (bh > 0) el('path', { d: 'M' + x + ',' + (y + bh) + ' V' + (y + r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y + ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + (y + bh) + ' Z', fill: s.color, 'fill-opacity': s.opacity || 1 }, svg);
         });
@@ -164,7 +164,7 @@
         series.forEach((s, si) => {
           const y = cy - (bh * series.length) / 2 + si * bh;
           const w = Math.max(2, (s.data[i] / max) * cw);
-          const r = el('rect', { x: P.l, y: y + 1, width: w, height: bh - 2, rx: Math.min(8, (bh - 2) / 2), fill: s.color }, svg);
+          const r = el('rect', { x: P.l, y: y + 1, width: w, height: bh - 2, rx: Math.min(4, (bh - 2) / 2), fill: s.color }, svg);
           text(svg, P.l + w + 6, y + bh / 2 + 4, s.money ? fmt.compact(s.data[i]) : fmt.num(s.data[i]), { class: 'vl' });
           r.addEventListener('mousemove', e => { const b = svg.getBoundingClientRect(); tip.show('<strong>' + fmt.esc(lb) + '</strong><div>' + fmt.esc(s.label) + ': <b>' + val(s.data[i], s.money) + '</b></div>', e.clientX - b.left, e.clientY - b.top); });
           r.addEventListener('mouseleave', tip.hide);

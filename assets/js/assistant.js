@@ -75,7 +75,7 @@
   /* ---------- UI ---------- */
   const fab = document.createElement('button');
   fab.className = 'ai-fab';
-  fab.innerHTML = ic('sparkles') + '<span>' + CC.t('Ask Crescent') + '</span>';
+  fab.innerHTML = ic('message') + '<span>' + CC.t('Ask Crescent') + '</span>';
   document.body.appendChild(fab);
   let panel = null;
   const history = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { return []; } })();
@@ -88,7 +88,7 @@
     panel = document.createElement('div');
     panel.className = 'ai-panel';
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    panel.innerHTML = '<div class="ai-head"><span class="avatar">' + ic('sparkles', 'ic-sm') + '</span><div style="flex:1"><strong>' + CC.t('Ask Crescent') + '</strong><small>Answers from your own policy · beta</small></div>' +
+    panel.innerHTML = '<div class="ai-head"><span class="avatar">' + ic('message', 'ic-sm') + '</span><div style="flex:1"><strong>' + CC.t('Ask Crescent') + '</strong><small>Help with your cover, claims and hospitals</small></div>' +
       '<button class="btn sm icon ghost" style="color:#fff" data-x aria-label="Close">' + ic('x', 'ic-sm') + '</button></div>' +
       '<div class="ai-msgs" id="ai-msgs"></div>' +
       '<div class="ai-sugg" id="ai-sugg">' + SUGGEST.map(s => '<button class="chip" data-s="' + s + '">' + s + '</button>').join('') + '</div>' +

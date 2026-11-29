@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 /* ==========================================================================
    Crescent Care Portals — shared stylesheet
    Each portal sets its own accent colour via body[data-portal]
@@ -39,7 +39,7 @@
   --rail-w: 92px;
   --sidebar-w: var(--rail-w);
   --topbar-h: 84px;
-  --font: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   color-scheme: dark;
 }
 html[data-theme="light"] {
@@ -1518,3 +1518,189 @@ html.glass .auth-page { background: transparent; }
 .fam-chip .progress { height: 5px; margin-top: 6px; }
 html.glass .fam-chip { background: color-mix(in srgb, var(--surface) 58%, transparent); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255, 255, 255, .07); }
 @media (max-width: 760px) { .fam-strip-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ==========================================================================
+   Refined style (final layer) — from the Nexora / FitPro / Adlytics references
+   Plus Jakarta Sans, labelled grouped sidebar, tighter radii, quiet cards,
+   KPI cards with sparklines and small trend badges, thinner charts.
+   ========================================================================== */
+:root { --radius: 14px; --radius-sm: 10px; --sidebar-w: var(--rail-w); --rail-w: 76px; --topbar-h: 72px; }
+body.rail-open { --sidebar-w: 236px; }
+body { font-size: 14px; letter-spacing: 0; font-feature-settings: "tnum" 1, "cv11" 1; }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 24px; } h2 { font-size: 17px; } h3 { font-size: 15px; } h4 { font-size: 13.5px; font-weight: 600; }
+
+/* page background: quiet; one soft red light in dark mode only */
+body { background: radial-gradient(50% 38% at 100% 0%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+html[data-theme="light"] body { background: var(--bg); }
+
+/* ---------- Sidebar: labels, section groups, user card ---------- */
+.sidebar { padding: 18px 0 14px; border-right: 1px solid var(--border); }
+html[data-theme="light"] .sidebar { background: #fff; }
+.brand { padding: 0 0 16px; }
+.brand-logo { width: 36px; height: 36px; padding: 2px; border-radius: 10px; }
+.brand-text strong { font-size: 15px; font-weight: 700; }
+.rail-toggle { width: 22px; height: 22px; border-radius: 6px; }
+.nav { padding: 8px 0; gap: 2px; }
+.nav-group { display: none; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 14px 12px 6px; }
+.nav-group:first-child { padding-top: 4px; }
+.nav a { width: 44px; height: 42px; border-radius: 10px; font-weight: 500; font-size: 14px; }
+.nav a .ic { width: 18px; height: 18px; }
+.nav a.active, html[data-theme] .nav a.active { background: var(--primary); color: #fff; box-shadow: none; font-weight: 600; }
+html[data-theme="light"] .nav a:not(.active):hover { background: var(--surface-2); }
+body.rail-open .sidebar, body.nav-open .sidebar { padding: 18px 14px 14px; }
+body.rail-open .nav-group, body.nav-open .nav-group { display: block; }
+body.rail-open .nav a, body.nav-open .nav a { padding: 0 12px; height: 40px; }
+body.rail-open .side-org, body.nav-open .side-org { border-radius: 10px; padding: 10px 12px; margin: 0 0 6px; }
+
+.side-user { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.side-user .avatar, .side-user-text { display: none; }
+.side-logout { width: 44px; height: 42px; border-radius: 10px; }
+body.rail-open .side-user, body.nav-open .side-user { justify-content: flex-start; padding: 10px; border-radius: 12px; background: var(--surface-2); }
+body.rail-open .side-user .avatar, body.nav-open .side-user .avatar { display: grid; width: 34px; height: 34px; font-size: 12px; flex: none; }
+body.rail-open .side-user-text, body.nav-open .side-user-text { display: block; min-width: 0; flex: 1; }
+.side-user-text strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-user-text span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.rail-open .side-logout, body.nav-open .side-logout { width: 32px; height: 32px; padding: 0; justify-content: center; background: transparent; color: var(--muted); }
+body.rail-open .side-logout:hover, body.nav-open .side-logout:hover { color: var(--primary); background: var(--surface-3); }
+
+/* ---------- Top bar ---------- */
+.topbar { padding: 0 24px; gap: 10px; border-bottom: 1px solid transparent; }
+.top-title { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.top-search { height: 40px; border-radius: 10px; padding: 0 14px; border: 1px solid var(--border); }
+.top-date { font-weight: 500; color: var(--text-2); font-size: 13.5px; }
+.round-btn, .account > .round-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.round-btn.top-lang { border-radius: 10px; padding: 0 12px; font-size: 13px; }
+.topbar .avatar { width: 40px; height: 40px; font-size: 13px; box-shadow: none; }
+.avatar { background: color-mix(in srgb, var(--primary) 18%, var(--surface)); color: var(--primary-2); font-weight: 700; }
+html[data-theme="light"] .avatar { color: var(--primary); }
+.dot-count { top: -4px; right: -4px; }
+.content { padding: 4px 24px 40px; }
+
+/* greeting: plain, like "Welcome back, Mathew" */
+.hello { margin: 6px 0 20px; align-items: center; }
+.hello h1 { font-size: 26px; letter-spacing: -.015em; }
+.hello p { font-size: 14px; margin-top: 4px; }
+.pill-date { height: 38px; border-radius: 10px; padding: 0 14px; font-weight: 500; font-size: 13.5px; border: 1px solid var(--border); }
+
+/* ---------- Cards: quiet surfaces, thin borders ---------- */
+.card, .tile, .qa, .nudge, .band-card, .pipe-step, .hosp, .callout, .fam-chip, .doc-card, .fam-card {
+  border-radius: var(--radius); border: 1px solid var(--border); box-shadow: none;
+}
+html:not([data-theme="light"]) .card, html:not([data-theme="light"]) .tile, html:not([data-theme="light"]) .band-card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, var(--surface)) 0%, var(--surface) 38%);
+}
+.card-head { padding: 18px 20px 4px; }
+.card-head h3 { font-size: 15px; font-weight: 600; }
+.card-head p { font-size: 12.5px; }
+.card-body { padding: 14px 20px 20px; }
+.card .table-wrap { padding: 6px 8px 0; }
+
+/* KPI tiles: label, value + small badge, caption, sparkline; icon top-right in red */
+.tile { padding: 16px 18px; min-height: 0; }
+.tile .tile-ic, .tile .tile-ic.success, .tile .tile-ic.warning, .tile .tile-ic.danger, .tile .tile-ic.info, .tile .tile-ic.violet {
+  top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary-2);
+}
+html[data-theme="light"] .tile .tile-ic { color: var(--primary); }
+.tile .tile-ic .ic { width: 16px; height: 16px; }
+.tile .label { font-size: 13.5px; color: var(--muted); font-weight: 500; padding-right: 40px; }
+.tile .value { font-size: 26px; font-weight: 600; letter-spacing: -.015em; margin-top: 10px; gap: 8px; }
+.tile .sub, .vs { font-size: 12px; margin-top: 6px; color: var(--muted); }
+.tile .spark { position: absolute; right: 14px; bottom: 14px; width: 92px; height: 34px; }
+.spark-line { fill: none; stroke: var(--primary-2); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+html[data-theme="light"] .spark-line { stroke: var(--primary); }
+.spark-area { fill: color-mix(in srgb, var(--primary) 16%, transparent); stroke: none; }
+/* no highlighted gradient tile: all KPI cards look alike, as in the references */
+#tiles > .tile:first-child, #figures > .tile:first-child, .kpis > .tile:first-child, .quick .qa:first-child {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, var(--surface)) 0%, var(--surface) 38%); color: var(--text);
+}
+html[data-theme="light"] #tiles > .tile:first-child, html[data-theme="light"] #figures > .tile:first-child, html[data-theme="light"] .quick .qa:first-child { background: var(--surface); }
+#tiles > .tile:first-child .label, #figures > .tile:first-child .label, #tiles > .tile:first-child .sub, #tiles > .tile:first-child .vs, .quick .qa:first-child small { color: var(--muted); }
+#tiles > .tile:first-child .tile-ic, #figures > .tile:first-child .tile-ic { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary-2); }
+#tiles > .tile:first-child .delta { background: rgba(34, 197, 94, .14); color: #22c55e; }
+.quick .qa:first-child .qa-ic { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary-2); }
+.card .tile, html .card .tile { background: var(--surface-2); }
+
+/* trend badge: small rectangle like "21%" */
+.delta { height: 20px; padding: 0 6px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+
+/* ---------- Buttons, inputs, tabs: 10px corners instead of pills ---------- */
+.btn { height: 38px; padding: 0 14px; border-radius: 10px; font-weight: 600; font-size: 13.5px; }
+.btn.sm { height: 32px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; }
+.btn.icon { width: 38px; } .btn.sm.icon { width: 32px; }
+.btn:not(.primary):not(.success):not(.danger):not(.ghost):not(.soft) { background: var(--surface); border: 1px solid var(--border); }
+.btn:not(.primary):not(.success):not(.danger):not(.ghost):not(.soft):hover { background: var(--surface-2); }
+.input, select.input, textarea.input { height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+html:not([data-theme="light"]) .input { background: var(--surface-2); }
+textarea.input { border-radius: 10px; }
+.tabs { border-radius: 10px; padding: 3px; gap: 2px; border: 1px solid var(--border); }
+.tabs button { border-radius: 7px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+.tabs.tabs-sm button { padding: 5px 10px; font-size: 12px; }
+.seg { border-radius: 10px; } .seg button { border-radius: 7px; }
+.filter-ic, .fchip { border-radius: 8px; border: 1px solid var(--border); }
+.fchip .ic { border-radius: 5px; }
+.chip { border-radius: 8px; }
+.sq-btn { border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+
+/* ---------- Tables (FitPro-style header) ---------- */
+.table th { font-size: 11px; letter-spacing: .05em; padding: 11px 14px; }
+.table thead th:first-child, .table tfoot td:first-child { border-radius: 8px 0 0 8px; }
+.table thead th:last-child, .table tfoot td:last-child { border-radius: 0 8px 8px 0; }
+.table td { padding: 13px 14px; }
+.badge { border-radius: 6px; padding: 3px 8px; font-size: 11.5px; }
+
+/* ---------- Status cards: dot + label instead of coloured header bands ---------- */
+.band-card { --dot: var(--primary); }
+.band-orange { --dot: #f59e0b; } .band-yellow { --dot: #9ca3af; } .band-green { --dot: #22c55e; } .band-pink { --dot: #f472b6; }
+.band-head, .band-blue .band-head, .band-orange .band-head, .band-yellow .band-head, .band-green .band-head, .band-pink .band-head {
+  background: none; color: var(--muted); padding: 16px 18px 0; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+}
+.band-head::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+.band-body { padding: 8px 18px 16px; min-height: 0; }
+.band-num { font-size: 26px; font-weight: 600; }
+.band-waves, .callout-waves { display: none; }
+.band-card.active { box-shadow: none; border-color: var(--primary); }
+
+/* ---------- Quick actions & nudges ---------- */
+.qa { padding: 14px 16px; }
+.qa-ic { width: 38px; height: 38px; border-radius: 10px; }
+.nudge { padding: 14px; }
+.nudge .tile-ic { width: 34px; height: 34px; border-radius: 9px; }
+
+/* ---------- Misc ---------- */
+.menu { border-radius: 12px; }
+.modal { border-radius: 16px; }
+.alert { border-radius: 10px; }
+.toast { border-radius: 10px; }
+.pager-count { font-weight: 500; }
+.ai-fab { height: 46px; border-radius: 12px; padding: 0 16px; font-size: 13.5px; }
+.ai-panel { border-radius: 16px; }
+.ai-summary .ai-tag { border-radius: 6px; }
+.scard, .scard.hc { border-radius: 14px; }
+.sc-members .avatar { border-color: var(--surface); }
+.fam-chip { border-radius: 12px; }
+.progress { height: 7px; }
+.split { height: 8px; }
+.hosp, .doc-card { border-radius: var(--radius); }
+.day-chip, .slot { border-radius: 10px; }
+.auth-card { border-radius: 20px; }
+.auth-art { border-radius: 14px; }
+.auth-fields .input, .auth-submit, html[data-theme] .btn.auth-submit { height: 46px; border-radius: 10px; }
+.auth-form h2 { font-size: 24px; font-weight: 600; }
+.auth-art h1 { font-weight: 600; letter-spacing: -.02em; }
+@media (prefers-reduced-motion: no-preference) {
+  #page > * { animation-duration: .3s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (max-width: 960px) { body.nav-open { --sidebar-w: 250px; } }
+@media (max-width: 640px) { .tile .spark { display: none; } .content { padding: 4px 14px 36px; } }
+/* fixes: nav link labels (old .nav-label rule was for group titles), sidebar scroll, outline button text */
+.nav a .nav-label { font-size: inherit; text-transform: none; letter-spacing: 0; color: inherit; padding: 0; font-weight: inherit; }
+.nav { overflow-x: hidden; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+html[data-theme] a.btn:not(.primary):not(.success):not(.danger):not(.soft) { color: var(--text); }
+html[data-theme] .nav a:not(.active) { color: var(--text-2); }
+html[data-theme] .nav a:not(.active):hover { color: var(--text); }
+.sidebar { transition: transform .2s ease; }
+/* entrance motion never hides content: movement only, so a paused animation still shows everything */
+@keyframes rise { from { transform: translateY(6px); } }

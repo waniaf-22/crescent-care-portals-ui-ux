@@ -156,20 +156,24 @@
   const PORTALS = {
     member: {
       name: 'Member Portal', login: 'login.html',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['card', 'My Card', 'card'], ['family', 'Family', 'heart'], ['utilization', 'Utilization', 'pie'], ['claims', 'My Claims', 'file-text'], ['hospitals', 'Hospitals', 'map-pin'], ['doctor', 'Doctor Online', 'video'], ['profile', 'Profile', 'user']]
+      nav: [['dashboard', 'Dashboard', 'grid'], ['card', 'My Card', 'card'], ['family', 'Family', 'heart'], ['utilization', 'Utilization', 'pie'], ['claims', 'My Claims', 'file-text'], ['hospitals', 'Hospitals', 'map-pin'], ['doctor', 'Doctor Online', 'video'], ['profile', 'Profile', 'user']],
+      groups: { dashboard: 'Overview', utilization: 'Claims & care', profile: 'Account' }
     },
     hr: {
       name: 'HR Portal', login: '../member/login.html?as=hr',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['downloads', 'Downloads', 'download']]
+      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['downloads', 'Downloads', 'download']],
+      groups: { dashboard: 'Overview', reports: 'Data' }
     },
     provider: {
       name: 'Provider Portal', login: 'login.html',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['approval', 'Approval', 'clipboard'], ['bills', 'Bills', 'card']]
+      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['approval', 'Approval', 'clipboard'], ['bills', 'Bills', 'card']],
+      groups: { dashboard: 'Overview', reports: 'Claims' }
     },
     partner: {
       name: 'Partner Portal', login: 'login.html',
       nav: [['overview', 'Overview', 'grid'], ['claims', 'Claims', 'file-text'], ['approvals', 'Approvals', 'check-circle'], ['bridge', 'Bridge funding', 'bridge']],
-      adminNav: [['admin-partners', 'Partners', 'building'], ['admin-users', 'Users', 'users']]
+      adminNav: [['admin-partners', 'Partners', 'building'], ['admin-users', 'Users', 'users']],
+      groups: { overview: 'Overview', claims: 'Claims', 'admin-partners': 'Administration' }
     }
   };
 
@@ -214,7 +218,7 @@
     'Reports': 'رپورٹس', 'Downloads': 'ڈاؤن لوڈز', 'Approval': 'منظوری', 'Bills': 'بلز', 'Overview': 'جائزہ', 'Claims': 'کلیمز',
     'Approvals': 'منظوریاں', 'Bridge funding': 'برج فنڈنگ', 'Partners': 'پارٹنرز', 'Users': 'صارفین', 'Claim details': 'کلیم کی تفصیل',
     'Member Portal': 'ممبر پورٹل', 'HR Portal': 'ایچ آر پورٹل', 'Provider Portal': 'پرووائیڈر پورٹل', 'Partner Portal': 'پارٹنر پورٹل',
-    'Hello': 'السلام علیکم', 'Good morning': 'صبح بخیر', 'Good afternoon': 'سہ پہر بخیر', 'Good evening': 'شام بخیر',
+    'Welcome back': 'خوش آمدید', 'Good morning': 'صبح بخیر', 'Good afternoon': 'سہ پہر بخیر', 'Good evening': 'شام بخیر',
     'Notifications': 'اطلاعات', 'Mark all read': 'سب پڑھ لیا', 'No new notifications': 'کوئی نئی اطلاع نہیں',
     'My insurance cards': 'میرے انشورنس کارڈز', 'Profile summary': 'پروفائل کا خلاصہ', 'Claims summary': 'کلیمز کا خلاصہ',
     'Utilization summary': 'استعمال کا خلاصہ', 'Recent claims': 'حالیہ کلیمز', 'Available limits': 'دستیاب حدود', 'For you': 'آپ کے لیے',
@@ -288,8 +292,9 @@
 
     const sideOrg = opts.sideOrg ? '<div class="side-org">' + opts.sideOrg(user) + '</div>' : '';
     const counts = opts.navCounts ? opts.navCounts(user) : {};
+    const groups = portal.groups || {};
     const navHtml = navItems.map(([id, label, ic]) =>
-      '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '" title="' + fmt.esc(t(label)) + '">' + icon(ic) + '<span class="nav-label">' + t(label) + '</span>' +
+      (groups[id] ? '<div class="nav-group">' + t(groups[id]) + '</div>' : '') + '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '" title="' + fmt.esc(t(label)) + '">' + icon(ic) + '<span class="nav-label">' + t(label) + '</span>' +
       (counts[id] ? '<span class="count">' + counts[id] + '</span>' : '') + '</a>').join('');
 
     const notes = opts.notifications ? opts.notifications(user) : null;
@@ -314,7 +319,8 @@
         '<nav class="nav">' + navHtml + '</nav>' +
         '<div class="side-foot">' +
           (opts.sideFoot ? opts.sideFoot(user) : '') +
-          '<button class="side-logout" data-logout title="' + t('Log out') + '">' + icon('logout') + '<span class="nav-label">' + t('Log out') + '</span></button>' +
+          '<div class="side-user"><span class="avatar">' + fmt.initials(user.name) + '</span><div class="side-user-text"><strong>' + fmt.esc(user.name) + '</strong><span>' + fmt.esc(user.subtitle || t(portal.name)) + '</span></div>' +
+          '<button class="side-logout" data-logout title="' + t('Log out') + '" aria-label="' + t('Log out') + '">' + icon('logout') + '</button></div>' +
         '</div>' +
       '</aside>' +
       '<div class="backdrop" data-close-nav></div>' +
@@ -352,7 +358,7 @@
         provider: "This is what's happening at your hospital this month.",
         partner: "This is what's happening with your claims and your pool."
       };
-      pageEl.insertAdjacentHTML('afterbegin', '<div class="hello"><div><h1>' + t('Hello') + ', ' + fmt.esc(user.firstName || user.name) + '! <span class="wave-hand">👋</span></h1>' +
+      pageEl.insertAdjacentHTML('afterbegin', '<div class="hello"><div><h1>' + t('Welcome back') + ', ' + fmt.esc(user.firstName || user.name) + '</h1>' +
         '<p>' + (opts.hello || HELLO[portalKey]) + '</p></div><div class="hello-side"><span class="pill-date">' + icon('calendar', 'ic-sm') + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></div>');
     }
 
@@ -360,7 +366,7 @@
     app.querySelector('#content').appendChild(pageEl);
 
     // expandable icon rail (remembered)
-    if (store.get('cc.rail', false)) body.classList.add('rail-open');
+    if (store.get('cc.rail', true)) body.classList.add('rail-open');
     app.querySelector('[data-rail]').addEventListener('click', () => {
       body.classList.toggle('rail-open');
       store.set('cc.rail', body.classList.contains('rail-open'));
@@ -494,6 +500,17 @@
     if (Math.abs(pct) < 0.05) return '<span class="delta flat">0%</span>';
     const up = pct > 0, good = o.invert ? !up : up;
     return '<span class="delta ' + (good ? 'good' : 'bad') + '">' + (up ? '↑' : '↓') + ' ' + Math.abs(pct).toFixed(pct && Math.abs(pct) < 10 ? 2 : 1) + '%</span>';
+  }
+  // Small sparkline for KPI cards: CC.spark([values]) → inline SVG (line + soft area)
+  function spark(values, o) {
+    o = o || {};
+    const v = (values || []).map(Number);
+    if (v.length < 2) return '';
+    const W = 92, H = 34, max = Math.max(...v), min = Math.min(...v), rng = (max - min) || 1;
+    const pts = v.map((y, i) => [i / (v.length - 1) * W, H - 3 - (y - min) / rng * (H - 8)]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="spark-area" d="' + line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z"/><path class="spark-line" d="' + line + '"/></svg>';
   }
   // Decorative flowing lines (used on callouts, status cards and sign-in panels)
   function waves(cls) {
@@ -801,7 +818,7 @@
   applyPrefs();
 
   global.CC = {
-    icon, fmt, badge, store, session, PORTALS, initShell, ROOT, prefs, setPref, applyPrefs, t, applyI18n, canInstall, install, loadScript, delta, waves, bandCards, callout, calloutPair, decorateFilters, bindTabs, activateTab, toast, modal, confirm: confirmDialog,
+    icon, fmt, badge, store, session, PORTALS, initShell, ROOT, prefs, setPref, applyPrefs, t, applyI18n, canInstall, install, loadScript, delta, spark, waves, bandCards, callout, calloutPair, decorateFilters, bindTabs, activateTab, toast, modal, confirm: confirmDialog,
     table, readForm, clearForm, has, exportCsv, downloadBlob, fakeDownload, gauge, qs, $, $$, monthCalendar, greeting
   };
 })(window);

@@ -94,24 +94,18 @@
     CC.$('#calendar').innerHTML = CC.monthCalendar(MOCK.TODAY);
     CC.$('#board-btn').innerHTML = CC.icon('printer', 'ic-sm') + 'Board report (PDF)';
 
-    // AI monthly summary, typed out
+    // Monthly summary
     const I = HR.insights();
-    CC.$('#ai-tag').innerHTML = CC.icon('sparkles', 'ic-sm') + 'AI summary · ' + I.month + ' 2026';
-    CC.$('#ai-regen').innerHTML = CC.icon('refresh', 'ic-sm') + 'Regenerate';
+    CC.$('#ai-tag').innerHTML = CC.icon('file-text', 'ic-sm') + 'Monthly summary · ' + I.month + ' 2026';
+    CC.$('#ai-regen').innerHTML = CC.icon('refresh', 'ic-sm') + 'Refresh';
     function typeOut() {
       const head = CC.$('#ai-head'), list = CC.$('#ai-bullets');
-      head.textContent = ''; list.innerHTML = ''; CC.$('#ai-more').classList.add('hidden');
-      head.classList.add('typewriter');
-      let i = 0;
-      const tick = setInterval(() => {
-        head.textContent = I.headline.slice(0, i += 3);
-        if (i >= I.headline.length) {
-          clearInterval(tick); head.textContent = I.headline; head.classList.remove('typewriter');
-          I.bullets.forEach((b, k) => setTimeout(() => list.insertAdjacentHTML('beforeend', '<li class="' + (k > 2 ? 'hidden extra' : '') + '" style="animation:pop .3s ease">' + b + '</li>'), 250 * (Math.min(k, 3) + 1)));
-          const more = CC.$('#ai-more');
-          if (I.bullets.length > 3) { more.classList.remove('hidden'); more.textContent = 'Show ' + (I.bullets.length - 3) + ' more'; }
-        }
-      }, 18);
+      head.textContent = I.headline;
+      list.innerHTML = I.bullets.map((b, k) => '<li class="' + (k > 2 ? 'hidden extra' : '') + '">' + b + '</li>').join('');
+      const more = CC.$('#ai-more');
+      more.dataset.open = '';
+      more.classList.toggle('hidden', I.bullets.length <= 3);
+      more.textContent = 'Show ' + (I.bullets.length - 3) + ' more';
     }
     typeOut();
     CC.$('#ai-regen').addEventListener('click', typeOut);
@@ -130,6 +124,10 @@
     const monthAgg = m => HR.agg(C.filter(c => new Date(c.intimationDate).getMonth() === m));
     const NOW = monthAgg(cm), PREV = monthAgg(cm - 1);
     const dl = (k, invert) => CC.delta(NOW[k], PREV[k], { invert });
+    const SERIES = {};
+    for (let m = Math.max(0, cm - 6); m <= cm; m++) { const a = monthAgg(m); Object.keys(a).forEach(k => (SERIES[k] = SERIES[k] || []).push(a[k])); }
+    const sp = k => k ? CC.spark(SERIES[k]) : '';
+    const SPARK_OF = { 'Total Claims': 'claims', 'Paid Amount': 'paidAmt', 'Outstanding Amount': 'outstandingAmt', 'Paid Claims': 'paid', 'Outstanding Claims': 'outstanding', 'Reimbursement Claims': 'reimbursement', 'Cashless Claims': 'cashless', 'Pre-Auth Claims': 'preauth', 'Requirement Claims': 'requirement', 'Rejected Claims': 'rejected' };
     const tiles = [
       ['Total Premium', f.compact(premium), 'wallet', '', '', 'Across ' + H.policies.length + ' policies'],
       ['Total Claims', f.num(A.claims), 'file-text', '', dl('claims', true)],
@@ -145,7 +143,7 @@
       ['Requirement Claims', A.requirement, 'alert', '', dl('requirement', true)],
       ['Rejected Claims', A.rejected, 'x-circle', '', dl('rejected', true)]
     ];
-    CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, d, sub], n) => `<div class="tile ${n > 7 ? 'hidden extra' : ''}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'This month vs last' : sub || ''}</div></div></div>`).join('');
+    CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, d, sub], n) => `<div class="tile ${n > 7 ? 'hidden extra' : ''}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'vs last month' : sub || ''}</div></div>${sp(SPARK_OF[l])}</div>`).join('');
     const tm = CC.$('#tiles-more'), extra = CC.$$('#tiles .extra');
     tm.textContent = 'Show all ' + tiles.length + ' figures';
     tm.addEventListener('click', () => {
