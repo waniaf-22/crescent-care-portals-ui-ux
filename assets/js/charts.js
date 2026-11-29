@@ -15,7 +15,11 @@
   const fmt = global.CC.fmt;
 
   function primary() { return getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e'; }
-  function palette() { return [primary()].concat(BASE); }
+  // a portal may define its own series colours (--chart-palette: comma separated); other portals keep the default list
+  function palette() {
+    const custom = getComputedStyle(document.body).getPropertyValue('--chart-palette').trim();
+    return custom ? custom.split(',').map(c => c.trim()) : [primary()].concat(BASE);
+  }
 
   function niceMax(v) {
     if (!(v > 0)) return 1;
