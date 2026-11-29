@@ -22,11 +22,12 @@
 <script>
   if (HR.init()) {
     CC.$('#docs').innerHTML = HR.data.downloads.map(([title, use, ic], i) => `
-      <div class="card"><div class="card-body row" style="align-items:flex-start;flex-wrap:nowrap">
-        <div class="tile-ic" style="width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);flex:none">${CC.icon(ic)}</div>
-        <div style="flex:1;min-width:0"><strong>${title}</strong><div class="small muted">${use}</div><div class="small muted mt-8">PDF</div></div>
-        <button class="btn sm primary" data-i="${i}">${CC.icon('download', 'ic-sm')}Download</button>
-      </div></div>`).join('');
+      <div class="card doc-tile">
+        <div class="doc-tile-ic">${CC.icon(ic)}</div>
+        <div class="doc-tile-text"><strong>${title}</strong><span class="muted small">${use}</span></div>
+        <div class="doc-tile-foot"><span class="badge plain">PDF</span>
+          <button class="btn sm" data-i="${i}" aria-label="Download ${title}">${CC.icon('download', 'ic-sm')}Download</button></div>
+      </div>`).join('');
     CC.$('#docs').addEventListener('click', e => {
       const b = e.target.closest('[data-i]');
       if (b) CC.fakeDownload(HR.data.downloads[b.dataset.i][0]);

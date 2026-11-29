@@ -76,22 +76,24 @@
     return m;
   }
 
-  /* ---------------- Hospitals & labs (panel) ---------------- */
+  /* ---------------- Hospitals & labs (panel) ----------------
+     Demo places in Karachi. Replace with your places API: each place needs
+     id, name, type ('hospital' | 'lab'), area, lat, lng, cashless, hours ('24/7' or '08:00–22:00'), specialties[], phone, rating. */
   const HOSPITALS = [
-    { id: 'h1', name: 'Greenview Medical Centre', type: 'hospital', area: 'Gulberg', lat: 31.5204, lng: 74.3487, cashless: true, hours: '24/7', specialties: ['Emergency', 'General medicine', 'Surgery', 'Maternity'], phone: '042-35761234', rating: 4.6 },
-    { id: 'h2', name: 'Lakeside General Hospital', type: 'hospital', area: 'DHA Phase 5', lat: 31.4655, lng: 74.4093, cashless: true, hours: '24/7', specialties: ['Emergency', 'Maternity', 'Orthopaedics', 'Cardiology'], phone: '042-37180000', rating: 4.7 },
-    { id: 'h3', name: 'Crescent Heart Institute', type: 'hospital', area: 'Model Town', lat: 31.4840, lng: 74.3240, cashless: true, hours: '24/7', specialties: ['Cardiology', 'Emergency'], phone: '042-35881100', rating: 4.8 },
-    { id: 'h4', name: 'Riverside Children Hospital', type: 'hospital', area: 'Shadman', lat: 31.5410, lng: 74.3300, cashless: true, hours: '24/7', specialties: ['Paediatrics', 'Emergency'], phone: '042-37550990', rating: 4.5 },
-    { id: 'h5', name: 'Model Town Surgical', type: 'hospital', area: 'Model Town Ext.', lat: 31.4720, lng: 74.3160, cashless: true, hours: '08:00–22:00', specialties: ['Surgery', 'ENT', 'Orthopaedics'], phone: '042-35160022', rating: 4.3 },
-    { id: 'h6', name: 'Al-Noor Eye Hospital', type: 'hospital', area: 'Johar Town', lat: 31.4697, lng: 74.2728, cashless: true, hours: '09:00–21:00', specialties: ['Eye care'], phone: '042-35311444', rating: 4.6 },
-    { id: 'h7', name: 'Canal View Medical', type: 'hospital', area: 'Canal Road', lat: 31.5030, lng: 74.2960, cashless: false, hours: '24/7', specialties: ['General medicine', 'Emergency'], phone: '042-35420077', rating: 4.1 },
-    { id: 'h8', name: 'Cantt Family Clinic', type: 'hospital', area: 'Cantt', lat: 31.5180, lng: 74.3930, cashless: true, hours: '09:00–23:00', specialties: ['General medicine', 'Paediatrics', 'Dental'], phone: '042-36600311', rating: 4.4 },
-    { id: 'h9', name: "Iqbal Town Women's Hospital", type: 'hospital', area: 'Allama Iqbal Town', lat: 31.5080, lng: 74.2780, cashless: true, hours: '24/7', specialties: ['Maternity', 'Gynaecology'], phone: '042-37800451', rating: 4.5 },
-    { id: 'l1', name: 'Northpoint Diagnostics', type: 'lab', area: 'Gulberg III', lat: 31.5110, lng: 74.3440, cashless: true, hours: '07:00–23:00', specialties: ['Lab tests', 'Radiology', 'Health check'], phone: '042-111-222-333', rating: 4.7 },
-    { id: 'l2', name: 'City Lab Network', type: 'lab', area: 'Garden Town', lat: 31.4985, lng: 74.3290, cashless: true, hours: '24/7', specialties: ['Lab tests', 'Home sampling', 'Health check'], phone: '042-111-555-777', rating: 4.5 },
-    { id: 'l3', name: 'Bahria Health Diagnostics', type: 'lab', area: 'Bahria Town', lat: 31.3720, lng: 74.1880, cashless: false, hours: '08:00–20:00', specialties: ['Lab tests', 'Radiology'], phone: '042-37861010', rating: 4.2 }
+    { id: 'h1', name: 'Greenview Medical Centre', type: 'hospital', area: 'Saddar', lat: 24.8559, lng: 67.0298, cashless: true, hours: '24/7', specialties: ['Emergency', 'General medicine', 'Surgery', 'Maternity'], phone: '021-35761234', rating: 4.6 },
+    { id: 'h2', name: 'Lakeside General Hospital', type: 'hospital', area: 'DHA Phase 5', lat: 24.8002, lng: 67.0636, cashless: true, hours: '24/7', specialties: ['Emergency', 'Maternity', 'Orthopaedics', 'Cardiology'], phone: '021-37180000', rating: 4.7 },
+    { id: 'h3', name: 'Crescent Heart Institute', type: 'hospital', area: 'PECHS', lat: 24.8691, lng: 67.0645, cashless: true, hours: '24/7', specialties: ['Cardiology', 'Emergency'], phone: '021-35881100', rating: 4.8 },
+    { id: 'h4', name: 'Riverside Children Hospital', type: 'hospital', area: 'Gulshan-e-Iqbal', lat: 24.9166, lng: 67.0930, cashless: true, hours: '24/7', specialties: ['Paediatrics', 'Emergency'], phone: '021-37550990', rating: 4.5 },
+    { id: 'h5', name: 'Metro Surgical Centre', type: 'hospital', area: 'Bahadurabad', lat: 24.8770, lng: 67.0680, cashless: true, hours: '08:00–22:00', specialties: ['Surgery', 'ENT', 'Orthopaedics'], phone: '021-35160022', rating: 4.3 },
+    { id: 'h6', name: 'Al-Noor Eye Hospital', type: 'hospital', area: 'North Nazimabad', lat: 24.9390, lng: 67.0420, cashless: true, hours: '09:00–21:00', specialties: ['Eye care'], phone: '021-35311444', rating: 4.6 },
+    { id: 'h7', name: 'Harbour View Medical', type: 'hospital', area: 'Korangi', lat: 24.8450, lng: 67.1330, cashless: false, hours: '24/7', specialties: ['General medicine', 'Emergency'], phone: '021-35420077', rating: 4.1 },
+    { id: 'h8', name: 'Cantt Family Clinic', type: 'hospital', area: 'Cantonment', lat: 24.8620, lng: 67.0390, cashless: true, hours: '09:00–23:00', specialties: ['General medicine', 'Paediatrics', 'Dental'], phone: '021-36600311', rating: 4.4 },
+    { id: 'h9', name: "Karsaz Women's Hospital", type: 'hospital', area: 'Karsaz', lat: 24.8689, lng: 67.0856, cashless: true, hours: '24/7', specialties: ['Maternity', 'Gynaecology'], phone: '021-37800451', rating: 4.5 },
+    { id: 'l1', name: 'Northpoint Diagnostics', type: 'lab', area: 'Tariq Road', lat: 24.8741, lng: 67.0543, cashless: true, hours: '07:00–23:00', specialties: ['Lab tests', 'Radiology', 'Health check'], phone: '021-111-222-333', rating: 4.7 },
+    { id: 'l2', name: 'City Lab Network', type: 'lab', area: 'Clifton', lat: 24.8200, lng: 67.0310, cashless: true, hours: '24/7', specialties: ['Lab tests', 'Home sampling', 'Health check'], phone: '021-111-555-777', rating: 4.5 },
+    { id: 'l3', name: 'Bahria Health Diagnostics', type: 'lab', area: 'Bahria Town', lat: 25.0020, lng: 67.3110, cashless: false, hours: '08:00–20:00', specialties: ['Lab tests', 'Radiology'], phone: '021-37861010', rating: 4.2 }
   ];
-  const HOME = { lat: 31.5150, lng: 74.3500, label: 'Your office, Gulberg' };
+  const HOME = { lat: 24.8575, lng: 67.0270, label: 'Your office, Saddar' };
   function isOpen(h, d) {
     if (h.hours === '24/7') return true;
     const m = h.hours.match(/(\d+):(\d+)–(\d+):(\d+)/); if (!m) return true;

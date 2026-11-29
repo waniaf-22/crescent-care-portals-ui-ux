@@ -47,6 +47,7 @@
       const limit = cov.reduce((s, c) => s + c.limit, 0), left = cov.reduce((s, c) => s + c.left, 0);
       return { pct: limit ? left / limit * 100 : 0, left, limit };
     }
+    const ringTone = pct => pct >= 60 ? 'var(--success)' : pct >= 35 ? 'var(--warning)' : 'var(--danger)';
     function ring(pct, color, inner) {
       const r = 46, c = 2 * Math.PI * r;
       return `<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="${r}" fill="none" stroke="var(--neutral-soft)" stroke-width="9"/>
@@ -56,9 +57,9 @@
     function renderGrid() {
       CC.$('#family-grid').innerHTML = people.map(p => {
         const x = pctLeft(p.key);
-        return `<div class="card fam-card ${p.key === sel ? 'active' : ''}" data-k="${p.key}">${ring(x.pct, COLORS[p.key], f.initials(p.name))}
+        return `<div class="card fam-card ${p.key === sel ? 'active' : ''}" data-k="${p.key}">${ring(x.pct, ringTone(x.pct), f.initials(p.name))}
           <strong>${p.name}</strong><div class="small muted">${p.relation} · ${p.age} yrs</div>
-          <div class="mt-8"><strong style="color:${COLORS[p.key]}">${f.pct(x.pct)}</strong> <span class="ring-label" data-i18n>Cover left</span></div></div>`;
+          <div class="mt-8"><strong style="color:${ringTone(x.pct)}">${f.pct(x.pct)}</strong> <span class="ring-label" data-i18n>Cover left</span></div></div>`;
       }).join('');
       CC.applyI18n(CC.$('#family-grid'));
     }

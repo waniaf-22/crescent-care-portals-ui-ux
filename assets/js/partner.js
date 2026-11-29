@@ -33,8 +33,7 @@
             bridge: S.bridges.filter(b => b.partner === u.partner && b.status === 'awaiting_selection').length || ''
           };
         },
-        topRight: u => '<span class="badge ' + (u.role === 'viewer' ? '' : 'violet') + ' plain" style="margin-right:8px">' + PStore.ROLES[u.role] + '</span>',
-        menuItems: () => '<button class="menu-item" data-reset-demo>' + CC.icon('refresh') + 'Reset demo data</button>'
+        topRight: u => '<span class="badge ' + (u.role === 'viewer' ? '' : 'violet') + ' plain" style="margin-right:8px">' + PStore.ROLES[u.role] + '</span>'
       });
     },
 
@@ -160,13 +159,6 @@
       step1();
     }
   };
-
-  document.addEventListener('click', e => {
-    if (!e.target.closest('[data-reset-demo]')) return;
-    CC.confirm('Reset demo data', 'This restores all claims, proposals, bridge requests and users to their starting state.', 'Reset').then(ok => {
-      if (ok) { PStore.reset(); location.reload(); }
-    });
-  });
 
   global.Partner = Partner;
 })(window);

@@ -75,6 +75,7 @@
   /* ---------- UI ---------- */
   const fab = document.createElement('button');
   fab.className = 'ai-fab';
+  fab.setAttribute('aria-label', 'Ask Crescent');
   fab.innerHTML = ic('message') + '<span>' + CC.t('Ask Crescent') + '</span>';
   document.body.appendChild(fab);
   let panel = null;

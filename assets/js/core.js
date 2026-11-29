@@ -10,6 +10,7 @@
 
   /* ---------------- Icons (Feather-style, stroke based) ---------------- */
   const ICONS = {
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
     user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -115,12 +116,12 @@
       if (!d) return 'N/A';
       const x = d instanceof Date ? d : new Date(d);
       if (isNaN(x)) return d;
-      return x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      return x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, ' ');
     },
     datetime(d) {
       if (!d) return 'N/A';
       const x = d instanceof Date ? d : new Date(d);
-      return fmt.date(x) + ', ' + x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      return fmt.date(x) + ', ' + x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     },
     initials(name) { return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join(''); },
     esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -156,31 +157,31 @@
   const PORTALS = {
     member: {
       name: 'Member Portal', login: 'login.html',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['card', 'My Card', 'card'], ['family', 'Family', 'heart'], ['utilization', 'Utilization', 'pie'], ['claims', 'My Claims', 'file-text'], ['hospitals', 'Hospitals', 'map-pin'], ['doctor', 'Doctor Online', 'video'], ['profile', 'Profile', 'user']],
-      groups: { dashboard: 'Overview', utilization: 'Claims & care', profile: 'Account' }
+      nav: [['dashboard', 'Dashboard', 'grid'], ['card', 'My Card', 'card'], ['family', 'Family', 'heart'], ['care', 'Care plan', 'activity'], ['utilization', 'Utilization', 'pie'], ['claims', 'My Claims', 'file-text'], ['activity', 'Activity', 'clock'], ['hospitals', 'Hospitals', 'map-pin'], ['doctor', 'Doctor Online', 'video'], ['profile', 'Profile', 'user']],
+      groups: { dashboard: 'Main menu', care: 'Claims & care', profile: 'Account' }
     },
     hr: {
       name: 'HR Portal', login: '../member/login.html?as=hr',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['downloads', 'Downloads', 'download']],
-      groups: { dashboard: 'Overview', reports: 'Data' }
+      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['wellbeing', 'Wellbeing', 'heart'], ['briefings', 'Briefings', 'mail'], ['downloads', 'Downloads', 'download']],
+      groups: { dashboard: 'Main menu', reports: 'Data' }
     },
     provider: {
       name: 'Provider Portal', login: 'login.html',
-      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['approval', 'Approval', 'clipboard'], ['bills', 'Bills', 'card']],
-      groups: { dashboard: 'Overview', reports: 'Claims' }
+      nav: [['dashboard', 'Dashboard', 'grid'], ['reports', 'Reports', 'bar'], ['approval', 'Approval', 'clipboard'], ['bills', 'Bills', 'card'], ['activity', 'Activity', 'clock']],
+      groups: { dashboard: 'Main menu', reports: 'Claims' }
     },
     partner: {
       name: 'Partner Portal', login: 'login.html',
-      nav: [['overview', 'Overview', 'grid'], ['claims', 'Claims', 'file-text'], ['approvals', 'Approvals', 'check-circle'], ['bridge', 'Bridge funding', 'bridge']],
+      nav: [['overview', 'Overview', 'grid'], ['claims', 'Claims', 'file-text'], ['approvals', 'Approvals', 'check-circle'], ['bridge', 'Bridge funding', 'bridge'], ['activity', 'Case activity', 'clock'], ['briefings', 'Briefings', 'mail']],
       adminNav: [['admin-partners', 'Partners', 'building'], ['admin-users', 'Users', 'users']],
-      groups: { overview: 'Overview', claims: 'Claims', 'admin-partners': 'Administration' }
+      groups: { overview: 'Main menu', claims: 'Claims', 'admin-partners': 'Administration' }
     }
   };
 
   /* ---------------- Preferences: theme, language ---------------- */
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/assets\/js\/core\.js.*$/, '');
   const prefs = {
-    get theme() { return store.get('cc.theme', 'dark'); },
+    get theme() { return store.get('cc.theme', 'light'); },
     /* Urdu is offered in the Member portal only; HR, Provider and Partner always use English */
     get langAllowed() { return !!document.body && document.body.dataset.portal === 'member' && !!document.body.dataset.page; },
     get lang() { return prefs.langAllowed ? store.get('cc.lang', 'en') : 'en'; },
@@ -189,11 +190,11 @@
     get isMac() { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent; return /Mac|iPhone|iPad|iPod/i.test(p); },
     get glass() {
       const ok = window.CSS && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
-      return !!ok && (prefs.glassPref === 'on' || (prefs.glassPref === 'auto' && prefs.isMac));
+      return false; /* flat, solid surfaces in the current design */
     }
   };
   store.del('cc.brand'); // the client-branding switcher was removed
-  if (store.get('cc.themeV', 0) !== 2) { store.del('cc.theme'); store.set('cc.themeV', 2); }
+  if (store.get('cc.themeV', 0) !== 3) { store.del('cc.theme'); store.set('cc.themeV', 3); }
   function applyPrefs() {
     const html = document.documentElement;
     html.dataset.theme = prefs.theme;
@@ -213,6 +214,15 @@
 
   /* Urdu dictionary: English text → Urdu. Anything missing stays in English. */
   const UR = {
+    'Hey': 'ہیلو', 'Main menu': 'مین مینو', 'Settings': 'ترتیبات', 'Get help': 'مدد حاصل کریں', 'Search': 'تلاش',
+    'places': 'مقامات', 'Distances from': 'فاصلہ از',
+    'Care plan': 'نگہداشت کا منصوبہ', 'Activity': 'سرگرمی',
+    'Places nearby': 'قریبی مقامات', 'All': 'سب', 'Hospitals': 'ہسپتال', 'Labs': 'لیبز', 'Cashless': 'کیش لیس', 'Open now': 'ابھی کھلا',
+    'All specialties': 'تمام شعبے', 'Search by name or area': 'نام یا علاقے سے تلاش کریں', 'Call': 'کال', 'Directions': 'راستہ', 'Card': 'کارڈ',
+    'Hospital': 'ہسپتال', 'Lab': 'لیب', 'Open 24/7': '24/7 کھلا', 'Legend': 'نشانات', 'You': 'آپ', 'Live · Karachi': 'لائیو · کراچی',
+    'Use my location': 'میری لوکیشن استعمال کریں', 'Find a hospital': 'ہسپتال تلاش کریں', 'Open': 'کھلا', 'Closed': 'بند',
+    'No places match. Clear a filter to see more.': 'کوئی نتیجہ نہیں۔ کوئی فلٹر ہٹائیں۔', 'Zoom in': 'بڑا کریں', 'Zoom out': 'چھوٹا کریں',
+    'The map needs an internet connection. The list still works.': 'نقشے کے لیے انٹرنیٹ درکار ہے۔ فہرست پھر بھی کام کرتی ہے۔',
     'Dashboard': 'ڈیش بورڈ', 'My Card': 'میرا کارڈ', 'Family': 'خاندان', 'Utilization': 'استعمال', 'My Claims': 'میرے کلیمز',
     'Hospitals': 'ہسپتال', 'Doctor Online': 'آن لائن ڈاکٹر', 'Profile': 'پروفائل', 'Log out': 'لاگ آؤٹ',
     'Reports': 'رپورٹس', 'Downloads': 'ڈاؤن لوڈز', 'Approval': 'منظوری', 'Bills': 'بلز', 'Overview': 'جائزہ', 'Claims': 'کلیمز',
@@ -294,7 +304,7 @@
     const counts = opts.navCounts ? opts.navCounts(user) : {};
     const groups = portal.groups || {};
     const navHtml = navItems.map(([id, label, ic]) =>
-      (groups[id] ? '<div class="nav-group">' + t(groups[id]) + '</div>' : '') + '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '" title="' + fmt.esc(t(label)) + '">' + icon(ic) + '<span class="nav-label">' + t(label) + '</span>' +
+      (groups[id] ? '<div class="nav-group">' + t(groups[id]) + '</div>' : '') + '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '"' + (id === page ? ' aria-current="page"' : '') + ' title="' + fmt.esc(t(label)) + '">' + icon(ic) + '<span class="nav-label">' + t(label) + '</span>' +
       (counts[id] ? '<span class="count">' + counts[id] + '</span>' : '') + '</a>').join('');
 
     const notes = opts.notifications ? opts.notifications(user) : null;
@@ -304,9 +314,19 @@
     // Dashboards get a greeting + page search; other pages show their title in the top bar.
     // The page's own <h1> (inside .page-head) is moved into the top bar so it isn't shown twice.
     const dashLike = page === 'dashboard' || page === 'overview';
+    const HELLO = {
+      member: "Here's your health cover at a glance.",
+      hr: "This is what's happening with your company's health programme.",
+      provider: "This is what's happening at your hospital this month.",
+      partner: "This is what's happening with your claims and your pool."
+    };
     const headH1 = pageEl.querySelector('.page-head h1');
-    const pageTitle = headH1 ? headH1.textContent.trim() : t(title);
+    const headP = pageEl.querySelector('.page-head p');
+    // the page's own <h1> and intro line move into the top bar so nothing is shown twice
+    const pageTitle = dashLike ? t('Hey') + ', ' + (user.firstName || user.name) + ' \u{1F44B}' : (headH1 ? headH1.textContent.trim() : t(title));
+    const pageSub = dashLike ? (opts.hello || HELLO[portalKey]) : (headP ? headP.textContent.trim() : '');
     if (headH1) headH1.remove();
+    if (headP && !dashLike) headP.remove();
     const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     const roundBtn = (attrs, ic, label) => '<button class="round-btn" ' + attrs + ' aria-label="' + label + '" title="' + label + '">' + ic + '</button>';
 
@@ -319,20 +339,21 @@
         '<nav class="nav">' + navHtml + '</nav>' +
         '<div class="side-foot">' +
           (opts.sideFoot ? opts.sideFoot(user) : '') +
-          '<div class="side-user"><span class="avatar">' + fmt.initials(user.name) + '</span><div class="side-user-text"><strong>' + fmt.esc(user.name) + '</strong><span>' + fmt.esc(user.subtitle || t(portal.name)) + '</span></div>' +
-          '<button class="side-logout" data-logout title="' + t('Log out') + '" aria-label="' + t('Log out') + '">' + icon('logout') + '</button></div>' +
+          '<div class="side-links">' +
+            '<button type="button" data-settings>' + icon('settings') + '<span class="nav-label">' + t('Settings') + '</span></button>' +
+            '<button type="button" data-help>' + icon('help') + '<span class="nav-label">' + t('Get help') + '</span></button>' +
+            '<button type="button" class="danger" data-logout>' + icon('logout') + '<span class="nav-label">' + t('Log out') + '</span></button>' +
+          '</div>' +
         '</div>' +
       '</aside>' +
       '<div class="backdrop" data-close-nav></div>' +
       '<div class="main">' +
         '<header class="topbar">' +
           roundBtn('data-open-nav', icon('menu'), 'Open menu').replace('round-btn', 'round-btn menu-btn') +
-          (dashLike
-            ? '<label class="top-search">' + icon('search') + '<input type="search" placeholder="Search" data-jump list="cc-pages" aria-label="Search pages"></label>' +
-              '<datalist id="cc-pages">' + navItems.map(n => '<option value="' + fmt.esc(t(n[1])) + '">').join('') + '</datalist>' +
-              '<div class="top-date">Today, ' + today + '</div>'
-            : '<h1 class="top-title">' + fmt.esc(pageTitle) + '</h1>') +
+          '<div class="top-titles"><h1 class="top-title">' + fmt.esc(pageTitle) + '</h1>' + (pageSub ? '<p class="top-sub">' + fmt.esc(pageSub) + '</p>' : '') + '</div>' +
           '<div class="spacer"></div>' +
+          '<label class="top-search">' + icon('search') + '<input type="search" placeholder="' + t('Search') + '" data-jump list="cc-pages" aria-label="Search pages"></label>' +
+          '<datalist id="cc-pages">' + navItems.map(n => '<option value="' + fmt.esc(t(n[1])) + '">').join('') + '</datalist>' +
           (opts.topRight ? opts.topRight(user) : '') +
           roundBtn('data-install', icon('smartphone'), 'Install app').replace('round-btn', 'round-btn hidden') +
           (prefs.langAllowed ? '<button class="round-btn top-lang" data-lang title="اردو / English" aria-label="Change language">' + (prefs.lang === 'ur' ? 'EN' : 'اردو') + '</button>' : '') +
@@ -340,7 +361,7 @@
           (notes ? '<div class="account notif">' + roundBtn('data-notif', icon('bell') + '<span class="dot-count hidden" id="notif-count"></span>', 'Notifications') +
             '<div class="menu notif-menu" id="notif-menu"></div></div>' : '') +
           '<div class="account">' +
-            '<button data-account class="avatar-btn" aria-label="Account menu"><span class="avatar">' + fmt.initials(user.name) + '</span></button>' +
+            '<button data-account class="avatar-btn user-chip" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false"><span class="avatar">' + fmt.initials(user.name) + '</span><span class="uc-text"><strong>' + fmt.esc(user.name) + '</strong><span>' + fmt.esc(user.title || t(portal.name)) + '</span></span></button>' +
             '<div class="menu" id="account-menu">' +
               '<div class="menu-head"><strong>' + fmt.esc(user.name) + '</strong><span class="muted small">' + fmt.esc(user.subtitle || '') + '</span></div>' +
               menuExtra +
@@ -351,19 +372,13 @@
         '<div class="content" id="content"></div>' +
       '</div>';
 
-    if (dashLike) {
-      const HELLO = {
-        member: "Here's your health cover at a glance.",
-        hr: "This is what's happening with your company's health programme.",
-        provider: "This is what's happening at your hospital this month.",
-        partner: "This is what's happening with your claims and your pool."
-      };
-      pageEl.insertAdjacentHTML('afterbegin', '<div class="hello"><div><h1>' + t('Welcome back') + ', ' + fmt.esc(user.firstName || user.name) + '</h1>' +
-        '<p>' + (opts.hello || HELLO[portalKey]) + '</p></div><div class="hello-side"><span class="pill-date">' + icon('calendar', 'ic-sm') + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></div>');
-    }
-
     pageEl.parentNode.insertBefore(app, pageEl);
     app.querySelector('#content').appendChild(pageEl);
+    if (!pageEl.hasAttribute('tabindex')) pageEl.setAttribute('tabindex', '-1');
+    const skip = document.createElement('a'); skip.className = 'skip-link'; skip.href = '#page'; skip.textContent = 'Skip to content';
+    skip.addEventListener('click', e => { e.preventDefault(); pageEl.focus(); });
+    document.body.insertBefore(skip, document.body.firstChild);
+    app.querySelector('nav.nav').setAttribute('aria-label', 'Main');
 
     // expandable icon rail (remembered)
     if (store.get('cc.rail', true)) body.classList.add('rail-open');
@@ -393,12 +408,29 @@
       e.stopPropagation();
       menus.forEach(m => { if (m !== menu) m.classList.remove('open'); });
       menu.classList.toggle('open');
+      e.currentTarget.setAttribute('aria-expanded', menu.classList.contains('open'));
     });
-    document.addEventListener('click', e => { menus.forEach(m => { if (!m.contains(e.target)) m.classList.remove('open'); }); });
+    const syncExpanded = () => { const b = app.querySelector('[data-account]'); if (b) b.setAttribute('aria-expanded', menu.classList.contains('open')); };
+    document.addEventListener('click', e => { menus.forEach(m => { if (!m.contains(e.target)) m.classList.remove('open'); }); syncExpanded(); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      menus.forEach(m => m.classList.remove('open')); syncExpanded(); body.classList.remove('nav-open');
+    });
     app.querySelectorAll('[data-logout]').forEach(b => b.addEventListener('click', () => {
       session.clear(portalKey);
       location.href = portal.login;
     }));
+    const setBtn = app.querySelector('[data-settings]');
+    if (setBtn) setBtn.addEventListener('click', () => { body.classList.remove('nav-open'); if (global.Notify) global.Notify.openPrefs(portalKey); });
+    const helpBtn = app.querySelector('[data-help]');
+    if (helpBtn) helpBtn.addEventListener('click', () => {
+      body.classList.remove('nav-open');
+      modal({
+        title: t('Get help'),
+        body: '<p class="muted" style="margin-top:0">We are here around the clock.</p><div class="kv cols-2"><div><span>24/7 helpline</span><strong>042-111-000-222</strong></div><div><span>Portal</span><strong>' + fmt.esc(t(portal.name)) + '</strong></div></div>',
+        actions: [{ label: 'Close' }].concat(global.CCDemo ? [{ label: icon('play-circle', 'ic-sm') + 'Start guided tour', cls: 'primary', onClick: m => { m.close(); global.CCDemo.startTour(); } }] : [])
+      });
+    });
     app.querySelector('[data-open-nav]').addEventListener('click', () => body.classList.add('nav-open'));
     app.querySelector('[data-close-nav]').addEventListener('click', () => body.classList.remove('nav-open'));
     const langBtn = app.querySelector('[data-lang]');
@@ -452,6 +484,7 @@
     // portal extras: demo controls everywhere, AI assistant in the member portal
     if (ROOT) {
       loadScript(ROOT + 'assets/js/demo.js');
+      loadScript(ROOT + 'assets/js/cases.js');
       if (portalKey === 'member') loadScript(ROOT + 'assets/js/assistant.js');
     }
     return user;
@@ -583,14 +616,16 @@
   function modal(o) {
     const ov = document.createElement('div');
     ov.className = 'modal-overlay';
-    ov.innerHTML = '<div class="modal ' + (o.size || '') + '" role="dialog" aria-modal="true">' +
-      '<div class="modal-head"><div><h2>' + (o.title || '') + '</h2>' + (o.subtitle ? '<div class="muted small">' + o.subtitle + '</div>' : '') + '</div>' +
+    const tid = 'mt-' + Math.random().toString(36).slice(2, 7);
+    const opener = document.activeElement;
+    ov.innerHTML = '<div class="modal ' + (o.size || '') + '" role="dialog" aria-modal="true" aria-labelledby="' + tid + '">' +
+      '<div class="modal-head"><div><h2 id="' + tid + '">' + (o.title || '') + '</h2>' + (o.subtitle ? '<div class="muted small">' + o.subtitle + '</div>' : '') + '</div>' +
       '<button class="btn icon ghost" data-close aria-label="Close">' + icon('x') + '</button></div>' +
       '<div class="modal-body"></div><div class="modal-foot"></div></div>';
     const m = {
       el: ov,
       body: ov.querySelector('.modal-body'),
-      close() { ov.remove(); document.removeEventListener('keydown', onKey); if (o.onClose) o.onClose(); },
+      close() { ov.remove(); document.removeEventListener('keydown', onKey); if (opener && opener.focus && document.contains(opener)) opener.focus(); if (o.onClose) o.onClose(); },
       setBody(html) { m.body.innerHTML = html; },
       setTitle(html) { ov.querySelector('.modal-head h2').innerHTML = html; },
       setActions(actions) {
@@ -608,13 +643,23 @@
         });
       }
     };
-    function onKey(e) { if (e.key === 'Escape') m.close(); }
+    function onKey(e) {
+      if (e.key === 'Escape') { m.close(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...ov.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !ov.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !ov.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    }
     if (typeof o.body === 'string') m.body.innerHTML = o.body; else if (o.body) m.body.appendChild(o.body);
     m.setActions(o.actions === undefined ? [{ label: 'Close' }] : o.actions);
     ov.querySelector('[data-close]').addEventListener('click', () => m.close());
     ov.addEventListener('mousedown', e => { if (e.target === ov) m.close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(ov);
+    const firstField = ov.querySelector('.modal-body input:not([type=hidden]),.modal-body select,.modal-body textarea,.modal-foot .btn.primary') || ov.querySelector('.modal-foot .btn') || ov.querySelector('[data-close]');
+    if (firstField) setTimeout(() => firstField.focus({ preventScroll: true }), 30);
     return m;
   }
   function confirmDialog(title, html, okLabel, okCls) {
@@ -816,6 +861,29 @@
   }
 
   applyPrefs();
+
+  /* ---------------- Accessibility pass ----------------
+     Links every form control to a visible label (or gives it an aria-label), also for content rendered later. */
+  function a11yPass() {
+    document.querySelectorAll('input:not([type=hidden]),select,textarea').forEach(el => {
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label')) return;
+      if (el.id && document.querySelector('label[for="' + el.id.replace(/"/g, '\\"') + '"]')) return;
+      const field = el.closest('.field');
+      const lab = field && field.querySelector('label');
+      if (lab && !lab.htmlFor && !lab.contains(el)) {
+        if (!el.id) el.id = 'f-' + Math.random().toString(36).slice(2, 8);
+        lab.htmlFor = el.id; return;
+      }
+      const name = el.placeholder || el.title || el.name || el.id;
+      if (name) el.setAttribute('aria-label', String(name).replace(/[-_]+/g, ' '));
+    });
+  }
+  let a11yTimer;
+  const queueA11y = () => { clearTimeout(a11yTimer); a11yTimer = setTimeout(a11yPass, 120); };
+  document.addEventListener('DOMContentLoaded', () => {
+    a11yPass();
+    new MutationObserver(queueA11y).observe(document.body, { childList: true, subtree: true });
+  });
 
   global.CC = {
     icon, fmt, badge, store, session, PORTALS, initShell, ROOT, prefs, setPref, applyPrefs, t, applyI18n, canInstall, install, loadScript, delta, spark, waves, bandCards, callout, calloutPair, decorateFilters, bindTabs, activateTab, toast, modal, confirm: confirmDialog,

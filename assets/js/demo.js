@@ -109,28 +109,12 @@
   if (acct) {
     const logout = acct.querySelector('[data-logout]');
     const items = document.createElement('div');
-    items.innerHTML =
-      '<button class="menu-item" data-dglass>' + ic('layers') + 'Glass look: ' + (CC.prefs.glass ? 'on' : 'off') + (CC.prefs.glassPref === 'auto' ? ' (auto)' : '') + '</button>' +
-      (tour.length ? '<button class="menu-item" data-dtour>' + ic('play-circle') + CC.t('Start guided tour') + '</button>' : '') +
-      '<button class="menu-item" data-dreset>' + ic('refresh') + 'Reset demo data</button>';
+    items.innerHTML = (tour.length ? '<button class="menu-item" data-dtour>' + ic('play-circle') + CC.t('Start guided tour') + '</button>' : '');
     while (items.firstChild) acct.insertBefore(items.firstChild, logout);
     acct.addEventListener('click', ev => {
       const b = ev.target.closest('button');
       if (!b) return;
-      if ('dglass' in b.dataset) {
-        CC.store.set('cc.glass', CC.prefs.glass ? 'off' : 'on');
-        CC.applyPrefs();
-        b.innerHTML = ic('layers') + 'Glass look: ' + (CC.prefs.glass ? 'on' : 'off');
-      }
-      else if ('dtour' in b.dataset) { acct.classList.remove('open'); startTour(); }
-      else if ('dreset' in b.dataset) {
-        acct.classList.remove('open');
-        CC.confirm('Reset demo data', 'Clears demo changes (claims, bookings, bills, approvals, alerts read) and the theme and language. You stay signed in.', 'Reset').then(ok => {
-          if (!ok) return;
-          Object.keys(localStorage).filter(k => k.startsWith('cc.') && !k.startsWith('cc.session')).forEach(k => localStorage.removeItem(k));
-          location.reload();
-        });
-      }
+      if ('dtour' in b.dataset) { acct.classList.remove('open'); startTour(); }
     });
   }
 

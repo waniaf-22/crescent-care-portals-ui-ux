@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const BASE = ['#9ca3af', '#f0636b', '#5b5b63', '#fca5a5', '#d4d4d8', '#8f1d24', '#a1a1aa', '#fecaca'];
+  const BASE = ['#111827', '#f59e0b', '#22c55e', '#8b5cf6', '#38bdf8', '#ec4899', '#94a3b8', '#14b8a6'];
   const fmt = global.CC.fmt;
 
   function primary() { return getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e'; }
@@ -56,6 +56,17 @@
     if (global.ResizeObserver) new ResizeObserver(render).observe(host); else global.addEventListener('resize', render);
     render();
     return { update(d) { current = d; render(); }, el: host };
+  }
+
+  /* smooth line through points (Catmull-Rom to Bezier) */
+  function smooth(pts) {
+    if (pts.length < 3) return 'M' + pts.map(p => p.join(',')).join(' L');
+    let d = 'M' + pts[0].join(',');
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, k = 0.18;
+      d += ' C' + [p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k].join(',') + ' ' + [p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k].join(',') + ' ' + p2.join(',');
+    }
+    return d;
   }
 
   function legendHtml(items) {
@@ -109,13 +120,13 @@
 
       // bars
       const bars = series.filter(s => s.type !== 'line');
-      const gw = Math.min(band * 0.5, 22 * bars.length + 4 * (bars.length - 1));
+      const gw = Math.min(band * 0.46, 18 * bars.length + 4 * (bars.length - 1));
       const bw = (gw - 4 * (bars.length - 1)) / Math.max(1, bars.length);
       bars.forEach((s, si) => {
         const yf = s.axis === 'y1' ? yR : yL;
         s.data.forEach((v, i) => {
           const x = P.l + band * i + (band - gw) / 2 + si * (bw + 4);
-          const y = yf(v || 0), bh = P.t + ch - y, w = Math.max(1, bw), r = Math.min(4, w / 2, bh);
+          const y = yf(v || 0), bh = P.t + ch - y, w = Math.max(1, bw), r = Math.min(6, w / 2, bh);
           // bar with fully rounded top corners
           if (bh > 0) el('path', { d: 'M' + x + ',' + (y + bh) + ' V' + (y + r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y + ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + (y + bh) + ' Z', fill: s.color, 'fill-opacity': s.opacity || 1 }, svg);
         });
@@ -124,9 +135,10 @@
       series.filter(s => s.type === 'line').forEach(s => {
         const yf = s.axis === 'y1' ? yR : yL;
         const pts = s.data.map((v, i) => [P.l + band * i + band / 2, yf(v || 0)]);
-        if (s.fill) el('path', { d: 'M' + pts[0][0] + ',' + (P.t + ch) + ' L' + pts.map(p => p.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + (P.t + ch) + 'Z', fill: s.color, 'fill-opacity': .12 }, svg);
-        el('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
-        pts.forEach(p => el('circle', { cx: p[0], cy: p[1], r: 3.5, style: 'fill:var(--surface)', stroke: s.color, 'stroke-width': 2.2 }, svg));
+        const base = P.t + ch, d = smooth(pts);
+        if (s.fill) el('path', { d: d + ' L' + pts[pts.length - 1][0] + ',' + base + ' L' + pts[0][0] + ',' + base + 'Z', fill: s.color, 'fill-opacity': .1 }, svg);
+        el('path', { d: d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+        if (pts.length <= 16) pts.forEach(p => el('circle', { cx: p[0], cy: p[1], r: 3, style: 'fill:var(--surface)', stroke: s.color, 'stroke-width': 2 }, svg));
       });
 
       // hover
@@ -224,7 +236,7 @@
     },
     combo(target, labels, bar, line) {
       const pal = palette();
-      const s = [Object.assign({ type: 'bar', color: pal[0], opacity: .85 }, bar), Object.assign({ type: 'line', axis: 'y1', color: '#9ca3af' }, line)];
+      const s = [Object.assign({ type: 'bar', color: pal[0], opacity: 1 }, bar), Object.assign({ type: 'line', axis: 'y1', color: '#f59e0b' }, line)];
       return mount(target, cartesian(labels, s, { legend: true }));
     },
     doughnut(target, labels, data, opts) {

@@ -10,7 +10,6 @@
     init() {
       return CC.initShell({
         sideOrg: () => '<strong>' + CC.fmt.esc(D.hospital.name) + '</strong><span>' + CC.fmt.esc(D.hospital.address) + '</span>',
-        sideFoot: u => '<div class="user-line"><span class="avatar">' + CC.fmt.initials(u.name) + '</span><div><strong style="font-size:13px">' + CC.fmt.esc(u.name) + '</strong><div class="small muted">' + CC.fmt.esc(u.title || '') + '</div></div></div>'
       });
     },
     approvals() { return CC.store.get(KA, []).concat(D.approvals); },

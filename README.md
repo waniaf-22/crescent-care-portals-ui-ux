@@ -30,7 +30,7 @@ Partner actions are saved in `localStorage`. Use **Account menu → Reset demo d
 | Member | Digital wallet card: flips over to a QR code, full-screen "Show at hospital", save as an image, share, install | `member/card.html` |
 | Member | Claim tracker (Submitted → Documents checked → Approved → Paid) with expected payout date | `member/claims.html`, `Member.track()` |
 | Member | Snap a receipt: photo → amount, date and hospital filled in (simulated text recognition) | `member/claims.html` |
-| Member | Find a hospital: offline map, cashless / open now / specialty filters, distance, call and directions | `member/hospitals.html` |
+| Member | Find a hospital: Leaflet map (OpenStreetMap tiles, needs internet; the list works offline), cashless / open now / specialty filters, distance, call and directions | `member/hospitals.html` |
 | Member | Family hub: cover-left rings per person, per-policy breakdown, reminders | `member/family.html` |
 | Member | Smart alerts (bell) and "For you" nudges | `Member.alerts()` |
 | Member | Urdu (right-to-left) / English switch (Member portal only) | `core.js` (`UR` dictionary) |
@@ -40,14 +40,19 @@ Partner actions are saved in `localStorage`. Use **Account menu → Reset demo d
 | HR | AI monthly summary in plain English + one-click board report (print / save as PDF) | `hr/dashboard.html`, `hr/board-report.html`, `HR.insights()` |
 | Provider | Scan the member's QR card → instant eligibility; time-saved counter | `Provider.scanCard()`, `provider/dashboard.html` |
 | Partner | Pool forecast (days until the free money runs out) + fraud flags (possible duplicates, high-cost outliers) | `PStore.forecast()`, `PStore.flags()` |
+| Member, Provider, Partner | Unified case timeline: every claim, pre-authorization and bill as one timeline with a step tracker, plus "Simulate next update" for demos | `*/activity.html`, `assets/js/cases.js` |
+| All | Omnichannel alerts: per-topic preferences for in-app, SMS, WhatsApp and email (Account menu, "Alert preferences"), with on-screen message previews | `Notify` in `assets/js/cases.js` |
+| Member | Care plan: personal, explainable preventive-care suggestions per family member, with done / later, a progress count and a consent switch | `member/care.html`, `assets/js/wellness.js` |
+| HR | Wellbeing: anonymous group totals only (groups under 5 hidden), preventive-care opportunities and suggested HR actions | `hr/wellbeing.html`, `Wellness.cohort()` |
+| HR, Partner | Executive briefings: role-specific summary, delivery settings (weekly or monthly, channels, sections), preview, send now, history, print / PDF | `*/briefings.html`, `assets/js/briefings.js` |
 | Demo | Guided tour per portal and "Reset demo data" (account menu, top right) | `assets/js/demo.js` |
 
 Notes: the AI assistant and the HR summary are rule-based on the demo data. To use a real AI model, send the question (or the HR figures) plus the policy data to your backend and return text: the UI stays the same. Urdu covers navigation, page titles and the main Member headings; add more entries to the `UR` dictionary in `core.js` to translate further. Camera QR scanning uses the browser's BarcodeDetector (Chrome/Edge on Android and most desktops); elsewhere, type the card number or use the demo card.
 
 ## Look and feel
 
-- **Colours:** one crimson brand red for every portal, with black and a red glow in dark mode (the default) and white, grey and red in light mode. The tokens are at the top of `assets/css/main.css`.
-- **Glass look:** frosted, translucent cards and sidebar. It is on automatically on Mac, iPhone and iPad. Anyone can switch it on or off from the account menu ("Glass look").
+- **Style:** a clean "Banksin" look: light grey canvas, white rounded cards with soft shadows, royal-blue accent (`--primary`), Plus Jakarta Sans, an expanded sidebar with a blue active item and Settings / Get help / Log out at the bottom, a header with greeting, search and user chip, sparkline stat cards, and blue bar charts with smooth lines. Light is the default; dark mode keeps the same structure on deep navy. The tokens are at the end of `assets/css/main.css` (block "BANKSIN STYLE").
+- **Charts:** `assets/js/charts.js` draws bars in the primary blue and lines in black, orange, green and violet (see `BASE`).
 - **Logo:** `assets/brand/logo.svg` is a vector recreation of the Crescent Care mark. Replace it with the official artwork when you have it (keep the file name), and regenerate the PNG icons in `assets/icons/`.
 
 ## Folder structure
@@ -101,3 +106,11 @@ Each page is just its content:
 - Partner pool health: *Overdrawn* if free < 0; *Running low* if free < 25% of the balance, or free < the amount pending review.
 - Finance-head decisions on bridge requests happen outside the portal (as in the spec). The demo data includes one request already approved (`BFR-219`) so the selection step can be tried.
 - Out of scope, as the spec says: pool top-ups, test-only tools, and payee bank details.
+
+## New feature notes (demo behaviour)
+
+- **No backend yet.** Cases are built from each portal's seeded data. "Simulate next update" saves progress in this browser only. To go live, replace `build*()` in `cases.js` with a shared case API.
+- **Messages are previews.** `Notify.deliver()` is the single place to connect your SMS, WhatsApp and email provider.
+- **Care plan rules** are plain, reviewable code in `wellness.js`. Have a clinician sign them off before real use. They are not medical advice.
+- **HR privacy:** the Wellbeing page only shows group totals. `Wellness.MIN_GROUP` (5) hides small groups. Keep this rule when you connect real data.
+- **Briefings** are generated from live portal numbers. Scheduling is simulated: run `Briefings.build()` on a server schedule and send it with your email service.
