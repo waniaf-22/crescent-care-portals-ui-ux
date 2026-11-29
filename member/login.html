@@ -46,7 +46,7 @@
           <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Password">
         </div>
         <button class="btn primary block auth-submit" type="submit">Sign In <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
-        <p class="auth-alt"><a href="#" id="signup">Create an account</a><span>·</span><a href="#" id="support">Contact support</a></p>
+        <p class="auth-alt"><a href="#" id="support">Contact support</a></p>
       </form>
 
       <div class="demo-box" id="demo"></div>
@@ -98,7 +98,6 @@
       else CC.$('#username').value = M.credentials.username;
       CC.$('#password').value = 'demo123';
     });
-    CC.$('#signup').addEventListener('click', e => { e.preventDefault(); CC.toast('Account sign-up will open the registration flow.', 'info'); });
     CC.$('#support').addEventListener('click', e => { e.preventDefault(); CC.toast('Support: support@crescentcare.example · 042-111-000-222', 'info'); });
 
     CC.$('#login').addEventListener('submit', e => {
