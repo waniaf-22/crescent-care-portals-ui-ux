@@ -13,70 +13,61 @@
 <body data-portal="member" data-page="dashboard" data-title="Dashboard">
 <main id="page">
 
-  <!-- For you: personal nudges -->
-  <section class="mb-16">
-    <div class="row between mb-8"><h2 data-i18n>For you</h2><a class="small" href="card.html">Show my digital card</a></div>
+  <!-- Quick actions: the four things members do most -->
+  <nav class="quick mb-24" id="quick" aria-label="Quick actions"></nav>
+
+  <!-- For you: the top personal nudges (the rest live in the bell) -->
+  <section class="mb-24">
+    <div class="row between mb-8"><h2 data-i18n>For you</h2></div>
     <div class="nudges" id="nudges"></div>
   </section>
 
-  <section class="mb-16" id="callouts"></section>
-
-  <!-- 1. Insurance cards -->
-  <section class="mb-16">
-    <div class="row between mb-8"><h2 data-i18n>My insurance cards</h2><span class="muted small" id="card-count"></span></div>
-    <div class="card-carousel" id="cards"></div>
-  </section>
-
-  <div class="grid g-3">
-    <!-- 2. Profile summary -->
-    <section class="card span-2">
-      <div class="card-head"><div><h3 data-i18n>Profile summary</h3></div><a class="btn sm soft" href="profile.html">More Details</a></div>
-      <div class="card-body">
-        <div class="kv" id="profile-kv"></div>
-        <div class="section-title mt-16" data-i18n>Family members</div>
-        <div class="table-wrap"><table class="table" id="family"></table></div>
+  <!-- 1. Insurance cards + 2. Profile summary -->
+  <div class="grid g-3 mb-16">
+    <section class="span-2">
+      <div class="row between mb-8"><h2 data-i18n>My insurance cards</h2><span class="small muted">Tap a card to bring it forward</span></div>
+      <div class="wallet-row">
+        <div class="stack-cards" id="cards"></div>
+        <div class="stack-info" id="card-info"></div>
       </div>
     </section>
-
-    <!-- 5. Claims summary -->
-    <section class="card">
-      <div class="card-head"><h3 data-i18n>Claims summary</h3></div>
-      <div class="card-body stack" id="claims-summary"></div>
+    <section class="card profile-card">
+      <div class="card-head"><h3 data-i18n>Profile summary</h3><a class="btn sm soft" href="profile.html" data-i18n>More Details</a></div>
+      <div class="card-body" id="profile"></div>
     </section>
   </div>
 
-  <!-- 3. Utilization summary -->
-  <section class="card mt-16">
-    <div class="card-head"><div><h3 data-i18n>Utilization summary</h3><p>Policy year 2026</p></div><a class="btn sm soft" href="utilization.html">See utilization</a></div>
-    <div class="card-body grid g-3">
-      <div>
-        <h4 class="mb-8">Spending by policy type</h4>
-        <div class="chart-box sm" id="ch-type"></div>
-        <div class="legend mt-16" id="type-legend"></div>
-      </div>
-      <div>
-        <h4 class="mb-8">Spending per month</h4>
-        <div class="chart-box" id="ch-month"></div>
-      </div>
-      <div>
-        <h4 class="mb-8">Overall limits</h4>
-        <div class="grid g-2" id="overall-gauges" style="margin-top:20px"></div>
-        <div class="kv cols-2 mt-16" id="overall-kv"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="grid g-3 mt-16">
-    <!-- 4. Recent claims -->
+  <!-- 3. Utilization summary + 6. Available limits -->
+  <div class="grid g-3 mb-16">
     <section class="card span-2">
-      <div class="card-head"><h3 data-i18n>Recent claims</h3><a class="btn sm soft" href="claims.html">View Claims</a></div>
+      <div class="card-head">
+        <div><h3 data-i18n>Utilization summary</h3><p>Policy year 2026</p></div>
+        <div class="tabs tabs-sm" data-tabs="util"><button data-tab="type" class="active">By policy</button><button data-tab="month">By month</button></div>
+      </div>
+      <div class="card-body">
+        <div data-tab-panel="util:type" class="util-type">
+          <div class="chart-box sm" id="ch-type"></div>
+          <div class="legend" id="type-legend"></div>
+        </div>
+        <div data-tab-panel="util:month" class="hidden"><div class="chart-box" id="ch-month"></div></div>
+        <div class="split-bar mt-16" id="overall"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3 data-i18n>Available limits</h3><a class="btn sm soft" href="utilization.html">Details</a></div>
+      <div class="card-body stack" id="avail"></div>
+    </section>
+  </div>
+
+  <!-- 4. Recent claims + 5. Claims summary -->
+  <div class="grid g-3">
+    <section class="card span-2">
+      <div class="card-head"><h3 data-i18n>Recent claims</h3><a class="btn sm soft" href="claims.html" data-i18n>View Claims</a></div>
       <div class="card-body tight" id="recent"></div>
     </section>
-
-    <!-- 6. Available limits -->
     <section class="card">
-      <div class="card-head"><h3 data-i18n>Available limits</h3></div>
-      <div class="card-body grid g-2" id="avail"></div>
+      <div class="card-head"><h3 data-i18n>Claims summary</h3></div>
+      <div class="card-body stack" id="claims-summary"></div>
     </section>
   </div>
 </main>
@@ -88,61 +79,66 @@
 <script>
   if (Member.init()) {
     const M = Member.data, f = CC.fmt, P = M.profile;
-    CC.$('#nudges').innerHTML = Member.alerts().map(n => `<a class="nudge" href="${n.href}"><span class="tile-ic ${n.tone}">${CC.icon(n.icon)}</span><span><strong>${f.esc(n.title)}</strong><span>${f.esc(n.text)}</span></span></a>`).join('');
-    {
-      const inProg = Member.submitted().length + M.processed.filter(c => c.status === 'Valid Claim').length;
-      const onWay = M.processed.filter(c => c.status === 'Valid Claim').length + Member.submitted().filter(c => Member.track(c).stage >= 2).length;
-      const people = Object.keys(M.people);
-      const half = people.filter(k => Member.personCover(k).some(c => c.limit && (c.limit - c.left) / c.limit >= 0.5)).length;
-      CC.$('#callouts').innerHTML = CC.calloutPair(
-        { icon: 'check', value: inProg, unit: 'claims', text: onWay + ' claims <em>are on the way</em> to your account.' },
-        { icon: 'users', value: people.length, unit: 'people covered', text: half + ' people <em>have used</em> half or more of a limit.' },
-        'claims.html');
-    }
-    const nil = v => v === null || v === undefined ? '<strong>NIL</strong>' : '<strong>' + (typeof v === 'number' ? f.money(v) : v) + '</strong>';
 
-    // 1. Insurance cards
-    CC.$('#card-count').textContent = M.policies.length + ' active policies';
-    CC.$('#cards').innerHTML = M.policies.map((p, i) => `
-      <article class="ins-card ${i === 1 ? 'c2' : i === 2 ? 'c3' : ''}">
-        <div class="ic-top">
-          <div><div class="ptype">${p.type}</div><div class="pname">${f.esc(P.name)}</div><div class="small" style="opacity:.8">${f.esc(P.employer)}</div></div>
-          <div class="right small"><div style="opacity:.7">Valid</div><strong>${f.date(p.effective)} – ${f.date(p.expiry)}</strong></div>
+    // Quick actions
+    CC.$('#quick').innerHTML = [
+      ['card.html', 'qr', 'Show my card', 'At any panel hospital'],
+      ['claims.html', 'camera', 'Submit a claim', 'Snap a receipt'],
+      ['hospitals.html', 'map-pin', 'Find a hospital', 'Cashless, near you'],
+      ['doctor.html', 'video', 'Talk to a doctor', 'Free video consult']
+    ].map(([h, ic, t, s]) => `<a class="qa" href="${h}"><span class="qa-ic">${CC.icon(ic)}</span><span><strong>${t}</strong><small>${s}</small></span></a>`).join('');
+
+    // For you: top 3
+    CC.$('#nudges').innerHTML = Member.alerts().slice(0, 3).map(n => `<a class="nudge" href="${n.href}"><span class="tile-ic ${n.tone}">${CC.icon(n.icon)}</span><span><strong>${f.esc(n.title)}</strong><span>${f.esc(n.text)}</span></span></a>`).join('');
+
+    // 1. Insurance cards: a stacked wallet; tap a card behind to bring it forward
+    const T0 = Member.totals();
+    let order = [2, 0, 1];                              // last = front card (hospitalisation)
+    const mask = no => no.split('-')[1] + ' •••• ' + no.slice(-4);
+    function renderCards() {
+      CC.$('#cards').innerHTML = order.map((idx, pos) => {
+        const p = M.policies[idx], bal = T0.byPolicy[idx].balance, back = order.length - 1 - pos;
+        return `<article class="scard sc-${p.code.toLowerCase()}" data-i="${idx}" style="--back:${back}" tabindex="0" aria-label="${p.type} card">
+          <div class="sc-top"><span class="sc-type">${CC.icon('card', 'ic-sm')}${p.type}</span><span class="sc-no mono">${mask(p.cardNo)}</span></div>
+          <div class="sc-bottom"><div><span class="sc-label">Cover left</span><strong class="sc-amt">${f.money(bal)}</strong></div>
+            <img class="sc-logo" src="../assets/brand/logo.svg" alt=""></div>
+        </article>`;
+      }).join('');
+      const p = M.policies[order[order.length - 1]];
+      CC.$('#card-info').innerHTML = `<div class="small muted">${p.type}</div>
+        <div class="kv cols-2 mt-8">
+          <div><span>Policy</span><strong class="mono">${p.no}</strong></div>
+          <div><span>Valid until</span><strong>${f.date(p.expiry)}</strong></div>
         </div>
-        <hr>
-        <div class="kv">
-          <div><span>Card number</span><strong class="mono">${p.cardNo}</strong></div>
-          <div><span>National ID</span><strong class="mono">${P.cnic}</strong></div>
-          <div><span>Policy number</span><strong class="mono">${p.no}</strong></div>
-          <div><span>Gender / Age</span><strong>${P.gender}, ${P.age}</strong></div>
-          <div><span>Plan / Category</span><strong>${p.category}</strong></div>
-          <div><span>Policy type</span><strong>${p.code}</strong></div>
-          <div><span>Location</span><strong>${P.location}</strong></div>
-        </div>
-        <hr>
-        <div class="sec">Family members</div>
-        <div class="fam">${p.members.filter(k => k !== 'self').map(k => `<span>${M.people[k].name} · ${M.people[k].relation} · ${M.people[k].age}</span>`).join('') || '<span>None</span>'}</div>
-        <hr>
-        <div class="sec">Benefits covered</div>
-        <div class="kv">
-          <div><span>Hospital limit</span>${nil(p.benefits.hospital)}</div>
-          <div><span>Room limit</span>${nil(p.benefits.room)}</div>
-          <div><span>Outpatient limit</span>${nil(p.benefits.opd)}</div>
-          <div><span>Normal delivery</span>${nil(p.benefits.normal)}</div>
-          <div><span>C-section</span>${nil(p.benefits.csection)}</div>
-        </div>
-      </article>`).join('');
+        <div class="sc-members mt-16">${p.members.map(k => `<span class="avatar" title="${M.people[k].name} · ${M.people[k].relation}">${f.initials(M.people[k].name)}</span>`).join('')}</div>
+        <a class="btn sm mt-16" href="card.html?p=${p.code}">${CC.icon('qr', 'ic-sm')}Card details</a>`;
+    }
+    CC.$('#cards').addEventListener('click', e => {
+      const c = e.target.closest('.scard'); if (!c) return;
+      const i = +c.dataset.i;
+      if (i === order[order.length - 1]) { location.href = 'card.html?p=' + M.policies[i].code; return; }
+      order = order.filter(x => x !== i).concat(i);
+      renderCards();
+    });
+    CC.$('#cards').addEventListener('keydown', e => {
+      const c = e.target.closest('.scard');
+      if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); }
+    });
+    renderCards();
 
     // 2. Profile summary
     const hos = M.policies[1];
-    CC.$('#profile-kv').innerHTML = [
-      ['National ID', P.cnic], ['Name', P.name], ['Plan', P.plan], ['Age', P.age], ['Relation', 'Self'], ['Gender', P.gender],
-      ['Effective date', f.date(hos.effective)], ['Expiry date', f.date(hos.expiry)]
-    ].map(([k, v]) => `<div><span>${k}</span><strong>${f.esc(v)}</strong></div>`).join('');
-    CC.$('#family').innerHTML = '<thead><tr><th>Name</th><th>Relation</th><th>Gender</th><th class="num">Age</th></tr></thead><tbody>' +
-      Object.values(M.people).filter(p => p.key !== 'self').map(p => `<tr><td>${p.name}</td><td>${p.relation}</td><td>${p.gender}</td><td class="num">${p.age}</td></tr>`).join('') + '</tbody>';
+    CC.$('#profile').innerHTML = `
+      <div class="row" style="flex-wrap:nowrap;gap:14px"><span class="avatar" style="width:54px;height:54px;font-size:18px">${f.initials(P.name)}</span>
+        <div><strong style="font-size:16px">${f.esc(P.name)}</strong><div class="small muted">Self · ${P.gender}, ${P.age} · ${P.plan} plan</div></div></div>
+      <div class="kv cols-2 mt-16">
+        <div><span>National ID</span><strong>${P.cnic}</strong></div><div><span>Policy dates</span><strong>${f.date(hos.effective)} – ${f.date(hos.expiry)}</strong></div>
+      </div>
+      <div class="section-title mt-16" data-i18n>Family members</div>
+      <ul class="list-plain">${Object.values(M.people).filter(p => p.key !== 'self').map(p => `<li><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar" style="width:30px;height:30px;font-size:11px">${f.initials(p.name)}</span>${p.name}</span><span class="small muted">${p.relation} · ${p.gender[0]} · ${p.age}</span></li>`).join('')}</ul>`;
+    CC.applyI18n(CC.$('#profile'));
 
-    // 3. Utilization
+    // 3. Utilization (one chart at a time) + overall used / remaining
     const T = Member.totals();
     const colors = CC.charts.palette();
     CC.charts.doughnut('#ch-type', T.byPolicy.map(x => x.policy.type), T.byPolicy.map(x => x.used), { money: true, center: { value: f.compact(T.used), label: 'total spent' } });
@@ -152,48 +148,37 @@
     M.processed.filter(c => c.status !== 'Rejected').forEach(c => { monthly[new Date(c.date).getMonth()] += c.payable; });
     CC.charts.bar('#ch-month', MOCK.MONTHS, [{ label: 'Spending', data: monthly, money: true }]);
     const usedPct = T.used / T.limit * 100;
-    CC.$('#overall-gauges').innerHTML = CC.gauge(usedPct, { label: 'Used', dp: 1 }) + CC.gauge(100 - usedPct, { label: 'Remaining', color: 'var(--success)', dp: 1 });
-    CC.$('#overall-kv').innerHTML = `<div><span>Total limits</span><strong>${f.money(T.limit)}</strong></div><div><span>Balance</span><strong>${f.money(T.balance)}</strong></div>`;
+    CC.$('#overall').innerHTML = `<div class="row between small"><span><strong>${f.pct(usedPct, 1)}</strong> used · ${f.money(T.used)}</span><span><strong>${f.pct(100 - usedPct, 1)}</strong> remaining · ${f.money(T.balance)}</span></div>
+      <div class="split"><div style="width:${usedPct}%"></div></div>`;
+
+    // 6. Available limits (per policy)
+    CC.$('#avail').innerHTML = T.byPolicy.map(x => {
+      const left = x.balance / x.limit * 100;
+      return `<div><div class="row between"><strong>${x.policy.type}</strong><span class="small muted">${f.pct(left)} left</span></div>
+        <div class="progress success mt-8"><div style="width:${left}%"></div></div><div class="small muted mt-8">${f.money(x.balance)} of ${f.money(x.limit)}</div></div>`;
+    }).join('');
 
     // 4. Recent claims
     const recent = M.processed.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
     CC.table('#recent', {
       rows: recent, paging: false,
       columns: [
-        { key: 'policyNo', label: 'Policy no.', render: r => '<span class="mono">' + r.policyNo + '</span>' },
-        { key: 'patient', label: 'Patient' },
-        { key: 'relation', label: 'Relation' },
-        { key: 'claimNo', label: 'Claim no.', render: r => '<span class="mono">' + r.claimNo + '</span>' },
+        { key: 'patient', label: 'Patient', render: r => f.esc(r.patient) + '<div class="small muted">' + r.relation + '</div>' },
+        { key: 'claimNo', label: 'Claim', render: r => '<span class="mono">' + r.claimNo + '</span><div class="small muted mono">' + r.policyNo + '</div>' },
         { key: 'amount', label: 'Amount', num: true, render: r => f.money(r.amount) },
         { key: 'status', label: 'Status', render: r => CC.badge(r.status) }
       ]
     });
 
     // 5. Claims summary
-    const subs = Member.submitted();
-    const proc = M.processed;
+    const subs = Member.submitted(), proc = M.processed;
     const approved = proc.filter(c => c.status !== 'Rejected'), rejected = proc.filter(c => c.status === 'Rejected');
     const sum = a => a.reduce((s, c) => s + c.amount, 0);
     CC.$('#claims-summary').innerHTML = `
-      <div>
-        <div class="row between"><span class="badge success">Approved</span><strong>${f.pct(approved.length / proc.length * 100)}</strong></div>
-        <div class="progress success mt-8"><div style="width:${approved.length / proc.length * 100}%"></div></div>
-        <div class="small muted mt-8">${approved.length} claims · ${f.money(sum(approved))}</div>
-      </div>
-      <div>
-        <div class="row between"><span class="badge danger">Rejected</span><strong>${f.pct(rejected.length / proc.length * 100)}</strong></div>
-        <div class="progress danger mt-8"><div style="width:${rejected.length / proc.length * 100}%"></div></div>
-        <div class="small muted mt-8">${rejected.length} claims · ${f.money(sum(rejected))}</div>
-      </div>
-      <div class="grid g-3" style="gap:8px">
-        <div class="tile" style="flex-direction:column;gap:2px;padding:12px"><span class="label">Total</span><span class="value">${proc.length + subs.length}</span></div>
-        <div class="tile" style="flex-direction:column;gap:2px;padding:12px"><span class="label">Submitted</span><span class="value">${subs.length}</span></div>
-        <div class="tile" style="flex-direction:column;gap:2px;padding:12px"><span class="label">Processed</span><span class="value">${proc.length}</span></div>
-      </div>`;
-
-    // 6. Available limits
-    CC.$('#avail').innerHTML = T.byPolicy.map(x =>
-      CC.gauge(x.balance / x.limit * 100, { label: x.policy.code, sub: f.money(x.balance) + ' left', color: 'var(--success)' })).join('');
+      <div class="row between"><div><div class="small muted">Approved</div><strong style="font-size:22px">${f.pct(approved.length / proc.length * 100)}</strong><div class="small muted">${f.money(sum(approved))}</div></div>
+        <div style="text-align:right"><div class="small muted">Rejected</div><strong style="font-size:22px">${f.pct(rejected.length / proc.length * 100)}</strong><div class="small muted">${f.money(sum(rejected))}</div></div></div>
+      <div class="split ok"><div style="width:${approved.length / proc.length * 100}%"></div></div>
+      <div class="mini-stats"><div><strong>${proc.length + subs.length}</strong><span>Total</span></div><div><strong>${subs.length}</strong><span>Submitted</span></div><div><strong>${proc.length}</strong><span>Processed</span></div></div>`;
   }
 </script>
 </body>

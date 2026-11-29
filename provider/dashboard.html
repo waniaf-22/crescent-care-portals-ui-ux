@@ -50,14 +50,19 @@
     </section>
   </div>
 
-  <div class="grid g-4 mb-16" id="tiles"></div>
-  <div class="mb-16" id="callouts"></div>
+  <div class="grid g-4 mb-24" id="tiles"></div>
 
-  <div class="grid g-2">
-    <section class="card"><div class="card-head"><div><h3>Payable amount by month</h3><p>Past 12 months</p></div></div><div class="card-body"><div class="chart-box" id="c-pay"></div></div></section>
-    <section class="card"><div class="card-head"><div><h3>Claims reported by month</h3><p>Past 12 months</p></div></div><div class="card-body"><div class="chart-box" id="c-count"></div></div></section>
-    <section class="card span-2"><div class="card-head"><div><h3>Claims and payable amount</h3><p>Both measures together</p></div></div><div class="card-body"><div class="chart-box lg" id="c-combo"></div></div></section>
-  </div>
+  <section class="card">
+    <div class="card-head">
+      <div><h3>Past 12 months</h3><p>Payable amount and claims reported</p></div>
+      <div class="tabs tabs-sm" data-tabs="pch"><button data-tab="both" class="active">Both</button><button data-tab="pay">Payable</button><button data-tab="count">Claims</button></div>
+    </div>
+    <div class="card-body">
+      <div data-tab-panel="pch:both"><div class="chart-box lg" id="c-combo"></div></div>
+      <div data-tab-panel="pch:pay" class="hidden"><div class="chart-box lg" id="c-pay"></div></div>
+      <div data-tab-panel="pch:count" class="hidden"><div class="chart-box lg" id="c-count"></div></div>
+    </div>
+  </section>
 </main>
 
 <script src="../assets/js/core.js"></script>
@@ -101,10 +106,6 @@
     CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, tab, d]) => `<a class="tile" href="reports.html?tab=${tab}"><div class="tile-ic ${t}">${CC.icon('arrow-right')}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'This month vs last' : 'All time'}</div></div></a>`).join('');
     CC.$$('#tiles .tile-ic .ic').forEach(i => i.style.transform = 'rotate(-45deg)');
 
-    CC.$('#callouts').innerHTML = CC.calloutPair(
-      { icon: 'clipboard', value: cnt('Pre-Authorization'), unit: 'approvals', text: cnt('Pre-Authorization') + ' requests <em>are awaiting</em> the insurer\'s decision.' },
-      { icon: 'alert', value: cnt('Requirement'), unit: 'claims', text: cnt('Requirement') + ' claims <em>need documents</em> from your desk.' },
-      'reports.html?tab=requirement');
 
     // Scan member card
     CC.$('#scan-ic').innerHTML = CC.icon('qr', 'ic-lg');

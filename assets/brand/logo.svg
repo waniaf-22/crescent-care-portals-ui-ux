@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Crescent Care">
+  <!-- Crescent Care mark: red arc (top), blue arc (bottom), green crescent (centre).
+       Vector recreation; replace with the official artwork file when available. -->
+  <defs>
+    <mask id="cc-crescent">
+      <rect width="200" height="200" fill="#fff"/>
+      <circle cx="113" cy="99" r="30" fill="#000"/>
+    </mask>
+  </defs>
+  <path fill="#e8392c" d="M178 44 C 146 2, 58 0, 22 82 C 58 48, 130 34, 178 44 Z"/>
+  <path fill="#2c4aa6" d="M180 142 C 152 198, 58 200, 22 118 C 58 152, 132 168, 180 142 Z"/>
+  <g mask="url(#cc-crescent)">
+    <circle cx="100" cy="100" r="38" fill="#1d6b35"/>
+    <circle cx="103" cy="100" r="33" fill="#2c8a45"/>
+  </g>
+</svg>

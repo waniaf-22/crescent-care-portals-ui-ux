@@ -1,6 +1,5 @@
 /* ==========================================================================
-   Demo controls (loaded automatically by the shell)
-   - Theme / language / install shortcuts
+   Demo helpers (loaded automatically by the shell): guided tour + reset, in the account menu
    - Guided tour: a click-through story per portal that continues across pages
    ========================================================================== */
 (function () {
@@ -24,7 +23,7 @@
       { page: 'hospitals', sel: '#map', title: 'Find a hospital near me', text: 'Panel hospitals and labs on a map, filtered by cashless, open now and specialty, with one-tap call and directions.' },
       { page: 'doctor', sel: '#doctors', title: 'Doctor Online', text: 'Book a video consultation in two taps, then join the call right from the portal.' },
       { page: 'doctor', sel: '.ai-fab', title: 'Ask Crescent: AI assistant', text: 'Members ask in plain words: "Is dental covered?", "How much OPD is left?". The answers come from their own policy.' },
-      { page: 'doctor', sel: '.demo-fab', title: 'Dark mode and Urdu', text: 'Switch to dark mode or Urdu (right-to-left) in one click, here or from the top bar.' }
+      { page: 'doctor', sel: '[data-theme-toggle]', title: 'Light or dark, English or Urdu', text: 'Switch between light and dark mode, or to Urdu (right-to-left), from the top bar. Replay this tour any time from your account menu.' }
     ],
     hr: [
       { page: 'dashboard', sel: '#ai-summary', title: 'AI monthly summary', text: 'The month explained in plain English: what changed, why, and who needs attention. No spreadsheet reading needed.' },
@@ -105,38 +104,27 @@
     go(0);
   }
 
-  /* ---------------- Demo panel ---------------- */
-  const fab = document.createElement('button');
-  fab.className = 'demo-fab';
-  fab.innerHTML = ic('palette', 'ic-sm') + '<span>' + CC.t('Demo controls') + '</span>';
-  document.body.appendChild(fab);
-  let panel = null;
-  function closePanel() { if (panel) { panel.remove(); panel = null; } }
-  fab.addEventListener('click', e => {
-    e.stopPropagation();
-    if (panel) return closePanel();
-    panel = document.createElement('div');
-    panel.className = 'demo-panel';
-    panel.innerHTML =
-      '<div class="row between mb-8"><strong>' + CC.t('Demo controls') + '</strong><button class="btn sm icon ghost" data-close-panel>' + ic('x', 'ic-sm') + '</button></div>' +
-      '<div class="stack" style="gap:8px">' +
-        '<button class="btn block" data-dtheme>' + ic(CC.prefs.theme === 'dark' ? 'sun' : 'moon', 'ic-sm') + (CC.prefs.theme === 'dark' ? 'Light mode' : 'Dark mode') + '</button>' +
-        (CC.prefs.langAllowed ? '<button class="btn block" data-dlang>' + ic('globe', 'ic-sm') + (CC.prefs.lang === 'ur' ? 'English' : 'اردو (Urdu)') + '</button>' : '') +
-        (tour.length ? '<button class="btn primary block" data-dtour>' + ic('play-circle', 'ic-sm') + CC.t('Start guided tour') + '</button>' : '') +
-        '<button class="btn block' + (CC.canInstall() ? '' : ' hidden') + '" data-dinstall>' + ic('smartphone', 'ic-sm') + 'Install as app</button>' +
-        '<button class="btn ghost block small" data-dreset>' + ic('refresh', 'ic-sm') + 'Reset demo data</button>' +
-      '</div>';
-    document.body.appendChild(panel);
-    panel.addEventListener('click', ev => {
-      ev.stopPropagation();
+  /* ---------------- Demo items in the account menu (no floating button) ---------------- */
+  const acct = document.getElementById('account-menu');
+  if (acct) {
+    const logout = acct.querySelector('[data-logout]');
+    const items = document.createElement('div');
+    items.innerHTML =
+      '<button class="menu-item" data-dglass>' + ic('layers') + 'Glass look: ' + (CC.prefs.glass ? 'on' : 'off') + (CC.prefs.glassPref === 'auto' ? ' (auto)' : '') + '</button>' +
+      (tour.length ? '<button class="menu-item" data-dtour>' + ic('play-circle') + CC.t('Start guided tour') + '</button>' : '') +
+      '<button class="menu-item" data-dreset>' + ic('refresh') + 'Reset demo data</button>';
+    while (items.firstChild) acct.insertBefore(items.firstChild, logout);
+    acct.addEventListener('click', ev => {
       const b = ev.target.closest('button');
       if (!b) return;
-      if ('closePanel' in b.dataset) closePanel();
-      else if ('dtheme' in b.dataset) { CC.setPref('theme', CC.prefs.theme === 'dark' ? 'light' : 'dark'); closePanel(); }
-      else if ('dlang' in b.dataset) CC.setPref('lang', CC.prefs.lang === 'ur' ? 'en' : 'ur');
-      else if ('dtour' in b.dataset) { closePanel(); startTour(); }
-      else if ('dinstall' in b.dataset) CC.install();
+      if ('dglass' in b.dataset) {
+        CC.store.set('cc.glass', CC.prefs.glass ? 'off' : 'on');
+        CC.applyPrefs();
+        b.innerHTML = ic('layers') + 'Glass look: ' + (CC.prefs.glass ? 'on' : 'off');
+      }
+      else if ('dtour' in b.dataset) { acct.classList.remove('open'); startTour(); }
       else if ('dreset' in b.dataset) {
+        acct.classList.remove('open');
         CC.confirm('Reset demo data', 'Clears demo changes (claims, bookings, bills, approvals, alerts read) and the theme and language. You stay signed in.', 'Reset').then(ok => {
           if (!ok) return;
           Object.keys(localStorage).filter(k => k.startsWith('cc.') && !k.startsWith('cc.session')).forEach(k => localStorage.removeItem(k));
@@ -144,8 +132,7 @@
         });
       }
     });
-  });
-  document.addEventListener('click', e => { if (panel && !panel.contains(e.target)) closePanel(); });
+  }
 
   // resume a tour that started on another page
   const s = getState();

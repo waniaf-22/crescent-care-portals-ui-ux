@@ -12,61 +12,75 @@
 </head>
 <body data-portal="hr" data-page="dashboard" data-title="Dashboard">
 <main id="page">
-  <div class="grid g-3 mb-16">
-    <section class="card span-2" style="background:linear-gradient(135deg,var(--primary-soft),var(--surface))">
-      <div class="card-body">
-        <span class="badge primary plain">Group health insurance · 2026</span>
-        <h1 class="mt-16" id="welcome"></h1>
-        <p class="muted mt-8" style="max-width:620px">Use this portal to monitor your company's group health insurance: how many people are covered, how much premium is paid, how many claims are made and what they cost. Open <a href="reports.html">Reports</a> for the underlying records, or <a href="downloads.html">Downloads</a> for forms and panel lists.</p>
+  <!-- AI summary (with the main actions) + calendar -->
+  <div class="grid g-3 mb-24">
+    <section class="card ai-summary span-2" id="ai-summary">
+      <div class="card-head" style="border-bottom:0">
+        <div><span class="ai-tag" id="ai-tag"></span><h2 class="mt-8" id="ai-head"></h2></div>
+      </div>
+      <div class="card-body" style="padding-top:0">
+        <ul id="ai-bullets"></ul>
+        <button class="btn sm ghost hidden" id="ai-more" style="padding-left:0"></button>
         <div class="row mt-16">
-          <a class="btn primary" href="board-report.html?print=1" id="board-btn" target="_blank">Board report (PDF)</a>
+          <a class="btn primary" href="board-report.html?print=1" id="board-btn" target="_blank"></a>
           <a class="btn" href="reports.html">Open reports</a>
           <a class="btn" href="downloads.html">Downloads</a>
+          <button class="btn ghost" id="ai-regen"></button>
         </div>
       </div>
     </section>
     <section class="card"><div class="card-body" id="calendar"></div></section>
   </div>
 
-  <section class="card ai-summary mb-16" id="ai-summary">
-    <div class="card-head" style="border-bottom:0">
-      <div><span class="ai-tag" id="ai-tag"></span><h2 class="mt-8" id="ai-head"></h2></div>
-      <div class="row"><button class="btn sm" id="ai-regen"></button><a class="btn sm primary" href="board-report.html?print=1" target="_blank" id="ai-pdf"></a></div>
+  <!-- Headline figures: 8 shown, the rest on demand -->
+  <div class="row between mb-8"><h2>Headline figures</h2><span class="small muted">Pills compare this month with last month</span></div>
+  <div class="grid g-4" id="tiles"></div>
+  <button class="show-more mb-24" id="tiles-more" style="border-top:0"></button>
+
+  <!-- Claim analysis tables in one card -->
+  <section class="card mb-24">
+    <div class="card-head">
+      <div><h3>Claim analysis</h3><p>With a total row</p></div>
+      <div class="tabs tabs-sm" data-tabs="ana"><button data-tab="pol" class="active">By policy</button><button data-tab="emp">By employee</button></div>
     </div>
-    <div class="card-body" style="padding-top:0">
-      <ul id="ai-bullets"></ul>
-      <div class="row mt-16" id="ai-actions"></div>
+    <div data-tab-panel="ana:pol">
+      <div class="row" style="justify-content:flex-end;padding:0 22px"><button class="btn sm" id="exp-pol"></button></div>
+      <div id="t-policy"></div>
+    </div>
+    <div data-tab-panel="ana:emp" class="hidden">
+      <div class="row" style="justify-content:flex-end;padding:0 22px">
+        <div class="input-group"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" id="emp-q" placeholder="Search employee"></div>
+        <button class="btn sm" id="exp-emp"></button>
+      </div>
+      <div id="t-emp"></div>
     </div>
   </section>
 
-  <div class="row between mb-8"><h2>Headline figures</h2><span class="small muted">Trend pills compare this month with last month</span></div>
-  <div class="grid g-4 mb-16" id="tiles"></div>
-  <div class="mb-16" id="callouts"></div>
-
-  <section class="card mb-16">
-    <div class="card-head"><div><h3>Policy-wise claim analysis</h3><p>One row per policy, with a total row</p></div>
-      <button class="btn sm" id="exp-pol"></button></div>
-    <div id="t-policy"></div>
+  <!-- 8 charts in 3 tabs -->
+  <section class="card">
+    <div class="card-head">
+      <div><h3>Trends and breakdowns</h3><p>Policy year 2026</p></div>
+      <div class="tabs tabs-sm" data-tabs="ch"><button data-tab="time" class="active">Over time</button><button data-tab="who">Who claims</button><button data-tab="top">Top 5</button></div>
+    </div>
+    <div class="card-body">
+      <div data-tab-panel="ch:time">
+        <h4 class="mb-8">Claims and payable over time</h4><div class="chart-box" id="c-combo"></div>
+        <div class="grid g-2 mt-24">
+          <div><h4 class="mb-8">Intimation vs payment trend</h4><div class="chart-box sm" id="c-trend"></div></div>
+          <div><h4 class="mb-8">Claims intimation by month</h4><div class="chart-box sm" id="c-int"></div></div>
+        </div>
+      </div>
+      <div data-tab-panel="ch:who" class="hidden grid g-2">
+        <div><h4 class="mb-8">Claims by relation</h4><div class="chart-box" id="c-rel"></div></div>
+        <div><h4 class="mb-8">Claims by age group</h4><div class="chart-box" id="c-age"></div></div>
+      </div>
+      <div data-tab-panel="ch:top" class="hidden grid g-3">
+        <div><h4 class="mb-8">Top 5 employees by claims</h4><div class="chart-box sm" id="c-topemp"></div></div>
+        <div><h4 class="mb-8">Top 5 providers by cost</h4><p class="small muted">Non-panel hospitals grouped as one</p><div class="chart-box sm" id="c-topprov"></div></div>
+        <div><h4 class="mb-8">Top 5 by reimbursement</h4><div class="chart-box sm" id="c-topreimb"></div></div>
+      </div>
+    </div>
   </section>
-
-  <section class="card mb-16">
-    <div class="card-head"><div><h3>Employee-wise claim analysis</h3><p>One row per insured employee who has claims</p></div>
-      <div class="row"><div class="input-group"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" id="emp-q" placeholder="Search employee"></div>
-      <button class="btn sm" id="exp-emp"></button></div></div>
-    <div id="t-emp"></div>
-  </section>
-
-  <h2 class="mb-8">Trends and breakdowns</h2>
-  <div class="grid g-2">
-    <section class="card"><div class="card-head"><h3>Claims by relation</h3></div><div class="card-body"><div class="chart-box" id="c-rel"></div></div></section>
-    <section class="card"><div class="card-head"><h3>Claims by age group</h3></div><div class="card-body"><div class="chart-box" id="c-age"></div></div></section>
-    <section class="card"><div class="card-head"><h3>Top 5 employees by claims</h3></div><div class="card-body"><div class="chart-box sm" id="c-topemp"></div></div></section>
-    <section class="card"><div class="card-head"><div><h3>Top 5 providers by cost</h3><p>Non-panel hospitals are grouped as one provider</p></div></div><div class="card-body"><div class="chart-box sm" id="c-topprov"></div></div></section>
-    <section class="card"><div class="card-head"><h3>Top 5 by reimbursement</h3></div><div class="card-body"><div class="chart-box sm" id="c-topreimb"></div></div></section>
-    <section class="card"><div class="card-head"><h3>Intimation vs payment trend</h3></div><div class="card-body"><div class="chart-box sm" id="c-trend"></div></div></section>
-    <section class="card"><div class="card-head"><h3>Claims intimation by month</h3></div><div class="card-body"><div class="chart-box" id="c-int"></div></div></section>
-    <section class="card"><div class="card-head"><h3>Claims and payable over time</h3></div><div class="card-body"><div class="chart-box" id="c-combo"></div></div></section>
-  </div>
 </main>
 
 <script src="../assets/js/core.js"></script>
@@ -77,7 +91,6 @@
   const user = HR.init();
   if (user) {
     const H = HR.data, f = CC.fmt, C = H.claims;
-    CC.$('#welcome').textContent = H.company.name;
     CC.$('#calendar').innerHTML = CC.monthCalendar(MOCK.TODAY);
     CC.$('#board-btn').innerHTML = CC.icon('printer', 'ic-sm') + 'Board report (PDF)';
 
@@ -85,23 +98,29 @@
     const I = HR.insights();
     CC.$('#ai-tag').innerHTML = CC.icon('sparkles', 'ic-sm') + 'AI summary · ' + I.month + ' 2026';
     CC.$('#ai-regen').innerHTML = CC.icon('refresh', 'ic-sm') + 'Regenerate';
-    CC.$('#ai-pdf').innerHTML = CC.icon('printer', 'ic-sm') + 'Board report';
     function typeOut() {
       const head = CC.$('#ai-head'), list = CC.$('#ai-bullets');
-      head.textContent = ''; list.innerHTML = ''; CC.$('#ai-actions').innerHTML = '';
+      head.textContent = ''; list.innerHTML = ''; CC.$('#ai-more').classList.add('hidden');
       head.classList.add('typewriter');
       let i = 0;
       const tick = setInterval(() => {
         head.textContent = I.headline.slice(0, i += 3);
         if (i >= I.headline.length) {
           clearInterval(tick); head.textContent = I.headline; head.classList.remove('typewriter');
-          I.bullets.forEach((b, k) => setTimeout(() => list.insertAdjacentHTML('beforeend', '<li style="animation:pop .3s ease">' + b + '</li>'), 250 * (k + 1)));
-          setTimeout(() => { CC.$('#ai-actions').innerHTML = '<span class="small muted">Suggested next steps:</span>' + I.actions.map(a => '<span class="badge primary plain">' + a + '</span>').join(''); }, 250 * (I.bullets.length + 1));
+          I.bullets.forEach((b, k) => setTimeout(() => list.insertAdjacentHTML('beforeend', '<li class="' + (k > 2 ? 'hidden extra' : '') + '" style="animation:pop .3s ease">' + b + '</li>'), 250 * (Math.min(k, 3) + 1)));
+          const more = CC.$('#ai-more');
+          if (I.bullets.length > 3) { more.classList.remove('hidden'); more.textContent = 'Show ' + (I.bullets.length - 3) + ' more'; }
         }
       }, 18);
     }
     typeOut();
     CC.$('#ai-regen').addEventListener('click', typeOut);
+    CC.$('#ai-more').addEventListener('click', e => {
+      const open = e.currentTarget.dataset.open === '1';
+      CC.$$('#ai-bullets .extra').forEach(li => li.classList.toggle('hidden', open));
+      e.currentTarget.dataset.open = open ? '' : '1';
+      e.currentTarget.textContent = open ? 'Show ' + CC.$$('#ai-bullets .extra').length + ' more' : 'Show less';
+    });
 
     // Headline tiles
     const A = HR.agg(C);
@@ -126,14 +145,16 @@
       ['Requirement Claims', A.requirement, 'alert', '', dl('requirement', true)],
       ['Rejected Claims', A.rejected, 'x-circle', '', dl('rejected', true)]
     ];
-    CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, d, sub]) => `<div class="tile"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'This month vs last' : sub || ''}</div></div></div>`).join('');
+    CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, d, sub], n) => `<div class="tile ${n > 7 ? 'hidden extra' : ''}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'This month vs last' : sub || ''}</div></div></div>`).join('');
+    const tm = CC.$('#tiles-more'), extra = CC.$$('#tiles .extra');
+    tm.textContent = 'Show all ' + tiles.length + ' figures';
+    tm.addEventListener('click', () => {
+      const open = tm.dataset.open === '1';
+      extra.forEach(x => x.classList.toggle('hidden', open));
+      tm.dataset.open = open ? '' : '1';
+      tm.textContent = open ? 'Show all ' + tiles.length + ' figures' : 'Show fewer';
+    });
 
-    // callouts
-    const I2 = HR.insights();
-    CC.$('#callouts').innerHTML = CC.calloutPair(
-      { icon: 'clock', value: A.outstanding, unit: 'open claims', text: I2.stale.length + ' claims <em>have been waiting</em> more than 30 days.' },
-      { icon: 'file-text', value: H.submitted.length, unit: 'reimbursements', text: 'Submitted by employees and <em>waiting</em> with the insurer.' },
-      'reports.html');
 
     // Analysis tables
     const COLS = [

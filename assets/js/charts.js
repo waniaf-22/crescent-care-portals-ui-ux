@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const BASE = ['#f6a46d', '#fcd34d', '#f87171', '#4ade80', '#a78bfa', '#38bdf8', '#f472b6', '#8b8b96'];
+  const BASE = ['#9ca3af', '#f0636b', '#5b5b63', '#fca5a5', '#d4d4d8', '#8f1d24', '#a1a1aa', '#fecaca'];
   const fmt = global.CC.fmt;
 
   function primary() { return getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e'; }
@@ -224,7 +224,7 @@
     },
     combo(target, labels, bar, line) {
       const pal = palette();
-      const s = [Object.assign({ type: 'bar', color: pal[0], opacity: .85 }, bar), Object.assign({ type: 'line', axis: 'y1', color: '#f59e0b' }, line)];
+      const s = [Object.assign({ type: 'bar', color: pal[0], opacity: .85 }, bar), Object.assign({ type: 'line', axis: 'y1', color: '#9ca3af' }, line)];
       return mount(target, cartesian(labels, s, { legend: true }));
     },
     doughnut(target, labels, data, opts) {

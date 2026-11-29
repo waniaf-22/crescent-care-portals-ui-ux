@@ -179,7 +179,14 @@
     get theme() { return store.get('cc.theme', 'dark'); },
     /* Urdu is offered in the Member portal only; HR, Provider and Partner always use English */
     get langAllowed() { return !!document.body && document.body.dataset.portal === 'member' && !!document.body.dataset.page; },
-    get lang() { return prefs.langAllowed ? store.get('cc.lang', 'en') : 'en'; }
+    get lang() { return prefs.langAllowed ? store.get('cc.lang', 'en') : 'en'; },
+    /* Glass look: 'auto' = on for Mac (and iPhone/iPad), or forced 'on' / 'off' from the account menu */
+    get glassPref() { return store.get('cc.glass', 'auto'); },
+    get isMac() { const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent; return /Mac|iPhone|iPad|iPod/i.test(p); },
+    get glass() {
+      const ok = window.CSS && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
+      return !!ok && (prefs.glassPref === 'on' || (prefs.glassPref === 'auto' && prefs.isMac));
+    }
   };
   store.del('cc.brand'); // the client-branding switcher was removed
   if (store.get('cc.themeV', 0) !== 2) { store.del('cc.theme'); store.set('cc.themeV', 2); }
@@ -188,6 +195,7 @@
     html.dataset.theme = prefs.theme;
     html.lang = prefs.lang === 'ur' ? 'ur' : 'en';
     html.dir = prefs.lang === 'ur' ? 'rtl' : 'ltr';
+    html.classList.toggle('glass', prefs.glass);
     if (document.body) {
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.content = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e';
@@ -299,7 +307,7 @@
 
     app.innerHTML =
       '<aside class="sidebar" id="sidebar">' +
-        '<div class="brand"><img class="brand-logo" src="' + ROOT + 'assets/icons/icon-192.png" alt="Crescent Care">' +
+        '<div class="brand"><img class="brand-logo" src="' + ROOT + 'assets/brand/logo.svg" alt="Crescent Care">' +
           '<div class="brand-text"><strong>Crescent Care</strong><span>' + t(portal.name) + '</span></div>' +
           '<button class="rail-toggle" data-rail aria-label="Expand or collapse menu">' + icon('chevron-right', 'ic-sm') + '</button></div>' +
         sideOrg +

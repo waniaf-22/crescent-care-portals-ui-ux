@@ -51,7 +51,6 @@
     <a class="card" href="claims.html?flag=1" id="flags-tile" style="color:inherit;text-decoration:none"></a>
   </div>
 
-  <div class="mb-16" id="callouts"></div>
   <div class="grid g-3">
     <a class="tile" href="claims.html?stage=returned" id="returned"></a>
     <a class="tile" href="approvals.html" id="waiting"></a>
@@ -118,12 +117,6 @@
         <div class="row"><span class="flag-badge">${CC.icon('flag')}${dups} possible duplicate${dups === 1 ? '' : 's'}</span><span class="flag-badge outlier">${CC.icon('alert-triangle')}${outs} high cost</span></div>
         <div class="small mt-16" style="color:var(--primary)">Review flagged claims →</div></div>`;
 
-      const PL2 = PStore.pipeline(user.partner);
-      const waitingP = PStore.state.proposals.filter(p => p.partner === user.partner && p.status === 'pending');
-      CC.$('#callouts').innerHTML = CC.calloutPair(
-        { icon: 'check', value: PL2.pending_review.n, unit: 'claims', text: f.compact(PL2.pending_review.amt) + ' <em>is waiting</em> for your decision.' },
-        { icon: 'users', value: waitingP.length, unit: 'proposals', text: PL2.pending_approval.n + ' claims <em>are waiting</em> for a partner admin.' },
-        'claims.html');
       const ready = PStore.state.bridges.filter(b => b.partner === user.partner && b.status === 'awaiting_selection');
       CC.$('#callout').innerHTML = ready.map(b => `<div class="alert success mb-16" style="align-items:center">${CC.icon('check-circle')}
           <span style="flex:1">Bridge funding request <strong>${b.ref}</strong> was approved by the finance head (${f.money(b.requested)}, ${b.claimKeys.length} claims). Select the claims to fund.</span>

@@ -17,8 +17,6 @@
     <select class="input" id="policy" style="max-width:340px"></select>
   </div>
 
-  <div id="bands"></div>
-
   <!-- Claim tracker -->
   <section class="card mb-16" id="trackers">
     <div class="card-head"><div><h3 data-i18n>Claims in progress</h3><p>Follow each claim like a delivery, from submission to money in your account.</p></div><span class="badge info" id="track-count"></span></div>
@@ -109,25 +107,17 @@
     CC.$('#snap').innerHTML = CC.icon('camera') + CC.t('Snap receipt');
 
     /* ---------- Claim tracker ---------- */
-    function renderBands() {
-      const subs = Member.submitted();
-      const stageN = s => subs.filter(c => Member.track(c).stage === s).length;
-      const valid = M.processed.filter(c => c.status === 'Valid Claim');
-      const paid = M.processed.filter(c => c.status === 'Paid');
-      CC.$('#bands').innerHTML = CC.bandCards([
-        { title: 'Submitted', value: stageN(0), sub: 'Waiting to be checked', tone: 'blue', href: '#trackers' },
-        { title: 'Being checked', value: stageN(1), sub: 'Documents under review', tone: 'orange', href: '#trackers' },
-        { title: 'Approved', value: stageN(2) + valid.length, sub: 'Payment on the way', tone: 'yellow', href: '#trackers' },
-        { title: 'Paid this year', value: paid.length, sub: f.compact(paid.reduce((s, c) => s + c.paid, 0)) + ' received', tone: 'green' }
-      ]);
-    }
+    let showAllTrackers = false;
     function renderTrackers() {
-      renderBands();
       const subs = Member.submitted().map(c => Member.trackerHtml(c, c.ref + ' · ' + f.money(c.amount), (Member.policy(c.policyNo) || {}).type + ' · submitted ' + f.date(c.date) + ' · ' + c.docs.length + ' document(s)'));
       const appr = M.processed.filter(c => c.status === 'Valid Claim').map(c => Member.trackerHtml(c, c.claimNo + ' · ' + f.money(c.payable), c.patient + ' (' + c.relation + ') · ' + c.serviceCode + ' · ' + f.date(c.date)));
       const all = appr.concat(subs);
       CC.$('#track-count').textContent = all.length + ' in progress';
-      CC.$('#track-list').innerHTML = all.join('') || '<div class="empty-state small">No claims in progress</div>';
+      const shown = showAllTrackers ? all : all.slice(0, 3);
+      CC.$('#track-list').innerHTML = (shown.join('') || '<div class="empty-state small">No claims in progress</div>') +
+        (all.length > 3 ? '<button class="show-more" id="more-trackers">' + (showAllTrackers ? 'Show less' : 'Show all ' + all.length + ' claims') + '</button>' : '');
+      const more = CC.$('#more-trackers');
+      if (more) more.onclick = () => { showAllTrackers = !showAllTrackers; renderTrackers(); };
     }
     renderTrackers();
 
