@@ -675,8 +675,9 @@ html[data-ds][data-theme] body {
   /* inside the filled current-page pill a translucent chip would vanish, so it turns opaque */
   .nav a.active .count, .nav a[aria-current] .count { background: #FBE3E6; color: #8F1B2E; }
   /* the bell badge floats over the translucent top bar: an opaque pale chip keeps 7:1 text contrast in both themes */
-  .round-btn { position: relative; }
-  .dot-count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center; font: 700 10.5px/1 var(--font-body); font-variant-numeric: tabular-nums; background: #B3243A; color: #FFFFFF; box-shadow: 0 0 0 2px var(--canvas); }   /* white on #B3243A is 6.3:1 */
+  .round-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; }   /* the bell glyph was sitting at the left edge */
+  .round-btn > svg { flex: none; }
+  .dot-count { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center; font: 700 10.5px/1 var(--font-body); font-variant-numeric: tabular-nums; background: #B3243A; color: #FFFFFF; box-shadow: 0 0 0 2px var(--canvas); }   /* white on #B3243A is 6.3:1 */
   html[data-theme="dark"] & .dot-count { background: #FF98A5; color: #2B0A10; }
   /* days outside the current month in the calendar stay readable (they were pale grey) */
   .cal td.other span { color: var(--muted); font-weight: 400; }
