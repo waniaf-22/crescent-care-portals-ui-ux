@@ -1465,3 +1465,56 @@ html.glass .card .tile { background: color-mix(in srgb, var(--surface-2) 55%, tr
 html.glass .table th, html.glass .input, html.glass .btn:not(.primary):not(.success):not(.danger) { background-color: color-mix(in srgb, var(--surface-2) 70%, transparent); }
 html.glass .auth-page { background: transparent; }
 .topbar { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* ---------- Health insurance cards (member dashboard stack) ---------- */
+.stack-cards { height: 330px; }
+.scard.hc {
+  height: 236px; bottom: calc(var(--back) * 48px); padding: 0; overflow: hidden; color: #1a1a1d; background: #fff;
+  border: 1px solid rgba(0, 0, 0, .06); justify-content: flex-start;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 16px 34px -10px rgba(0, 0, 0, .45);
+}
+.scard.hc:hover { filter: none; transform: scale(calc(1 - var(--back) * .045)) translateY(-2px); }
+.hc-band { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 48px; padding: 0 16px; color: #fff; flex: none; }
+.hc-hos .hc-band { background: linear-gradient(90deg, #c8102e, #e0242f); }
+.hc-opd .hc-band { background: linear-gradient(90deg, #2d2d33, #45454d); }
+.hc-phs .hc-band { background: linear-gradient(90deg, #8f1d3a, #b8344f); }
+.hc-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
+.hc-brand img { width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 2px; }
+.hc-type { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .02em; background: rgba(255, 255, 255, .18); padding: 4px 10px; border-radius: 99px; }
+.hc-body { position: relative; flex: 1; padding: 16px 18px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(90% 70% at 100% 100%, rgba(224, 36, 47, .06), transparent 60%), #fff; }
+.hc-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; position: relative; z-index: 1; }
+.hc-label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #8a8a93; font-weight: 600; }
+.hc-name { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.hc-meta strong { font-size: 13px; }
+.hc-meta .mono { font-size: 12.5px; }
+.hc-cross { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 24px; line-height: 1;
+  color: #e0242f; background: rgba(224, 36, 47, .1); }
+.hc-opd .hc-cross { color: #45454d; background: rgba(0, 0, 0, .06); }
+.hc-ecg { position: absolute; left: 0; right: 0; bottom: 40px; width: 100%; height: 34px; color: #e0242f; opacity: .12; pointer-events: none; }
+.hc-left strong { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.hc-left .hc-label { color: var(--muted); }
+
+/* Health cards in the earlier dark style: deep gradients, white text, soft glow */
+.scard.hc { color: #fff; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset, 0 16px 34px -10px rgba(0, 0, 0, .55); }
+.scard.hc.hc-opd { background: radial-gradient(120% 90% at 0% 100%, rgba(224, 36, 47, .22), transparent 55%), linear-gradient(160deg, #34343a, #141417); }
+.scard.hc.hc-hos { background: radial-gradient(120% 90% at 100% 0%, rgba(255, 90, 100, .35), transparent 55%), linear-gradient(160deg, #b5121e, #4a070c); }
+.scard.hc.hc-phs { background: radial-gradient(120% 90% at 0% 100%, rgba(252, 165, 165, .22), transparent 55%), linear-gradient(160deg, #4a2a30, #17100f); }
+.scard.hc .hc-band, .scard.hc.hc-hos .hc-band, .scard.hc.hc-opd .hc-band, .scard.hc.hc-phs .hc-band { background: rgba(0, 0, 0, .2); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.scard.hc .hc-body { background: transparent; }
+.scard.hc .hc-label { color: rgba(255, 255, 255, .6); }
+.scard.hc .hc-cross, .scard.hc.hc-opd .hc-cross { color: #fff; background: rgba(255, 255, 255, .14); }
+.scard.hc .hc-ecg { color: #fff; opacity: .14; }
+
+/* Family cover strip under the cards */
+.fam-strip { margin-top: 18px; }
+.fam-strip-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fam-chip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface); color: var(--text); min-width: 0; }
+.fam-chip:hover { background: var(--surface-2); text-decoration: none; }
+.fam-chip .avatar { width: 34px; height: 34px; font-size: 11.5px; flex: none; }
+.fam-chip .fc-text { min-width: 0; flex: 1; }
+.fam-chip strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fam-chip small { display: block; font-size: 11.5px; color: var(--muted); }
+.fam-chip .progress { height: 5px; margin-top: 6px; }
+html.glass .fam-chip { background: color-mix(in srgb, var(--surface) 58%, transparent); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255, 255, 255, .07); }
+@media (max-width: 760px) { .fam-strip-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
