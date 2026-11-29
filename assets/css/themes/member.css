@@ -45,3 +45,5 @@ html[data-portal="member"] .scard.hc.hc-phs { background: radial-gradient(120% 9
 html[data-portal="member"] .hc-opd .hc-band, html[data-portal="member"] .hc-hos .hc-band, html[data-portal="member"] .hc-phs .hc-band { background: rgba(0, 0, 0, .2); }
 html[data-portal="member"][data-theme] body .sidebar .side-org strong { color: #F8FAF8; }
 html[data-portal="member"][data-theme] body .sidebar .side-org span { color: #C9DECE; }
+html[data-portal="member"][data-theme] body .sidebar .brand-text strong, html[data-portal="member"][data-theme] body .sidebar .wordmark { color: #F8FAF8; }
+html[data-portal="member"][data-theme] body .sidebar .brand-text span { color: #C9DECE; }

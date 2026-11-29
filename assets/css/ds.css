@@ -656,6 +656,7 @@ html[data-ds] body {
   .lg dd { display: flex; align-items: center; flex-wrap: wrap; gap: 4px var(--s2); white-space: normal; }
   .lg dd .delta { margin-left: 0; }
   .on-hero .health, .on-hero .health.healthy, .on-hero .health.watch, .on-hero .health.risk { background: rgba(255, 255, 255, .18); color: #fff; }
+  .on-hero .delta, .on-hero .delta.bad, .on-hero .delta.good, .on-hero .delta.up, .on-hero .delta.down, .on-hero .delta.flat { background: rgba(255, 255, 255, .18); color: #fff; }
 }
 
 /* tab bar with a summary line, shared by every tabbed list */
