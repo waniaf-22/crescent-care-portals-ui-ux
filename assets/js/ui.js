@@ -14,7 +14,7 @@
      Add a portal here, add assets/css/themes/<slug>.css, and map its pages: nothing else is portal-specific.
      key = folder name of the portal (also body[data-portal], used by the page logic). */
   const PORTALS = {
-    partner:  { slug: 'partner-in', wordmark: 'Partner In', tagline: 'Crescent Care', themeColor: { light: '#EDF2F1', dark: '#08171A' }, mark: { light: '#0B6F66', dark: '#19A89A' } },
+    partner:  { slug: 'partner-in', wordmark: 'Partner In', tagline: 'Crescent Care', themeColor: { light: '#1C0E08', dark: '#1C0E08' }, mark: { light: '#873715', dark: '#9D4925' } },
     provider: { slug: 'provider', wordmark: 'Provider Portal', tagline: 'Crescent Care', themeColor: { light: '#EAF0FB', dark: '#101645' }, mark: { light: '#2956E9', dark: '#2956E9' } }
   };
   const portalOf = () => Object.keys(PORTALS).find(k => location.pathname.indexOf('/' + k + '/') > -1) || null;

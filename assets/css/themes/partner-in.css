@@ -1,17 +1,21 @@
-/* Partner In: token file. Only these variables differ between portals. */
+/* Partner In: token file ("Ember" orange). Only these variables differ between portals. */
 html[data-portal="partner-in"][data-theme="light"] {
-  --canvas: #EDF2F1; --ink: #0C2327; --muted: #4B6165;
-  --brand: #0F8B7F; --brand-strong: #0B6F66; --brand-soft: #DDF1EE; --brand-text: #0B6F66;
-  --brand-fill: #0B6F66; --brand-fill-on: #FFFFFF;           /* solid fills use the strong shade: white on it is 6.03:1 */
-  --mesh-1: #D8EBE8; --mesh-2: #BFE3DD; --mesh-3: #E8EEF4;
-  --hero-gradient: linear-gradient(135deg, #0F8B7F, #0C2327); --gauge-1: #CFF3EE; --gauge-2: #7FD9CE;
-  --glow: rgba(15, 139, 127, .28); --focus-ring: #0B6F66;
+  --canvas: #F5F3F2; --ink: #22120B; --muted: #68534B;
+  --brand: #873715; --brand-strong: #6D2C11; --brand-soft: #F7EDE9; --brand-text: #873715;
+  --brand-fill: #873715; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 8.1:1 */
+  --mesh-1: #F1DDD3; --mesh-2: #E8C1B0; --mesh-3: #EEE9E6;
+  --hero-gradient: linear-gradient(135deg, #6D2C11, #D0693E); --gauge-1: #EBC4B2; --gauge-2: #D0693E;
+  --hero-scrim-1: rgba(20, 8, 3, .32); --hero-scrim-2: rgba(20, 8, 3, .5); --hero-radial: rgba(208, 105, 62, .12);
+  --glow: rgba(208, 105, 62, .40); --focus-ring: #D0693E;
+  --count-bg: var(--chip-rose); --count-on: var(--rose-ink);   /* flagged counts stay soft rose chips, never solid */
 }
 html[data-portal="partner-in"][data-theme="dark"] {
-  --canvas: #08171A; --ink: #E8F1F0; --muted: #9DB8B8;
-  --brand: #19A89A; --brand-strong: #25C2B2; --brand-soft: rgba(25, 168, 154, .20); --brand-text: #5FD6C8;
-  --brand-fill: #19A89A; --brand-fill-on: #08171A;           /* dark text on the teal fill: 6.19:1 (white would be 2.95:1) */
-  --mesh-1: #0C2327; --mesh-2: #0F3B3F; --mesh-3: rgba(15, 139, 127, .22);
-  --hero-gradient: linear-gradient(135deg, #0F8B7F, #0C2327); --gauge-1: #CFF3EE; --gauge-2: #7FD9CE;
-  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(25, 168, 154, .40); --focus-ring: #5FD6C8;
+  --canvas: #1C0E08; --ink: #F5F1F0; --muted: #CBB7AE;
+  --brand: #9D4925; --brand-strong: #BA5A32; --brand-soft: rgba(186, 90, 50, .24); --brand-text: #E8AB92;
+  --brand-fill: #9D4925; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 6.1:1 */
+  --mesh-1: #1C0E08; --mesh-2: #2E180F; --mesh-3: rgba(157, 73, 37, .22);
+  --hero-gradient: linear-gradient(135deg, #6D2C11, #D0693E); --gauge-1: #EBC4B2; --gauge-2: #D0693E;
+  --hero-scrim-1: rgba(20, 8, 3, .32); --hero-scrim-2: rgba(20, 8, 3, .5); --hero-radial: rgba(208, 105, 62, .12);
+  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(208, 105, 62, .40); --focus-ring: #E8AB92;
+  --count-bg: var(--chip-rose); --count-on: var(--rose-ink);
 }
