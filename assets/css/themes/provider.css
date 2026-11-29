@@ -2,7 +2,7 @@
    Electric #3B82F6, Sky #60A5FA, Light Blue #BFDBFE, Pale Blue #EFF6FF, Background #F8FAFC, Card #FFFFFF, Border #E2E8F0, Dark Text #172554, Muted #64748B.
    Notes: white on Primary #2563EB is 5.2:1; Electric #3B82F6 is 3.7:1 with white, so it is used only for accents and the dark-theme focus ring. */
 html[data-portal="provider"][data-theme="light"] {
-  --canvas: #F8FAFC; --ink: #172554; --muted: #64748B;
+  --canvas: #F8FAFC; --ink: #172554; --muted: #5B6B82;   /* exact Muted #64748B is 4.4:1 on Pale Blue rows; this shade is 5.2:1 there */
   --brand: #2563EB; --brand-strong: #1D4ED8; --brand-soft: #EFF6FF; --brand-text: #1D4ED8;
   --brand-fill: #2563EB; --brand-fill-on: #FFFFFF;
   --mesh-1: #EFF6FF; --mesh-2: rgba(191, 219, 254, .65); --mesh-3: #F8FAFC;
@@ -34,8 +34,6 @@ html[data-portal="provider"][data-theme] body .sidebar {
   --ink-fill: #2563EB; --ink-on: #FFFFFF;
 }
 html[data-portal="provider"][data-theme="dark"] body .sidebar { background: #103675; }
-html[data-portal="provider"][data-theme] body .sidebar .side-org strong { color: #FFFFFF; }
-html[data-portal="provider"][data-theme] body .sidebar .side-org span { color: #BFDBFE; }
 
 /* statistics tiles: a light blue gradient and a soft lift on hover */
 html[data-portal="provider"][data-theme="light"] body .tile { background: linear-gradient(160deg, #EFF6FF, #FFFFFF 70%); border-color: #E2E8F0; }
@@ -43,8 +41,4 @@ html[data-portal="provider"][data-theme] body .tile, html[data-portal="provider"
 html[data-portal="provider"][data-theme] body .tile:hover, html[data-portal="provider"][data-theme] body .card:hover { box-shadow: 0 14px 32px -18px rgba(37, 99, 235, .45); }
 @media (prefers-reduced-motion: reduce) { html[data-portal="provider"][data-theme] body .tile, html[data-portal="provider"][data-theme] body .card { transition: none; } }
 
-/* counts stay soft chips (iris and rose are never solid here) */
-html[data-portal="provider"][data-theme] body { --count-bg: var(--chip-rose); --count-on: var(--rose-ink); }
-html[data-portal="provider"][data-theme] body .sidebar .nav a .count { background: #FBE3E6; color: #8F1B2E; }
-html[data-portal="provider"][data-theme] body .sidebar .brand-text strong, html[data-portal="provider"][data-theme] body .sidebar .wordmark { color: #FFFFFF; }
-html[data-portal="provider"][data-theme] body .sidebar .brand-text span { color: #BFDBFE; }
+html[data-portal="provider"] { --paper-accent: #1D4ED8; }   /* accent on the always-white briefing paper */

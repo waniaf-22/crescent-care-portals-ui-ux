@@ -109,12 +109,12 @@
 
   /* ---------------- Doctors & bookings ---------------- */
   const DOCTORS = [
-    { id: 'd1', name: 'Dr. Sadia Rehman', spec: 'General physician', years: 12, rating: 4.9, reviews: 1240, langs: 'Urdu, English', color: '#0f766e', online: true },
-    { id: 'd2', name: 'Dr. Kamran Aziz', spec: 'Paediatrician', years: 15, rating: 4.8, reviews: 860, langs: 'Urdu, English, Punjabi', color: '#6366f1', online: true },
-    { id: 'd3', name: 'Dr. Mehwish Tariq', spec: 'Gynaecologist', years: 10, rating: 4.9, reviews: 970, langs: 'Urdu, English', color: '#db2777', online: false },
-    { id: 'd4', name: 'Dr. Farhan Saleem', spec: 'Dermatologist', years: 8, rating: 4.7, reviews: 540, langs: 'Urdu, English', color: '#f59e0b', online: true },
-    { id: 'd5', name: 'Dr. Rubina Shah', spec: 'Mental wellbeing', years: 14, rating: 4.9, reviews: 610, langs: 'Urdu, English', color: '#8b5cf6', online: false },
-    { id: 'd6', name: 'Dr. Asim Javed', spec: 'Cardiologist', years: 18, rating: 4.8, reviews: 720, langs: 'Urdu, English', color: '#ef4444', online: false }
+    { id: 'd1', name: 'Dr. Sadia Rehman', spec: 'General physician', years: 12, rating: 4.9, reviews: 1240, langs: 'Urdu, English', color: '#104D2B', online: true },
+    { id: 'd2', name: 'Dr. Kamran Aziz', spec: 'Paediatrician', years: 15, rating: 4.8, reviews: 860, langs: 'Urdu, English, Punjabi', color: '#1B6B3A', online: true },
+    { id: 'd3', name: 'Dr. Mehwish Tariq', spec: 'Gynaecologist', years: 10, rating: 4.9, reviews: 970, langs: 'Urdu, English', color: '#0B2B1B', online: false },
+    { id: 'd4', name: 'Dr. Farhan Saleem', spec: 'Dermatologist', years: 8, rating: 4.7, reviews: 540, langs: 'Urdu, English', color: '#145A32', online: true },
+    { id: 'd5', name: 'Dr. Rubina Shah', spec: 'Mental wellbeing', years: 14, rating: 4.9, reviews: 610, langs: 'Urdu, English', color: '#2F6B4F', online: false },
+    { id: 'd6', name: 'Dr. Asim Javed', spec: 'Cardiologist', years: 18, rating: 4.8, reviews: 720, langs: 'Urdu, English', color: '#0F5C42', online: false }
   ];
   function bookings() { return CC.store.get(KBOOK, []); }
   function addBooking(b) { const l = bookings(); l.push(b); CC.store.set(KBOOK, l); }

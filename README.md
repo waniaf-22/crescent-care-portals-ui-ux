@@ -55,7 +55,7 @@ Notes: the AI assistant and the HR summary are rule-based on the demo data. To u
 - **Charts:** `assets/js/charts.js` draws bars in the primary blue and lines in black, orange, green and violet (see `BASE`).
 - **Logo:** `assets/brand/logo.svg` is a vector recreation of the Crescent Care mark. Replace it with the official artwork when you have it (keep the file name), and regenerate the PNG icons in `assets/icons/`.
 
-## Design system (Partner In, Provider Portal)
+## Design system (all four portals)
 
 One shared design system, one token file per portal. A portal is switched on by `assets/js/ui.js`, which reads its registry and sets `<html data-ds data-portal="<slug>" data-theme data-surface>` (the `body[data-portal]` attribute used by the page logic is untouched).
 
@@ -66,6 +66,12 @@ One shared design system, one token file per portal. A portal is switched on by 
 - **Shell:** floating rail on desktop, bottom tab bar on small screens, Ctrl or Cmd + K palette, Settings sheet, system theme by default. Tables become cards under 820px, keep a sticky first column above that, and modals become bottom sheets (`CC.modal({ side: true })` gives a side drawer).
 - **Components in `ds.css` / `ui.js`:** Button, status chips, sliding tabs, Card, DataTable, Drawer/Sheet, Modal, Switch, Stepper, Toast, Skeleton, EmptyState, command palette and `DS.gaugeSegments()` (the crescent gauge for any list of segments).
 - **Motion:** the only choreographed moment is the dashboard gauge sweep and count-up. Page changes use view transitions where supported.
+
+### Sign-in pages and checks
+
+- **Sign-in:** `assets/js/login-shell.js` (`LoginShell.mount(portal)`) and `assets/css/login.css` give all four sign-in pages one structure and four colour identities (per-portal glow colours live only in `login-shell.js`).
+- **Page audit:** `scripts/check-pages.js` opens every page of every portal in light and dark and reports h1 count, sideways overflow, empty buttons and text under WCAG AA. Load it from any page and run `CheckPages.run().then(CheckPages.print)` (options: `portals`, `themes`, `widths`, `surfaces`).
+- **Portal tokens that are not colours of the brand:** `--paper-accent` (accent text on the always-white briefing paper) and `--chart-palette` (chart series, comma separated) are set per portal in its theme file.
 
 ## Folder structure
 

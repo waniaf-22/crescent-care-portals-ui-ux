@@ -748,8 +748,8 @@ html[dir="rtl"] .toasts { right: auto; left: 20px; }
 .map-label { fill: var(--muted); font-size: 11px; font-family: var(--font); }
 .pin { cursor: pointer; }
 .pin .pin-body { stroke: #fff; stroke-width: 2; }
-.me-dot { fill: #2563eb; stroke: #fff; stroke-width: 3; }
-.me-pulse { fill: #2563eb; opacity: .25; animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.me-dot { fill: var(--brand, #2563eb); stroke: #fff; stroke-width: 3; }
+.me-pulse { fill: var(--brand, #2563eb); opacity: .25; animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes pulse { from { transform: scale(.6); opacity: .45; } to { transform: scale(2.4); opacity: 0; } }
 .hosp-list { display: flex; flex-direction: column; gap: 10px; max-height: 560px; overflow-y: auto; padding-right: 4px; }
 .hosp { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
@@ -2231,7 +2231,7 @@ html[data-theme="light"] .care-ic { color: var(--primary); }
    glass surface, sentence-case labels, standard buttons / badges / inputs / segmented control.
    ========================================================================== */
 .finder { --f-lab: #60a5fa; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; height: calc(100vh - var(--topbar-h) - 36px); min-height: 560px; }
-html[data-theme="light"] .finder { --f-lab: #2563eb; }
+html[data-theme="light"] .finder { --f-lab: var(--iris-ink, #2563eb); }
 .f-map, .f-panel { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--lift); min-width: 0; }
 .f-map { position: relative; min-height: 360px; background: var(--surface-2); }
 .f-panel { display: flex; flex-direction: column; min-height: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--text) 5.5%, transparent), color-mix(in srgb, var(--text) 2%, transparent)); }
@@ -2270,8 +2270,8 @@ html[data-theme="light"] .f-panel { background: #fff; }
 .f-pin.sel .halo { animation: f-ping 2s ease-out infinite; opacity: .4; }
 @keyframes f-ping { from { transform: scale(.6); opacity: .6; } to { transform: scale(2.2); opacity: 0; } }
 .f-pin .lbl { position: absolute; left: 30px; top: 3px; white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--text); -webkit-text-stroke: 4px var(--surface); paint-order: stroke fill; }
-.f-me .sq { position: absolute; left: 4px; top: 4px; width: 12px; height: 12px; border-radius: 3px; background: #3b82f6; border: 2.5px solid #fff; }
-.f-me .pulse { position: absolute; inset: 0; border-radius: 50%; background: #3b82f6; opacity: .3; animation: f-ping 2s ease-out infinite; }
+.f-me .sq { position: absolute; left: 4px; top: 4px; width: 12px; height: 12px; border-radius: 3px; background: var(--brand, #3b82f6); border: 2.5px solid #fff; }
+.f-me .pulse { position: absolute; inset: 0; border-radius: 50%; background: var(--brand, #3b82f6); opacity: .3; animation: f-ping 2s ease-out infinite; }
 path.f-route { stroke: var(--primary-2); stroke-dasharray: 6 7; animation: f-dash 1s linear infinite; }
 @keyframes f-dash { to { stroke-dashoffset: -26; } }
 

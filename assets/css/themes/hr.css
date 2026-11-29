@@ -34,6 +34,4 @@ html[data-portal="hr"][data-theme] body .card, html[data-portal="hr"][data-theme
 html[data-portal="hr"][data-theme] body .card:hover { box-shadow: 0 14px 34px -18px rgba(96, 53, 139, .35); }
 @media (prefers-reduced-motion: reduce) { html[data-portal="hr"][data-theme] body .card { transition: none; } }
 
-/* flagged counts stay soft chips */
-html[data-portal="hr"][data-theme] body { --count-bg: var(--chip-rose); --count-on: var(--rose-ink); }
-html[data-portal="hr"][data-theme] body .nav a.active .count { background: #FBE3E6; color: #8F1B2E; }
+html[data-portal="hr"] { --paper-accent: #542B78; }   /* accent on the always-white briefing paper */

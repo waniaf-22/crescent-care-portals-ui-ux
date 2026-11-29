@@ -58,3 +58,7 @@ html[data-login] body.auth-page a:focus-visible, html[data-login] body.auth-page
 html[data-theme] body.auth-page .btn.primary.auth-submit { background: #0E1116; border-color: #0E1116; color: #FFFFFF; box-shadow: none; }
 html[data-theme="dark"] body.auth-page .btn.primary.auth-submit { background: #F2F4F7; border-color: #F2F4F7; color: #0E1116; }
 html[data-theme] body.auth-page .btn.primary.auth-submit:hover { opacity: .9; }
+
+/* pages without the design system (the shared Member/HR sign-in) tint their dark card with the portal base so the panel is not neutral grey */
+html[data-login][data-theme="dark"]:not([data-ds]) body.auth-page { background: radial-gradient(55% 60% at 0% 100%, color-mix(in srgb, var(--login-glow-1) 18%, transparent), transparent 70%), var(--login-base); }
+html[data-login][data-theme="dark"]:not([data-ds]) body.auth-page .auth-card { background: color-mix(in srgb, var(--login-base) 90%, #fff 10%); border-color: color-mix(in srgb, var(--login-pill-tint) 22%, transparent); }

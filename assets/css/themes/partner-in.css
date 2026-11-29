@@ -43,8 +43,6 @@ html[data-portal="partner-in"][data-theme] body .card:hover, html[data-portal="p
 @media (prefers-reduced-motion: reduce) { html[data-portal="partner-in"][data-theme] body .card, html[data-portal="partner-in"][data-theme] body .need { transition: none; } }
 
 /* flagged and pending states stay soft rose and saffron chips, never solid, so they cannot be mistaken for the brand */
-html[data-portal="partner-in"][data-theme] body { --count-bg: var(--chip-rose); --count-on: var(--rose-ink); }
-html[data-portal="partner-in"][data-theme] body .nav a.active .count, html[data-portal="partner-in"][data-theme] body .nav a[aria-current] .count { background: #FBE3E6; color: #8F1B2E; }
 
 /* ---------- dark: espresso layers, orange gradients on actions, ambient glow ---------- */
 html[data-portal="partner-in"][data-theme="dark"] body .sidebar { background: rgba(16, 8, 4, .9); border-color: #3A2417; }
@@ -68,5 +66,4 @@ html[data-portal="partner-in"][data-theme="dark"] body .card:hover, html[data-po
   border-color: rgba(255, 126, 50, .45); box-shadow: 0 0 0 1px rgba(255, 126, 50, .25), 0 18px 40px -18px rgba(255, 91, 10, .5);
 }
 html[data-portal="partner-in"][data-theme="dark"] body .hero-card.on-hero { box-shadow: var(--shadow-3), 0 0 90px -24px rgba(255, 91, 10, .5); }
-/* the one hero card keeps its vermilion gradient in dark (a layered espresso card would hide the key statistic) */
-html[data-ds][data-portal="partner-in"][data-theme="dark"] body .hero-card.on-hero.on-hero.on-hero { background: var(--hero-gradient); border-color: rgba(255, 173, 109, .35); }
+html[data-portal="partner-in"] { --paper-accent: #A1220B; }   /* accent on the always-white briefing paper */

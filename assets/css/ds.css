@@ -44,7 +44,7 @@ html[data-ds][data-theme="light"] body {
   --status-line: color-mix(in srgb, var(--ink) 55%, transparent);
   --shadow-1: 0 1px 2px color-mix(in srgb, var(--ink) 9%, transparent); --shadow-2: 0 14px 36px -18px color-mix(in srgb, var(--ink) 34%, transparent); --shadow-3: 0 30px 70px -24px color-mix(in srgb, var(--ink) 46%, transparent);
   --lift: var(--shadow-1), 0 12px 28px -20px color-mix(in srgb, var(--ink) 28%, transparent);
-  --count-bg: #B3243A; --count-on: #FFFFFF;
+  --count-bg: var(--chip-rose); --count-on: var(--rose-ink);   /* soft chips for every portal: a solid red would collide with brand hues */
   color-scheme: light;
 }
 html[data-ds][data-theme="dark"] body {
@@ -53,12 +53,12 @@ html[data-ds][data-theme="dark"] body {
   --raised: var(--glass-surface, rgba(255, 255, 255, .07)); --line: var(--hairline, rgba(255, 255, 255, .12)); --line-strong: color-mix(in srgb, #fff 20%, transparent);
   --glass: color-mix(in srgb, color-mix(in srgb, var(--canvas), #fff 9%) 80%, transparent); --glass-line: var(--hairline, rgba(255, 255, 255, .12)); --scrim: color-mix(in srgb, var(--canvas) 70%, transparent);
   --ink-fill: var(--ink); --ink-on: var(--canvas);
-  --saffron: #F0A22E; --saffron-ink: #F8CA7E; --iris: #5668F0; --iris-ink: #BAC4FF; --moss: #3A9D5D; --moss-ink: #7AD7A0; --rose: #E0495A; --rose-ink: #FF98A5;
+  --saffron: #F0A22E; --saffron-ink: #F8CA7E; --iris: #5668F0; --iris-ink: #CDD3FF; --moss: #3A9D5D; --moss-ink: #8EE2B0; --rose: #E0495A; --rose-ink: #FF98A5;
   --chip-saffron: rgba(240, 162, 46, .18); --chip-iris: rgba(124, 141, 255, .20); --chip-moss: rgba(58, 157, 93, .20); --chip-rose: rgba(224, 73, 90, .20);
   --status-line: color-mix(in srgb, #fff 55%, transparent);
   --shadow-1: 0 1px 0 rgba(255, 255, 255, .04) inset; --shadow-2: 0 18px 44px -20px rgba(0, 0, 0, .7); --shadow-3: 0 34px 80px -24px rgba(0, 0, 0, .8);
   --lift: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 16px 36px -22px rgba(0, 0, 0, .75), 0 0 0 1px var(--line);
-  --count-bg: #FF98A5; --count-on: #2B0A10;
+  --count-bg: var(--chip-rose); --count-on: var(--rose-ink);
   color-scheme: dark;
 }
 
@@ -368,7 +368,7 @@ html[data-ds][data-theme] body {
 
   /* hero card + crescent gauge */
   .hero-card { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); align-items: center; gap: var(--s8); padding: var(--s8); border-radius: var(--r-xl); background: var(--raised); border: 1px solid var(--line); box-shadow: var(--lift); position: relative; overflow: hidden; }
-  html[data-ds][data-theme="dark"] & .hero-card { background: radial-gradient(80% 120% at 0% 0%, var(--hero-radial, rgba(45, 196, 178, .12)), transparent 60%), var(--raised); }
+  html[data-ds][data-theme="dark"] & .hero-card:not(.on-hero) { background: radial-gradient(80% 120% at 0% 0%, var(--hero-radial, rgba(45, 196, 178, .12)), transparent 60%), var(--raised); }
   .hero-gauge { position: relative; aspect-ratio: 1; width: 100%; max-width: 380px; margin: 0 auto; }
   .gauge { width: 100%; height: 100%; display: block; overflow: visible; }
   .g-track { fill: none; stroke: var(--surface-3); stroke-linecap: round; }
@@ -495,8 +495,7 @@ html[data-ds][data-theme] body {
   .chip-check input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
   .brief-paper { border-radius: var(--r-lg); box-shadow: var(--shadow-3); border-top: 6px solid var(--brand); }
   .brief-paper header { border-bottom: 1px solid #E6DFDB; }
-  .brief-paper h4 { color: var(--brand-text); }
-  .bp-kpi.ok b { color: #26703F; } .bp-kpi.bad b { color: #B3243A; }
+    .bp-kpi.ok b { color: #26703F; } .bp-kpi.bad b { color: #B3243A; }
 
   /* alert preferences + settings */
   .pref-table thead th { position: sticky; top: 0; z-index: 3; background: color-mix(in srgb, var(--surface) 96%, transparent); }
@@ -655,8 +654,8 @@ html[data-ds] body {
   .on-hero .btn:not(.primary):not(.success):not(.danger):not(.ghost):not(.soft):hover { background: rgba(255, 255, 255, .26); border-color: #fff; }
   .lg dd { display: flex; align-items: center; flex-wrap: wrap; gap: 4px var(--s2); white-space: normal; }
   .lg dd .delta { margin-left: 0; }
-  .on-hero .health, .on-hero .health.healthy, .on-hero .health.watch, .on-hero .health.risk { background: rgba(255, 255, 255, .18); color: #fff; }
-  .on-hero .delta, .on-hero .delta.bad, .on-hero .delta.good, .on-hero .delta.up, .on-hero .delta.down, .on-hero .delta.flat { background: rgba(255, 255, 255, .18); color: #fff; }
+  .hero-card.on-hero .health, .hero-card.on-hero .health.healthy, .hero-card.on-hero .health.watch, .hero-card.on-hero .health.risk { background: rgba(255, 255, 255, .18); color: #fff; }
+  .hero-card.on-hero .delta, .hero-card.on-hero .delta.bad, .hero-card.on-hero .delta.good, .hero-card.on-hero .delta.up, .hero-card.on-hero .delta.down, .hero-card.on-hero .delta.flat { background: rgba(255, 255, 255, .18); color: #fff; }
 }
 
 /* tab bar with a summary line, shared by every tabbed list */
@@ -673,9 +672,45 @@ html[data-ds] body .side-org span.role { display: inline-block; margin-top: 6px;
 /* contrast fixes from the runtime audit (same hues, text and fill pairs only) */
 html[data-ds][data-theme] body {
   .nav a .count, .bb-count { background: var(--count-bg); color: var(--count-on); font-weight: 700; }
+  /* inside the filled current-page pill a translucent chip would vanish, so it turns opaque */
+  .nav a.active .count, .nav a[aria-current] .count { background: #FBE3E6; color: #8F1B2E; }
+  /* the bell badge floats over the translucent top bar: an opaque pale chip keeps 7:1 text contrast in both themes */
+  .dot-count { background: #FBE3E6; color: #8F1B2E; box-shadow: 0 0 0 2px var(--canvas); }
+  html[data-theme="dark"] & .dot-count { background: #FF98A5; color: #2B0A10; }
+  /* days outside the current month in the calendar stay readable (they were pale grey) */
+  .cal td.other span { color: var(--muted); font-weight: 400; }
+  .tabs button:not(.active), .seg button:not(.active), kbd { color: var(--ink-2); }
+  /* selected filter chips follow the portal tokens (they were primary-tinted blue) */
+  .chip.on, .chip-check input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: var(--ink); font-weight: 650; }
+  .chip.active { background: var(--ink-fill); border-color: var(--ink-fill); color: var(--ink-on); }
+  .cal td.today span { background: var(--ink-fill); color: var(--ink-on); }
+  .show-more, .f-dist, html[data-theme="light"] .f-dist { color: var(--brand-text); }
+  /* the assistant button follows the primary-action tokens, so its label passes contrast in every theme */
+  .ai-fab { background: var(--ink-fill); color: var(--ink-on); }
+  .ai-fab .ic { color: inherit; }
+  /* rating stars are text: use the readable saffron */
+  .doc-card .rating, .f-star { color: var(--saffron-ink); } .doc-card .rating .ic { fill: var(--saffron-ink); }
+  /* the briefing paper is white in both themes, so its accent text must not follow the dark-theme brand-text */
+  .brief-paper h4 { color: var(--paper-accent, #3A3A3A); }
+  /* sidebar text follows the sidebar's own tokens, so a portal can give the rail its own colour (dark navy, forest) without per-element rules */
+  .sidebar :is(.brand-text strong, .wordmark, .side-org strong) { color: var(--ink); }
+  .sidebar :is(.brand-text span, .side-org span) { color: var(--ink-2); }
   .delta.good { background: var(--chip-moss); color: var(--moss-ink); } .delta.bad { background: var(--chip-rose); color: var(--rose-ink); }
   .side-org span.role { color: var(--ink-2); }
   .stepper .step.active .circle { color: var(--ink); }
   .btn.soft { color: color-mix(in srgb, var(--brand-text) 72%, var(--ink)); }
   .brief-paper footer { color: #5C5C5C; }
 }
+
+/* ==========================================================================
+   Contrast-critical overrides (win against the older main.css rules that tint with --primary)
+   ========================================================================== */
+html[data-ds][data-theme] body .chip.active, html[data-ds][data-theme] body button.chip.active { background: var(--ink-fill); border-color: var(--ink-fill); color: var(--ink-on) !important; }
+html[data-ds][data-theme] body .avatar, html[data-ds][data-theme] body .avatar.lg { background: var(--ink-fill); color: var(--ink-on); }
+html[data-ds][data-theme] body .ai-head .avatar { background: rgba(255, 255, 255, .2); color: #fff; }
+html[data-ds][data-theme] body .delta.good:not(.hero-card *) { background: var(--chip-moss); color: var(--moss-ink); }
+html[data-ds][data-theme] body .delta.bad:not(.hero-card *) { background: var(--chip-rose); color: var(--rose-ink); }
+html[data-ds][data-theme] body .delta.flat:not(.hero-card *) { background: var(--surface-3); color: var(--ink-2); }
+html[data-ds][data-theme] body #tiles > .tile:first-child .delta.good { background: var(--chip-moss); color: var(--moss-ink); }
+html[data-ds][data-theme] body #tiles > .tile:first-child .delta.bad { background: var(--chip-rose); color: var(--rose-ink); }
+html[data-ds][data-theme] body #tiles > .tile:first-child .delta.flat { background: var(--surface-3); color: var(--ink-2); }

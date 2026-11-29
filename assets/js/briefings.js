@@ -117,7 +117,7 @@
   function printHtml(html) {
     const w = window.open('', '_blank');
     if (!w) { CC.toast('Allow pop-ups to print or save as PDF', 'info'); return; }
-    var accent = document.documentElement.dataset.portal === 'partner-in' ? (getComputedStyle(document.body).getPropertyValue('--brand-strong') || '#6D2C11').trim() : '#d11a35';
+    var accent = (getComputedStyle(document.documentElement).getPropertyValue('--paper-accent') || '#d11a35').trim();
     w.document.write('<!doctype html><title>Briefing</title><style>body{font:14px/1.55 system-ui,Segoe UI,Arial;color:#111;max-width:760px;margin:30px auto;padding:0 20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid ' + accent + ';padding-bottom:12px;margin-bottom:16px}.bp-brand{display:flex;gap:8px;align-items:center;font-weight:700}.bp-meta{text-align:right;display:flex;flex-direction:column;font-size:12px;color:#555}.bp-headline{font-size:17px;font-weight:600}.bp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.bp-kpi{border:1px solid #ddd;border-radius:10px;padding:10px}.bp-kpi span{display:block;font-size:12px;color:#666}.bp-kpi b{font-size:18px}h4{margin:18px 0 6px;color:' + accent + ';text-transform:uppercase;font-size:12px;letter-spacing:.06em}footer{margin-top:24px;font-size:11px;color:#777}</style>' + html + '<script>window.onload=function(){window.print()}<\/script>');
     w.document.close();
   }
