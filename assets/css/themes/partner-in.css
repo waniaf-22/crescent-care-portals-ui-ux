@@ -1,23 +1,38 @@
-/* Partner In: token file ("Ember" orange). Only these variables differ between portals. */
+/* Partner In: token file ("Vermilion"). Palette (exact): #FFF5EC, #FFE9D3, #FFCFA5, #FFAD6D, #FF7E32, #FF5B0A, #FF4000, #CC2B02, #A1220B, #821F0C, #460C04.
+   Primary vermilion #FF5B0A is 3.1:1 with white text, so solid buttons and the active nav pill use Deep Vermilion #CC2B02 (5.4:1);
+   #FF5B0A, #FF7E32 and #FF4000 are used for gradients, charts, icons and large accents. */
 html[data-portal="partner-in"][data-theme="light"] {
-  --canvas: #F5F3F2; --ink: #22120B; --muted: #68534B;
-  --brand: #873715; --brand-strong: #6D2C11; --brand-soft: #F7EDE9; --brand-text: #873715;
-  --brand-fill: #873715; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 8.1:1 */
-  --mesh-1: #F1DDD3; --mesh-2: #E8C1B0; --mesh-3: #EEE9E6;
-  --hero-gradient: linear-gradient(135deg, #6D2C11, #D0693E); --gauge-1: #EBC4B2; --gauge-2: #D0693E;
-  --hero-scrim-1: rgba(20, 8, 3, .32); --hero-scrim-2: rgba(20, 8, 3, .5); --hero-radial: rgba(208, 105, 62, .12);
-  --glow: rgba(208, 105, 62, .40); --focus-ring: #D0693E;
+  --canvas: #FFF5EC; --ink: #460C04; --muted: #7A3F2F;
+  --brand: #FF5B0A; --brand-strong: #A1220B; --brand-soft: #FFE9D3; --brand-text: #A1220B;
+  --brand-fill: #CC2B02; --brand-fill-on: #FFFFFF;           /* white on Deep Vermilion: 5.4:1 */
+  --mesh-1: #FFE9D3; --mesh-2: #FFCFA5; --mesh-3: #FFF5EC;
+  --hero-gradient: linear-gradient(135deg, #CC2B02, #FF5B0A); --gauge-1: #FFE9D3; --gauge-2: #FFAD6D;
+  --hero-scrim-1: rgba(30, 5, 2, .30); --hero-scrim-2: rgba(30, 5, 2, .50); --hero-radial: rgba(255, 91, 10, .14);
+  --glow: rgba(255, 91, 10, .38); --focus-ring: #CC2B02;
+  --chart-palette: #CC2B02, #FF7E32, #FFAD6D, #821F0C, #FF4000, #FFCFA5;
 }
 html[data-portal="partner-in"][data-theme="dark"] {
-  --canvas: #1C0E08; --ink: #F5F1F0; --muted: #CBB7AE;
-  --brand: #9D4925; --brand-strong: #BA5A32; --brand-soft: rgba(186, 90, 50, .24); --brand-text: #E8AB92;
-  --brand-fill: #9D4925; --brand-fill-on: #FFFFFF;           /* white on the solid fill: 6.1:1 */
-  --mesh-1: #1C0E08; --mesh-2: #2E180F; --mesh-3: rgba(157, 73, 37, .22);
-  --hero-gradient: linear-gradient(135deg, #6D2C11, #D0693E); --gauge-1: #EBC4B2; --gauge-2: #D0693E;
-  --hero-scrim-1: rgba(20, 8, 3, .32); --hero-scrim-2: rgba(20, 8, 3, .5); --hero-radial: rgba(208, 105, 62, .12);
-  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(208, 105, 62, .40); --focus-ring: #E8AB92;
+  --canvas: #460C04; --ink: #FFF5EC; --muted: #FFCFA5;
+  --brand: #FF5B0A; --brand-strong: #FF7E32; --brand-soft: rgba(255, 91, 10, .20); --brand-text: #FFAD6D;
+  --brand-fill: #FF5B0A; --brand-fill-on: #460C04;           /* Deepest accent on Vermilion: 5.1:1 (white would be 3.1:1) */
+  --mesh-1: #460C04; --mesh-2: #821F0C; --mesh-3: rgba(255, 91, 10, .22);
+  --hero-gradient: linear-gradient(135deg, #A1220B, #FF5B0A); --gauge-1: #FFE9D3; --gauge-2: #FFAD6D;
+  --hero-scrim-1: rgba(30, 5, 2, .30); --hero-scrim-2: rgba(30, 5, 2, .50); --hero-radial: rgba(255, 91, 10, .16);
+  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(255, 91, 10, .40); --focus-ring: #FFAD6D;
+  --chart-palette: #FF5B0A, #FFAD6D, #FFE9D3, #CC2B02, #FF7E32, #FFCFA5;
 }
-/* flagged counts stay soft rose chips, never solid: set on body because ds.css defines the count tokens there */
+
+/* primary buttons, active navigation and avatars in vermilion (ds.css reads these on body) */
+html[data-portal="partner-in"][data-theme="light"] body { --ink-fill: #CC2B02; --ink-on: #FFFFFF; --primary: #CC2B02; }
+html[data-portal="partner-in"][data-theme="dark"] body { --ink-fill: #FF5B0A; --ink-on: #460C04; --primary: #FF5B0A; }
+
+/* warm glass rail and header, soft lift on cards */
+html[data-portal="partner-in"][data-theme="light"] body .sidebar,
+html[data-portal="partner-in"][data-theme="light"] body .topbar { border-color: rgba(204, 43, 2, .12); }
+html[data-portal="partner-in"][data-theme] body .card, html[data-portal="partner-in"][data-theme] body .need, html[data-portal="partner-in"][data-theme] body .flow li { transition: transform .2s ease, box-shadow .2s ease; }
+html[data-portal="partner-in"][data-theme] body .card:hover, html[data-portal="partner-in"][data-theme] body .need:hover { box-shadow: 0 16px 36px -20px rgba(204, 43, 2, .45); }
+@media (prefers-reduced-motion: reduce) { html[data-portal="partner-in"][data-theme] body .card, html[data-portal="partner-in"][data-theme] body .need { transition: none; } }
+
+/* flagged and pending states stay soft rose and saffron chips, never solid, so they cannot be mistaken for the brand */
 html[data-portal="partner-in"][data-theme] body { --count-bg: var(--chip-rose); --count-on: var(--rose-ink); }
-/* inside the active (inverted) nav pill the soft chip needs an opaque tint to stay readable */
 html[data-portal="partner-in"][data-theme] body .nav a.active .count, html[data-portal="partner-in"][data-theme] body .nav a[aria-current] .count { background: #FBE3E6; color: #8F1B2E; }
