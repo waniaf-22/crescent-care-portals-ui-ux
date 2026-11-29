@@ -1,10 +1,10 @@
 /* Crescent Care service worker
    Network-first: always tries the latest files, falls back to the cache when offline.
    Bump VERSION when you change the list of pre-cached files. */
-const VERSION = 'cc-v6';
+const VERSION = 'cc-v7';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
-  './assets/css/main.css', './assets/js/core.js', './assets/js/charts.js', './assets/js/data.js',
+  './assets/css/main.css', './assets/css/partner.css', './assets/js/ui.js', './assets/fonts/figtree-latin-wght.woff2', './assets/fonts/bricolage-latin-wght.woff2', './assets/js/core.js', './assets/js/charts.js', './assets/js/data.js',
   './assets/js/member.js', './assets/js/cases.js', './assets/js/wellness.js', './assets/js/briefings.js', './assets/js/assistant.js', './assets/js/demo.js', './assets/vendor/qrcode.js',
   './assets/brand/logo.svg', './assets/icons/icon-192.png', './assets/icons/icon-512.png',
   './member/login.html', './member/dashboard.html', './member/card.html', './member/family.html',
