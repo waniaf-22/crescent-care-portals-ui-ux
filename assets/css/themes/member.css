@@ -12,13 +12,14 @@ html[data-portal="member"][data-theme="light"] {
   --chart-palette: #104D2B, #168B45, #55D96B, #DCEBDD, #0B2B1B, #20C653;
 }
 html[data-portal="member"][data-theme="dark"] {
-  --canvas: #0B2B1B; --ink: #EEF6EF; --muted: #B4CDBB;
-  --brand: #20C653; --brand-strong: #55D96B; --brand-soft: rgba(32, 198, 83, .18); --brand-text: #55D96B;
+  /* black with green accents: near-black surfaces, green only on actions, highlights and the hero */
+  --canvas: #070B09; --ink: #EEF6EF; --muted: #A9BDB0;
+  --brand: #20C653; --brand-strong: #55D96B; --brand-soft: rgba(32, 198, 83, .14); --brand-text: #55D96B;
   --brand-fill: #20C653; --brand-fill-on: #0B2B1B;           /* Forest text on Vibrant Green: 6.7:1 (white would be 2.3:1) */
-  --mesh-1: #0B2B1B; --mesh-2: #104D2B; --mesh-3: rgba(22, 139, 69, .25);
-  --hero-gradient: linear-gradient(135deg, #0B2B1B, #168B45); --gauge-1: #DCEBDD; --gauge-2: #55D96B;
-  --hero-scrim-1: rgba(3, 14, 8, .22); --hero-scrim-2: rgba(3, 14, 8, .45); --hero-radial: rgba(32, 198, 83, .12);
-  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(32, 198, 83, .35); --focus-ring: #55D96B;
+  --mesh-1: #070B09; --mesh-2: rgba(16, 77, 43, .40); --mesh-3: rgba(32, 198, 83, .08);
+  --hero-gradient: linear-gradient(135deg, #07140D 0%, #104D2B 70%, #168B45 100%); --gauge-1: #DCEBDD; --gauge-2: #55D96B;
+  --hero-scrim-1: rgba(3, 14, 8, .22); --hero-scrim-2: rgba(3, 14, 8, .45); --hero-radial: rgba(32, 198, 83, .10);
+  --glass-surface: rgba(255, 255, 255, .05); --hairline: rgba(255, 255, 255, .10); --glow: rgba(32, 198, 83, .28); --focus-ring: #55D96B;
   --chart-palette: #55D96B, #20C653, #DCEBDD, #168B45, #EEF6EF, #104D2B;
 }
 
@@ -58,3 +59,11 @@ html[data-portal="member"] .wallet-face::before { background: radial-gradient(ci
 html[data-portal="member"] .wallet .w-type { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 html[data-portal="member"] .wallet .w-brand .brand-mark { background: rgba(255, 255, 255, .14); }
 html[data-portal="member"] .wallet .w-row span { opacity: .78; }
+
+/* dark rail: black, with the green kept for the current page */
+html[data-portal="member"][data-theme="dark"] body .sidebar { background: #050806; border-color: rgba(255, 255, 255, .08); }
+/* dark: the policy cards are near-black with a green rim light instead of full green */
+html[data-portal="member"][data-theme="dark"] .scard.hc.hc-opd { background: radial-gradient(120% 90% at 0% 100%, rgba(85, 217, 107, .14), transparent 55%), linear-gradient(160deg, #101914, #050806); }
+html[data-portal="member"][data-theme="dark"] .scard.hc.hc-hos { background: radial-gradient(120% 90% at 100% 0%, rgba(85, 217, 107, .22), transparent 55%), linear-gradient(160deg, #104D2B, #07140D); }
+html[data-portal="member"][data-theme="dark"] .scard.hc.hc-phs { background: radial-gradient(120% 90% at 0% 100%, rgba(220, 235, 221, .12), transparent 55%), linear-gradient(160deg, #0B1710, #050806); }
+html[data-portal="member"][data-theme="dark"] .scard.hc { border-color: rgba(85, 217, 107, .22); }
