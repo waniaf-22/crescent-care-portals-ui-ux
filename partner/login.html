@@ -10,34 +10,34 @@
   <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
   <meta name="theme-color" content="#0f766e">
 </head>
-<body data-portal="partner">
-  <div class="auth">
-    <div class="auth-side">
-      <div class="row"><div class="brand-mark">CC</div><strong style="font-size:16px">Crescent Care · Partner Portal</strong></div>
+<body data-portal="partner" class="auth-page">
+  <main class="auth-card">
+    <section class="auth-art">
       <div>
         <h1>Decide on claims. Keep your pool healthy.</h1>
         <p>For insurer staff: review valid claims, approve payment from your claims pool, request bridge funding, and follow every claim until it is paid.</p>
-        <ul id="side-list"></ul>
       </div>
-      <div class="small" style="opacity:.7">Payee bank details are never shown in this portal.</div>
-    </div>
-    <div class="auth-main">
-      <div class="auth-box">
-        <h2>Sign in</h2>
-        <p class="muted">Use your work email. In production this is single sign-on.</p>
-        <form id="login" novalidate>
-          <div class="alert danger hidden" id="err"></div>
-          <div class="field"><label for="email">Work email</label><input class="input" id="email" type="email" autocomplete="email" placeholder="name@company.com"></div>
-          <button class="btn primary block" type="submit" style="height:42px">Continue with single sign-on</button>
-        </form>
-        <div class="demo-box">
-          <strong>Demo accounts</strong> (click to fill)
-          <ul class="list-plain mt-8" id="accounts"></ul>
-        </div>
-        <p class="small mt-16"><a href="../index.html">← All portals</a></p>
+      <ul class="auth-points" id="side-list"></ul>
+      <div class="auth-foot">Payee bank details are never shown in this portal.</div>
+    </section>
+
+    <section class="auth-form">
+      <div class="auth-logo"><img src="../assets/icons/icon-192.png" alt="">Crescent Care</div>
+      <span class="badge primary plain auth-portal">Partner Portal</span>
+      <h2>Sign in</h2>
+      <p class="auth-sub">Use your work email. In production this is single sign-on.</p>
+      <form id="login" class="auth-fields" novalidate>
+        <div class="alert danger hidden" id="err"></div>
+        <div class="field"><label for="email">Work email</label><input class="input" id="email" type="email" autocomplete="email" placeholder="name@company.com"></div>
+        <button class="btn primary block auth-submit" type="submit">Continue with single sign-on <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </form>
+      <div class="demo-box">
+        <strong>Demo accounts</strong> (click to fill)
+        <ul class="list-plain mt-8" id="accounts"></ul>
       </div>
-    </div>
-  </div>
+      <a class="auth-back" href="../index.html">← All portals</a>
+    </section>
+  </main>
   <script src="../assets/js/core.js"></script>
   <script src="../assets/js/partner-store.js"></script>
   <script>

@@ -33,13 +33,14 @@ Partner actions are saved in `localStorage`. Use **Account menu → Reset demo d
 | Member | Find a hospital: offline map, cashless / open now / specialty filters, distance, call and directions | `member/hospitals.html` |
 | Member | Family hub: cover-left rings per person, per-policy breakdown, reminders | `member/family.html` |
 | Member | Smart alerts (bell) and "For you" nudges | `Member.alerts()` |
+| Member | Urdu (right-to-left) / English switch (Member portal only) | `core.js` (`UR` dictionary) |
 | Member | "Ask Crescent" AI assistant: answers from the member's own policy, with voice input | `assets/js/assistant.js` |
 | Member | Doctor Online: doctor list, slot booking, mock video call (camera optional) | `member/doctor.html` |
-| All | Dark mode, Urdu (right-to-left) / English, installable app (PWA, works offline) | `core.js`, `sw.js`, `manifest.webmanifest` |
+| All | Dark mode, installable app (PWA, works offline) | `core.js`, `sw.js`, `manifest.webmanifest` |
 | HR | AI monthly summary in plain English + one-click board report (print / save as PDF) | `hr/dashboard.html`, `hr/board-report.html`, `HR.insights()` |
 | Provider | Scan the member's QR card → instant eligibility; time-saved counter | `Provider.scanCard()`, `provider/dashboard.html` |
 | Partner | Pool forecast (days until the free money runs out) + fraud flags (possible duplicates, high-cost outliers) | `PStore.forecast()`, `PStore.flags()` |
-| Demo | Client branding switcher + guided tour per portal (bottom-left "Demo controls") | `assets/js/demo.js` |
+| Demo | Guided tour per portal, theme and language shortcuts (bottom-left "Demo controls") | `assets/js/demo.js` |
 
 Notes: the AI assistant and the HR summary are rule-based on the demo data. To use a real AI model, send the question (or the HR figures) plus the policy data to your backend and return text: the UI stays the same. Urdu covers navigation, page titles and the main Member headings; add more entries to the `UR` dictionary in `core.js` to translate further. Camera QR scanning uses the browser's BarcodeDetector (Chrome/Edge on Android and most desktops); elsewhere, type the card number or use the demo card.
 
@@ -51,7 +52,7 @@ manifest.webmanifest, sw.js  Installable app + offline cache
 assets/css/main.css        Design system (tokens, layout, components); accent colour per portal
 assets/js/core.js          Shell (sidebar/topbar/account menu), session, icons, tables, modals, tabs, toasts, gauges, CSV export
 assets/js/charts.js        Dependency-free SVG charts: bar, horizontal bar, line, combo (dual axis), doughnut
-assets/js/demo.js          Demo controls: client branding, guided tour, theme/language shortcuts
+assets/js/demo.js          Demo controls: guided tour, theme/language shortcuts
 assets/js/assistant.js     "Ask Crescent" member assistant
 assets/vendor/qrcode.js    QR code generator (qrcode-generator 1.4.4, MIT)
 assets/icons/              App icons

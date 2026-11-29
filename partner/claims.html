@@ -12,6 +12,7 @@
 </head>
 <body data-portal="partner" data-page="claims" data-title="Claims">
 <main id="page">
+  <div id="bands"></div>
   <div class="tabs" data-tabs="stage" id="stages"></div>
 
   <div class="toolbar">
@@ -65,7 +66,18 @@
     const canReview = PStore.can.review(user);
     const mine = () => PStore.claimsOf(user.partner);
 
+    function bands() {
+      const st = k => mine().filter(c => PStore.inStage(c, k));
+      const amt = l => f.compact(PStore.sumApproved(l));
+      CC.$('#bands').innerHTML = CC.bandCards([
+        { title: 'Pending review', value: st('pending_review').length, sub: amt(st('pending_review')), tone: 'blue', key: 'pending_review', active: stage === 'pending_review' },
+        { title: 'Pending approval', value: st('pending_approval').length, sub: amt(st('pending_approval')), tone: 'orange', key: 'pending_approval', active: stage === 'pending_approval' },
+        { title: 'In payment', value: st('in_payment').length, sub: amt(st('in_payment')), tone: 'yellow', key: 'in_payment', active: stage === 'in_payment' },
+        { title: 'Paid', value: st('paid').length, sub: amt(st('paid')), tone: 'green', key: 'paid', active: stage === 'paid' }
+      ]);
+    }
     function tabs() {
+      bands();
       CC.$('#stages').innerHTML = PStore.STAGES.map(([k, l]) => `<button data-tab="${k}" class="${k === stage ? 'active' : ''}">${l} <span class="tab-count">${mine().filter(c => PStore.inStage(c, k)).length}</span></button>`).join('');
     }
     tabs(); CC.bindTabs(document);
@@ -102,7 +114,8 @@
         (!F.type || c.type === F.type) && (!F.clientType || c.clientType === F.clientType) && (!F.client || c.client === F.client) &&
         (!F.payeeType || c.payeeType === F.payeeType) && (!F.from || c.received.slice(0, 10) >= F.from) && (!F.to || c.received.slice(0, 10) <= F.to)), keepPage);
     }
-    CC.$('[data-tabs="stage"]').addEventListener('tabchange', e => { stage = e.detail; history.replaceState(null, '', '?stage=' + stage); t.clearSelection(); render(); });
+    CC.$('#bands').addEventListener('click', e => { const b = e.target.closest('[data-band]'); if (b) CC.activateTab('stage', b.dataset.band); });
+    CC.$('[data-tabs="stage"]').addEventListener('tabchange', e => { stage = e.detail; bands(); history.replaceState(null, '', '?stage=' + stage); t.clearSelection(); render(); });
     CC.$('#q').addEventListener('input', () => render());
     CC.$('#only-flags').checked = onlyFlags;
     CC.$('#only-flags').addEventListener('change', e => { onlyFlags = e.target.checked; render(); });

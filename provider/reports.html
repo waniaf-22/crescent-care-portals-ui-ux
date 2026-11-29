@@ -15,6 +15,7 @@
   <div class="page-head"><div><h1>Claims reports</h1><p>Your hospital's claims, split by status.</p></div>
     <button class="btn" id="export"></button></div>
 
+  <div id="bands"></div>
   <div class="tabs" data-tabs="st" id="tabs"></div>
 
   <details class="filters" open>
@@ -53,6 +54,15 @@
     let applied = {};
     CC.$('#tabs').innerHTML = TABS.map(([k, l, fn]) => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}">${l} <span class="tab-count">${D.claims.filter(fn).length}</span></button>`).join('');
     CC.bindTabs(document);
+    const nOf = k => D.claims.filter(TABS.find(x => x[0] === k)[2]);
+    const sumOf = l => f.compact(l.reduce((s, c) => s + c.amount, 0));
+    CC.$('#bands').innerHTML = CC.bandCards([
+      { title: 'Pre-auth claims', value: nOf('preauth').length, sub: sumOf(nOf('preauth')) + ' expected', tone: 'blue', key: 'preauth' },
+      { title: 'Outstanding claims', value: nOf('outstanding').length, sub: sumOf(nOf('outstanding')) + ' pending', tone: 'orange', key: 'outstanding' },
+      { title: 'Requirement claims', value: nOf('requirement').length, sub: 'Documents needed', tone: 'yellow', key: 'requirement' },
+      { title: 'Paid claims', value: nOf('paid').length, sub: f.compact(D.claims.reduce((s, c) => s + c.paid, 0)) + ' received', tone: 'green', key: 'paid' }
+    ]);
+    CC.$('#bands').addEventListener('click', e => { const b = e.target.closest('[data-band]'); if (b) CC.activateTab('st', b.dataset.band); });
     CC.$('#svc').innerHTML = '<option value="">All</option>' + D.SERVICE_CODES.map(s => '<option>' + s + '</option>').join('');
     CC.$('#dx').innerHTML = '<option value="">All</option>' + D.DIAGNOSES.map(s => '<option>' + s + '</option>').join('');
     CC.$('#export').innerHTML = CC.icon('download') + 'Download';

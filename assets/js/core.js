@@ -173,28 +173,22 @@
     }
   };
 
-  /* ---------------- Preferences: theme, language, brand ---------------- */
+  /* ---------------- Preferences: theme, language ---------------- */
   const ROOT = (document.currentScript && document.currentScript.src || '').replace(/assets\/js\/core\.js.*$/, '');
-  const BRANDS = [
-    { id: 'crescent', name: 'Crescent Care', mark: 'CC', color: null },
-    { id: 'nimbus', name: 'Nimbus Textiles', mark: 'NT', color: '#0e7490' },
-    { id: 'orbit', name: 'Orbit Logistics', mark: 'OL', color: '#ea580c' },
-    { id: 'kestrel', name: 'Kestrel Pharma', mark: 'KP', color: '#be123c' },
-    { id: 'summit', name: 'Summit Foods', mark: 'SF', color: '#15803d' }
-  ];
   const prefs = {
-    get theme() { return store.get('cc.theme', 'light'); },
-    get lang() { return store.get('cc.lang', 'en'); },
-    get brand() { return BRANDS.find(b => b.id === store.get('cc.brand', 'crescent')) || BRANDS[0]; }
+    get theme() { return store.get('cc.theme', 'dark'); },
+    /* Urdu is offered in the Member portal only; HR, Provider and Partner always use English */
+    get langAllowed() { return !!document.body && document.body.dataset.portal === 'member' && !!document.body.dataset.page; },
+    get lang() { return prefs.langAllowed ? store.get('cc.lang', 'en') : 'en'; }
   };
+  store.del('cc.brand'); // the client-branding switcher was removed
+  if (store.get('cc.themeV', 0) !== 2) { store.del('cc.theme'); store.set('cc.themeV', 2); }
   function applyPrefs() {
     const html = document.documentElement;
     html.dataset.theme = prefs.theme;
     html.lang = prefs.lang === 'ur' ? 'ur' : 'en';
     html.dir = prefs.lang === 'ur' ? 'rtl' : 'ltr';
-    const b = prefs.brand;
     if (document.body) {
-      if (b.color) document.body.style.setProperty('--primary', b.color); else document.body.style.removeProperty('--primary');
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.content = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e';
     }
@@ -212,7 +206,7 @@
     'Reports': 'رپورٹس', 'Downloads': 'ڈاؤن لوڈز', 'Approval': 'منظوری', 'Bills': 'بلز', 'Overview': 'جائزہ', 'Claims': 'کلیمز',
     'Approvals': 'منظوریاں', 'Bridge funding': 'برج فنڈنگ', 'Partners': 'پارٹنرز', 'Users': 'صارفین', 'Claim details': 'کلیم کی تفصیل',
     'Member Portal': 'ممبر پورٹل', 'HR Portal': 'ایچ آر پورٹل', 'Provider Portal': 'پرووائیڈر پورٹل', 'Partner Portal': 'پارٹنر پورٹل',
-    'Good morning': 'صبح بخیر', 'Good afternoon': 'سہ پہر بخیر', 'Good evening': 'شام بخیر',
+    'Hello': 'السلام علیکم', 'Good morning': 'صبح بخیر', 'Good afternoon': 'سہ پہر بخیر', 'Good evening': 'شام بخیر',
     'Notifications': 'اطلاعات', 'Mark all read': 'سب پڑھ لیا', 'No new notifications': 'کوئی نئی اطلاع نہیں',
     'My insurance cards': 'میرے انشورنس کارڈز', 'Profile summary': 'پروفائل کا خلاصہ', 'Claims summary': 'کلیمز کا خلاصہ',
     'Utilization summary': 'استعمال کا خلاصہ', 'Recent claims': 'حالیہ کلیمز', 'Available limits': 'دستیاب حدود', 'For you': 'آپ کے لیے',
@@ -280,7 +274,6 @@
     const navItems = (portalKey === 'partner' && user.role === 'portal_admin') ? portal.adminNav : portal.nav;
     if (opts.guard && !opts.guard(user)) { location.replace(navItems[0][0] + '.html'); return null; }
 
-    const brand = prefs.brand;
     const pageEl = document.getElementById('page');
     const app = document.createElement('div');
     app.className = 'app';
@@ -288,36 +281,52 @@
     const sideOrg = opts.sideOrg ? '<div class="side-org">' + opts.sideOrg(user) + '</div>' : '';
     const counts = opts.navCounts ? opts.navCounts(user) : {};
     const navHtml = navItems.map(([id, label, ic]) =>
-      '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '">' + icon(ic) + '<span>' + t(label) + '</span>' +
+      '<a href="' + id + '.html" class="' + (id === page ? 'active' : '') + '" title="' + fmt.esc(t(label)) + '">' + icon(ic) + '<span class="nav-label">' + t(label) + '</span>' +
       (counts[id] ? '<span class="count">' + counts[id] + '</span>' : '') + '</a>').join('');
 
     const notes = opts.notifications ? opts.notifications(user) : null;
     const readKey = 'cc.read.' + portalKey;
     const menuExtra = opts.menuItems ? opts.menuItems(user) : '';
+
+    // Dashboards get a greeting + page search; other pages show their title in the top bar.
+    // The page's own <h1> (inside .page-head) is moved into the top bar so it isn't shown twice.
+    const dashLike = page === 'dashboard' || page === 'overview';
+    const headH1 = pageEl.querySelector('.page-head h1');
+    const pageTitle = headH1 ? headH1.textContent.trim() : t(title);
+    if (headH1) headH1.remove();
+    const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const roundBtn = (attrs, ic, label) => '<button class="round-btn" ' + attrs + ' aria-label="' + label + '" title="' + label + '">' + ic + '</button>';
+
     app.innerHTML =
       '<aside class="sidebar" id="sidebar">' +
-        '<div class="brand"><div class="brand-mark">' + brand.mark + '</div><div class="brand-text"><strong>' + fmt.esc(brand.name) + '</strong><span>' + t(portal.name) + '</span></div></div>' +
+        '<div class="brand"><img class="brand-logo" src="' + ROOT + 'assets/icons/icon-192.png" alt="Crescent Care">' +
+          '<div class="brand-text"><strong>Crescent Care</strong><span>' + t(portal.name) + '</span></div>' +
+          '<button class="rail-toggle" data-rail aria-label="Expand or collapse menu">' + icon('chevron-right', 'ic-sm') + '</button></div>' +
         sideOrg +
         '<nav class="nav">' + navHtml + '</nav>' +
         '<div class="side-foot">' +
           (opts.sideFoot ? opts.sideFoot(user) : '') +
-          '<button class="btn ghost" data-logout>' + icon('logout') + t('Log out') + '</button>' +
+          '<button class="side-logout" data-logout title="' + t('Log out') + '">' + icon('logout') + '<span class="nav-label">' + t('Log out') + '</span></button>' +
         '</div>' +
       '</aside>' +
       '<div class="backdrop" data-close-nav></div>' +
       '<div class="main">' +
         '<header class="topbar">' +
-          '<button class="btn icon ghost menu-btn" data-open-nav aria-label="Open menu">' + icon('menu') + '</button>' +
-          '<div class="titles"><div class="greet">' + greeting() + ', ' + fmt.esc(user.firstName || user.name) + '</div><div class="page-title">' + fmt.esc(t(title)) + '</div></div>' +
+          roundBtn('data-open-nav', icon('menu'), 'Open menu').replace('round-btn', 'round-btn menu-btn') +
+          (dashLike
+            ? '<label class="top-search">' + icon('search') + '<input type="search" placeholder="Search" data-jump list="cc-pages" aria-label="Search pages"></label>' +
+              '<datalist id="cc-pages">' + navItems.map(n => '<option value="' + fmt.esc(t(n[1])) + '">').join('') + '</datalist>' +
+              '<div class="top-date">Today, ' + today + '</div>'
+            : '<h1 class="top-title">' + fmt.esc(pageTitle) + '</h1>') +
           '<div class="spacer"></div>' +
           (opts.topRight ? opts.topRight(user) : '') +
-          '<button class="btn icon ghost hidden" data-install title="Install app" aria-label="Install app">' + icon('smartphone') + '</button>' +
-          '<button class="btn icon ghost top-lang" data-lang title="اردو / English" aria-label="Change language">' + (prefs.lang === 'ur' ? 'EN' : 'اردو') + '</button>' +
-          '<button class="btn icon ghost" data-theme-toggle title="Dark / light mode" aria-label="Toggle dark mode">' + icon(prefs.theme === 'dark' ? 'sun' : 'moon') + '</button>' +
-          (notes ? '<div class="account notif"><button class="btn icon ghost" data-notif aria-label="Notifications">' + icon('bell') + '<span class="dot-count hidden" id="notif-count"></span></button>' +
+          roundBtn('data-install', icon('smartphone'), 'Install app').replace('round-btn', 'round-btn hidden') +
+          (prefs.langAllowed ? '<button class="round-btn top-lang" data-lang title="اردو / English" aria-label="Change language">' + (prefs.lang === 'ur' ? 'EN' : 'اردو') + '</button>' : '') +
+          roundBtn('data-theme-toggle', icon(prefs.theme === 'dark' ? 'sun' : 'moon'), 'Dark / light mode') +
+          (notes ? '<div class="account notif">' + roundBtn('data-notif', icon('bell') + '<span class="dot-count hidden" id="notif-count"></span>', 'Notifications') +
             '<div class="menu notif-menu" id="notif-menu"></div></div>' : '') +
           '<div class="account">' +
-            '<button data-account aria-label="Account menu"><span class="avatar">' + fmt.initials(user.name) + '</span>' + icon('chevron-down', 'ic-sm') + '</button>' +
+            '<button data-account class="avatar-btn" aria-label="Account menu"><span class="avatar">' + fmt.initials(user.name) + '</span></button>' +
             '<div class="menu" id="account-menu">' +
               '<div class="menu-head"><strong>' + fmt.esc(user.name) + '</strong><span class="muted small">' + fmt.esc(user.subtitle || '') + '</span></div>' +
               menuExtra +
@@ -328,8 +337,37 @@
         '<div class="content" id="content"></div>' +
       '</div>';
 
+    if (dashLike) {
+      const HELLO = {
+        member: "Here's your health cover at a glance.",
+        hr: "This is what's happening with your company's health programme.",
+        provider: "This is what's happening at your hospital this month.",
+        partner: "This is what's happening with your claims and your pool."
+      };
+      pageEl.insertAdjacentHTML('afterbegin', '<div class="hello"><div><h1>' + t('Hello') + ', ' + fmt.esc(user.firstName || user.name) + '! <span class="wave-hand">👋</span></h1>' +
+        '<p>' + (opts.hello || HELLO[portalKey]) + '</p></div><div class="hello-side"><span class="pill-date">' + icon('calendar', 'ic-sm') + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></div>');
+    }
+
     pageEl.parentNode.insertBefore(app, pageEl);
     app.querySelector('#content').appendChild(pageEl);
+
+    // expandable icon rail (remembered)
+    if (store.get('cc.rail', false)) body.classList.add('rail-open');
+    app.querySelector('[data-rail]').addEventListener('click', () => {
+      body.classList.toggle('rail-open');
+      store.set('cc.rail', body.classList.contains('rail-open'));
+    });
+    // page search: jump to a page by name
+    const jump = app.querySelector('[data-jump]');
+    if (jump) {
+      const go = () => {
+        const q = jump.value.trim().toLowerCase(); if (!q) return;
+        const hit = navItems.find(n => t(n[1]).toLowerCase().includes(q) || n[1].toLowerCase().includes(q));
+        if (hit) location.href = hit[0] + '.html'; else toast('No page called "' + jump.value + '"', 'info');
+      };
+      jump.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+      jump.addEventListener('change', () => { if (navItems.some(n => t(n[1]) === jump.value)) go(); });
+    }
     if (!document.querySelector('.toasts')) {
       const tt = document.createElement('div'); tt.className = 'toasts'; document.body.appendChild(tt);
     }
@@ -349,7 +387,8 @@
     }));
     app.querySelector('[data-open-nav]').addEventListener('click', () => body.classList.add('nav-open'));
     app.querySelector('[data-close-nav]').addEventListener('click', () => body.classList.remove('nav-open'));
-    app.querySelector('[data-lang]').addEventListener('click', () => setPref('lang', prefs.lang === 'ur' ? 'en' : 'ur'));
+    const langBtn = app.querySelector('[data-lang]');
+    if (langBtn) langBtn.addEventListener('click', () => setPref('lang', prefs.lang === 'ur' ? 'en' : 'ur'));
     const themeBtn = app.querySelector('[data-theme-toggle]');
     themeBtn.addEventListener('click', () => setPref('theme', prefs.theme === 'dark' ? 'light' : 'dark'));
     document.addEventListener('themechange', () => { themeBtn.innerHTML = icon(prefs.theme === 'dark' ? 'sun' : 'moon'); });
@@ -393,10 +432,8 @@
     }
 
     bindTabs(document);
-    // decorate collapsible filter headers
-    document.querySelectorAll('.filters > summary').forEach(s => {
-      if (!s.querySelector('.ic')) s.innerHTML = icon('filter', 'ic-sm') + '<span>' + s.innerHTML + '</span>' + icon('chevron-down', 'chev');
-    });
+    // decorate collapsible filter headers + show active filters as removable chips
+    document.querySelectorAll('.filters').forEach(decorateFilters);
     applyI18n(document);
     // portal extras: demo controls everywhere, AI assistant in the member portal
     if (ROOT) {
@@ -404,6 +441,81 @@
       if (portalKey === 'member') loadScript(ROOT + 'assets/js/assistant.js');
     }
     return user;
+  }
+
+  /* ---------------- Filter chips ----------------
+     <details class="filters"><summary>Filters</summary> … fields with [name] … </details>
+     Active fields show as "Label: value ×" chips next to the summary, plus "Clear all (n)". */
+  function decorateFilters(box) {
+    const s = box.querySelector(':scope > summary');
+    if (!s || s.dataset.decorated) return;
+    s.dataset.decorated = '1';
+    s.innerHTML = '<span class="filter-ic">' + icon('filter', 'ic-sm') + '</span><span>' + s.innerHTML + '</span><span class="chip-row"></span>' + icon('chevron-down', 'chev');
+    const row = s.querySelector('.chip-row');
+    const fieldLabel = f => { const l = f.closest('.field') && f.closest('.field').querySelector('label'); return l ? l.textContent.replace('*', '').trim() : f.name; };
+    const valueText = f => f.tagName === 'SELECT' ? f.options[f.selectedIndex].text : f.type === 'date' ? fmt.date(f.value) : f.value;
+    const active = () => Array.from(box.querySelectorAll('[name]')).filter(f => f.type !== 'checkbox' && f.type !== 'radio' && f.value.trim());
+    const update = () => {
+      const list = active();
+      row.innerHTML = list.map(f => '<button type="button" class="fchip" data-clear-field="' + f.name + '">' + fmt.esc(fieldLabel(f)) + ': ' + fmt.esc(valueText(f)) + icon('x', 'ic-sm') + '</button>').join('') +
+        (list.length > 1 ? '<button type="button" class="fchip-clear" data-clear-all>Clear all (' + list.length + ')</button>' : '');
+    };
+    const clear = fields => {
+      fields.forEach(f => { f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); });
+      const apply = box.querySelector('#apply'); if (apply) apply.click();
+      update();
+    };
+    row.addEventListener('click', e => {
+      const one = e.target.closest('[data-clear-field]'), all = e.target.closest('[data-clear-all]');
+      if (!one && !all) return;
+      e.preventDefault(); e.stopPropagation();
+      clear(all ? active() : [box.querySelector('[name="' + one.dataset.clearField + '"]')]);
+    });
+    box.addEventListener('input', update);
+    box.addEventListener('change', update);
+    box.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('.chip-row')) setTimeout(update); });
+    update();
+  }
+
+  /* ---------------- Visual helpers (reference style) ---------------- */
+  // Trend pill: CC.delta(current, previous, { invert: true }) → "↑ 12.5%" (green when good, red when bad)
+  function delta(cur, prev, o) {
+    o = o || {};
+    if (!prev) return '';
+    const pct = (cur - prev) / Math.abs(prev) * 100;
+    if (Math.abs(pct) < 0.05) return '<span class="delta flat">0%</span>';
+    const up = pct > 0, good = o.invert ? !up : up;
+    return '<span class="delta ' + (good ? 'good' : 'bad') + '">' + (up ? '↑' : '↓') + ' ' + Math.abs(pct).toFixed(pct && Math.abs(pct) < 10 ? 2 : 1) + '%</span>';
+  }
+  // Decorative flowing lines (used on callouts, status cards and sign-in panels)
+  function waves(cls) {
+    let p = '';
+    for (let i = 0; i < 22; i++) {
+      const y = 20 + i * 7, k = i * 4;
+      p += '<path d="M-10 ' + (y + 40) + ' C 60 ' + (y - 30 + k) + ', 130 ' + (y + 90 - k) + ', 200 ' + (y + 10) + ' S 290 ' + (y - 40 + k / 2) + ', 330 ' + (y + 30) + '"/>';
+    }
+    return '<svg class="waves ' + (cls || '') + '" viewBox="0 0 300 220" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".7">' + p + '</svg>';
+  }
+  // Status cards with a coloured header band. items: [{ title, value, delta, sub, tone: 'blue'|'orange'|'yellow'|'green'|'pink', href, key }]
+  function bandCards(items, o) {
+    o = o || {};
+    return '<div class="bands">' + items.map(it => {
+      const tag = it.href ? 'a' : (it.key ? 'button' : 'div');
+      return '<' + tag + ' class="band-card band-' + (it.tone || 'blue') + (it.active ? ' active' : '') + '"' + (it.href ? ' href="' + it.href + '"' : '') + (it.key ? ' type="button" data-band="' + it.key + '"' : '') + '>' +
+        '<div class="band-head">' + fmt.esc(it.title) + '</div>' +
+        '<div class="band-body">' + waves('band-waves') + '<span class="band-num">' + it.value + '</span>' +
+          '<span class="band-meta">' + (it.delta || '') + '<span class="band-sub">' + fmt.esc(it.sub || '') + '</span></span></div></' + tag + '>';
+    }).join('') + '</div>';
+  }
+  // Big callout card: { icon, value, unit, text (html allowed), href, waves }
+  function callout(c) {
+    return '<div class="callout' + (c.waves ? ' has-waves' : '') + '">' + (c.waves ? waves('callout-waves') : '') +
+      '<span class="callout-ic">' + icon(c.icon || 'check') + '</span>' +
+      '<div class="callout-big"><strong>' + c.value + '</strong> ' + fmt.esc(c.unit || '') + '</div>' +
+      '<p>' + c.text + '</p></div>';
+  }
+  function calloutPair(a, b, href) {
+    return '<div class="callout-pair">' + callout(a) + '<a class="callout-link" href="' + (href || '#') + '" aria-label="Open">' + icon('arrow-right') + '</a>' + callout(Object.assign({ waves: true }, b)) + '</div>';
   }
 
   /* ---------------- Tabs ----------------
@@ -545,9 +657,9 @@
       h += '</table></div>';
       if (o.paging !== false) {
         h += '<div class="pager"><div class="info">' + (all.length ? 'Showing ' + (start + 1) + '–' + (start + rows.length) + ' of ' + all.length : '0 records') + '</div>' +
-          '<div class="row"><button class="btn sm" data-prev ' + (state.page === 0 ? 'disabled' : '') + '>' + icon('chevron-left', 'ic-sm') + 'Previous</button>' +
-          '<span class="small muted">Page ' + (state.page + 1) + ' of ' + pages + '</span>' +
-          '<button class="btn sm" data-next ' + (state.page >= pages - 1 ? 'disabled' : '') + '>Next' + icon('chevron-right', 'ic-sm') + '</button></div></div>';
+          '<div class="row pager-nav"><span class="pager-count">' + (state.page + 1) + ' of ' + pages + '</span>' +
+          '<button class="sq-btn" data-prev aria-label="Previous page" ' + (state.page === 0 ? 'disabled' : '') + '>' + icon('chevron-left', 'ic-sm') + '</button>' +
+          '<button class="sq-btn" data-next aria-label="Next page" ' + (state.page >= pages - 1 ? 'disabled' : '') + '>' + icon('chevron-right', 'ic-sm') + '</button></div></div>';
       }
       el.innerHTML = h;
       rowIndex = {};
@@ -681,7 +793,7 @@
   applyPrefs();
 
   global.CC = {
-    icon, fmt, badge, store, session, PORTALS, initShell, ROOT, BRANDS, prefs, setPref, applyPrefs, t, applyI18n, canInstall, install, loadScript, bindTabs, activateTab, toast, modal, confirm: confirmDialog,
+    icon, fmt, badge, store, session, PORTALS, initShell, ROOT, prefs, setPref, applyPrefs, t, applyI18n, canInstall, install, loadScript, delta, waves, bandCards, callout, calloutPair, decorateFilters, bindTabs, activateTab, toast, modal, confirm: confirmDialog,
     table, readForm, clearForm, has, exportCsv, downloadBlob, fakeDownload, gauge, qs, $, $$, monthCalendar, greeting
   };
 })(window);

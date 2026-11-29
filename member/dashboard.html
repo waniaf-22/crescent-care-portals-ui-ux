@@ -19,6 +19,8 @@
     <div class="nudges" id="nudges"></div>
   </section>
 
+  <section class="mb-16" id="callouts"></section>
+
   <!-- 1. Insurance cards -->
   <section class="mb-16">
     <div class="row between mb-8"><h2 data-i18n>My insurance cards</h2><span class="muted small" id="card-count"></span></div>
@@ -87,6 +89,16 @@
   if (Member.init()) {
     const M = Member.data, f = CC.fmt, P = M.profile;
     CC.$('#nudges').innerHTML = Member.alerts().map(n => `<a class="nudge" href="${n.href}"><span class="tile-ic ${n.tone}">${CC.icon(n.icon)}</span><span><strong>${f.esc(n.title)}</strong><span>${f.esc(n.text)}</span></span></a>`).join('');
+    {
+      const inProg = Member.submitted().length + M.processed.filter(c => c.status === 'Valid Claim').length;
+      const onWay = M.processed.filter(c => c.status === 'Valid Claim').length + Member.submitted().filter(c => Member.track(c).stage >= 2).length;
+      const people = Object.keys(M.people);
+      const half = people.filter(k => Member.personCover(k).some(c => c.limit && (c.limit - c.left) / c.limit >= 0.5)).length;
+      CC.$('#callouts').innerHTML = CC.calloutPair(
+        { icon: 'check', value: inProg, unit: 'claims', text: onWay + ' claims <em>are on the way</em> to your account.' },
+        { icon: 'users', value: people.length, unit: 'people covered', text: half + ' people <em>have used</em> half or more of a limit.' },
+        'claims.html');
+    }
     const nil = v => v === null || v === undefined ? '<strong>NIL</strong>' : '<strong>' + (typeof v === 'number' ? f.money(v) : v) + '</strong>';
 
     // 1. Insurance cards

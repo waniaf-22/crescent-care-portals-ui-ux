@@ -14,6 +14,7 @@
 <main id="page">
   <div class="page-head"><div><h1>Reports</h1><p>The underlying records as filterable, exportable lists.</p></div></div>
 
+  <div id="bands"></div>
   <div class="tabs" data-tabs="rep">
     <button data-tab="insured" class="active">Insured Persons</button>
     <button data-tab="processed">Processed Claims</button>
@@ -152,6 +153,14 @@
       tSub.setRows(H.submitted.filter(c => (!pol || c.policyNo === pol) && CC.has(c.claimant, q.claimant) && CC.has(c.ref, q.ref)));
     }
 
+    const A0 = HR.agg(H.claims);
+    CC.$('#bands').innerHTML = CC.bandCards([
+      { title: 'Insured persons', value: f.num(H.insured.length), sub: H.employees.length + ' employees', tone: 'blue', key: 'insured' },
+      { title: 'Processed claims', value: f.num(H.claims.length), sub: A0.paid + ' paid', tone: 'green', key: 'processed' },
+      { title: 'Submitted claims', value: H.submitted.length, sub: 'Waiting with the insurer', tone: 'orange', key: 'submitted' },
+      { title: 'Outstanding', value: A0.outstanding, sub: f.compact(A0.outstandingAmt) + ' pending', tone: 'yellow', key: 'processed' }
+    ]);
+    CC.$('#bands').addEventListener('click', e => { const b = e.target.closest('[data-band]'); if (b) CC.activateTab('rep', b.dataset.band); });
     const R = { ins: renderIns, proc: renderProc, sub: renderSub };
     Object.keys(R).forEach(k => { CC.$('#f-' + k).addEventListener('input', R[k]); CC.$('#pol-' + k).addEventListener('change', R[k]); R[k](); });
     CC.$$('[data-clear]').forEach(b => b.addEventListener('click', () => { CC.clearForm(CC.$('#' + b.dataset.clear)); R[b.dataset.clear.slice(2)](); }));

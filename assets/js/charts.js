@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
-  const BASE = ['#6366f1', '#f59e0b', '#ef4444', '#0ea5e9', '#8b5cf6', '#10b981', '#ec4899', '#64748b'];
+  const BASE = ['#f6a46d', '#fcd34d', '#f87171', '#4ade80', '#a78bfa', '#38bdf8', '#f472b6', '#8b8b96'];
   const fmt = global.CC.fmt;
 
   function primary() { return getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#0f766e'; }
@@ -109,14 +109,15 @@
 
       // bars
       const bars = series.filter(s => s.type !== 'line');
-      const gw = Math.min(band * 0.72, 30 * bars.length + 4 * (bars.length - 1));
-      const bw = (gw - 4 * (bars.length - 1)) / Math.max(1, bars.length);
+      const gw = Math.min(band * 0.74, 42 * bars.length + 6 * (bars.length - 1));
+      const bw = (gw - 6 * (bars.length - 1)) / Math.max(1, bars.length);
       bars.forEach((s, si) => {
         const yf = s.axis === 'y1' ? yR : yL;
         s.data.forEach((v, i) => {
-          const x = P.l + band * i + (band - gw) / 2 + si * (bw + 4);
-          const y = yf(v || 0), bh = P.t + ch - y;
-          if (bh > 0) el('rect', { x, y, width: Math.max(1, bw), height: bh, rx: Math.min(5, bw / 3), fill: s.color, 'fill-opacity': s.opacity || 1 }, svg);
+          const x = P.l + band * i + (band - gw) / 2 + si * (bw + 6);
+          const y = yf(v || 0), bh = P.t + ch - y, w = Math.max(1, bw), r = Math.min(10, w / 2, bh);
+          // bar with fully rounded top corners
+          if (bh > 0) el('path', { d: 'M' + x + ',' + (y + bh) + ' V' + (y + r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y + ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + (y + bh) + ' Z', fill: s.color, 'fill-opacity': s.opacity || 1 }, svg);
         });
       });
       // lines
@@ -125,7 +126,7 @@
         const pts = s.data.map((v, i) => [P.l + band * i + band / 2, yf(v || 0)]);
         if (s.fill) el('path', { d: 'M' + pts[0][0] + ',' + (P.t + ch) + ' L' + pts.map(p => p.join(',')).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + (P.t + ch) + 'Z', fill: s.color, 'fill-opacity': .12 }, svg);
         el('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
-        pts.forEach(p => el('circle', { cx: p[0], cy: p[1], r: 3, fill: '#fff', stroke: s.color, 'stroke-width': 2 }, svg));
+        pts.forEach(p => el('circle', { cx: p[0], cy: p[1], r: 3.5, style: 'fill:var(--surface)', stroke: s.color, 'stroke-width': 2.2 }, svg));
       });
 
       // hover
@@ -163,7 +164,7 @@
         series.forEach((s, si) => {
           const y = cy - (bh * series.length) / 2 + si * bh;
           const w = Math.max(2, (s.data[i] / max) * cw);
-          const r = el('rect', { x: P.l, y: y + 1, width: w, height: bh - 2, rx: 4, fill: s.color }, svg);
+          const r = el('rect', { x: P.l, y: y + 1, width: w, height: bh - 2, rx: Math.min(8, (bh - 2) / 2), fill: s.color }, svg);
           text(svg, P.l + w + 6, y + bh / 2 + 4, s.money ? fmt.compact(s.data[i]) : fmt.num(s.data[i]), { class: 'vl' });
           r.addEventListener('mousemove', e => { const b = svg.getBoundingClientRect(); tip.show('<strong>' + fmt.esc(lb) + '</strong><div>' + fmt.esc(s.label) + ': <b>' + val(s.data[i], s.money) + '</b></div>', e.clientX - b.left, e.clientY - b.top); });
           r.addEventListener('mouseleave', tip.hide);
@@ -177,7 +178,7 @@
     return function (host, W, H) {
       const colors = opts.colors || palette();
       const svg = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H }, host);
-      const R = Math.min(W, H) / 2 - 6, r = R * 0.66, cx = W / 2, cy = H / 2;
+      const R = Math.min(W, H) / 2 - 6, r = R * 0.6, cx = W / 2, cy = H / 2;
       const total = data.reduce((a, b) => a + b, 0) || 1;
       const tip = tooltip(host);
       let a0 = -Math.PI / 2;
@@ -188,7 +189,11 @@
         const large = a1 - a0 > Math.PI ? 1 : 0;
         const p = (rad, ang) => [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
         const [x0, y0] = p(R, a0), [x1, y1] = p(R, a1), [x2, y2] = p(r, a1), [x3, y3] = p(r, a0);
-        const path = el('path', { d: 'M' + x0 + ',' + y0 + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + x1 + ',' + y1 + ' L' + x2 + ',' + y2 + ' A' + r + ',' + r + ' 0 ' + large + ' 0 ' + x3 + ',' + y3 + 'Z', fill: colors[i % colors.length], class: 'slice' }, svg);
+        const path = el('path', { d: 'M' + x0 + ',' + y0 + ' A' + R + ',' + R + ' 0 ' + large + ' 1 ' + x1 + ',' + y1 + ' L' + x2 + ',' + y2 + ' A' + r + ',' + r + ' 0 ' + large + ' 0 ' + x3 + ',' + y3 + 'Z', fill: colors[i % colors.length], class: 'slice', style: 'stroke:var(--surface);stroke-width:3' }, svg);
+        if (frac >= 0.06 && opts.labels !== false) {
+          const mid = a0 + frac * Math.PI, rm = (R + r) / 2;
+          text(svg, cx + rm * Math.cos(mid), cy + rm * Math.sin(mid) + 4, Math.round(frac * 100) + '%', { 'text-anchor': 'middle', class: 'slice-lbl' });
+        }
         path.addEventListener('mousemove', e => { const b = svg.getBoundingClientRect(); tip.show('<strong>' + fmt.esc(labels[i]) + '</strong><div>' + val(v, opts.money) + ' · ' + (frac * 100).toFixed(1) + '%</div>', e.clientX - b.left, e.clientY - b.top); });
         path.addEventListener('mouseleave', tip.hide);
         a0 += frac * Math.PI * 2;

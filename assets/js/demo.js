@@ -1,6 +1,5 @@
 /* ==========================================================================
    Demo controls (loaded automatically by the shell)
-   - Brand switcher: show the portal in a client's colours and name, live
    - Theme / language / install shortcuts
    - Guided tour: a click-through story per portal that continues across pages
    ========================================================================== */
@@ -25,7 +24,7 @@
       { page: 'hospitals', sel: '#map', title: 'Find a hospital near me', text: 'Panel hospitals and labs on a map, filtered by cashless, open now and specialty, with one-tap call and directions.' },
       { page: 'doctor', sel: '#doctors', title: 'Doctor Online', text: 'Book a video consultation in two taps, then join the call right from the portal.' },
       { page: 'doctor', sel: '.ai-fab', title: 'Ask Crescent: AI assistant', text: 'Members ask in plain words: "Is dental covered?", "How much OPD is left?". The answers come from their own policy.' },
-      { page: 'doctor', sel: '.demo-fab', title: 'Make it theirs', text: 'Switch the whole portal to a client\'s brand colours live, plus dark mode and Urdu. Ready to sell to any corporate client.' }
+      { page: 'doctor', sel: '.demo-fab', title: 'Dark mode and Urdu', text: 'Switch to dark mode or Urdu (right-to-left) in one click, here or from the top bar.' }
     ],
     hr: [
       { page: 'dashboard', sel: '#ai-summary', title: 'AI monthly summary', text: 'The month explained in plain English: what changed, why, and who needs attention. No spreadsheet reading needed.' },
@@ -116,17 +115,13 @@
   fab.addEventListener('click', e => {
     e.stopPropagation();
     if (panel) return closePanel();
-    const cur = CC.prefs.brand.id;
     panel = document.createElement('div');
     panel.className = 'demo-panel';
-    const portalColor = getComputedStyle(document.body).getPropertyValue('--primary');
     panel.innerHTML =
       '<div class="row between mb-8"><strong>' + CC.t('Demo controls') + '</strong><button class="btn sm icon ghost" data-close-panel>' + ic('x', 'ic-sm') + '</button></div>' +
-      '<div class="label-text mb-8">Client branding</div>' +
-      '<div class="brand-swatches">' + CC.BRANDS.map(b => '<button class="brand-sw ' + (b.id === cur ? 'active' : '') + '" data-brand="' + b.id + '"><i style="background:' + (b.color || (b.id === cur ? portalColor : '#0f766e')) + '">' + b.mark + '</i>' + b.name.split(' ')[0] + '</button>').join('') + '</div>' +
-      '<div class="stack mt-16" style="gap:8px">' +
+      '<div class="stack" style="gap:8px">' +
         '<button class="btn block" data-dtheme>' + ic(CC.prefs.theme === 'dark' ? 'sun' : 'moon', 'ic-sm') + (CC.prefs.theme === 'dark' ? 'Light mode' : 'Dark mode') + '</button>' +
-        '<button class="btn block" data-dlang>' + ic('globe', 'ic-sm') + (CC.prefs.lang === 'ur' ? 'English' : 'اردو (Urdu)') + '</button>' +
+        (CC.prefs.langAllowed ? '<button class="btn block" data-dlang>' + ic('globe', 'ic-sm') + (CC.prefs.lang === 'ur' ? 'English' : 'اردو (Urdu)') + '</button>' : '') +
         (tour.length ? '<button class="btn primary block" data-dtour>' + ic('play-circle', 'ic-sm') + CC.t('Start guided tour') + '</button>' : '') +
         '<button class="btn block' + (CC.canInstall() ? '' : ' hidden') + '" data-dinstall>' + ic('smartphone', 'ic-sm') + 'Install as app</button>' +
         '<button class="btn ghost block small" data-dreset>' + ic('refresh', 'ic-sm') + 'Reset demo data</button>' +
@@ -136,14 +131,13 @@
       ev.stopPropagation();
       const b = ev.target.closest('button');
       if (!b) return;
-      if (b.dataset.brand) CC.setPref('brand', b.dataset.brand);
-      else if ('closePanel' in b.dataset) closePanel();
+      if ('closePanel' in b.dataset) closePanel();
       else if ('dtheme' in b.dataset) { CC.setPref('theme', CC.prefs.theme === 'dark' ? 'light' : 'dark'); closePanel(); }
       else if ('dlang' in b.dataset) CC.setPref('lang', CC.prefs.lang === 'ur' ? 'en' : 'ur');
       else if ('dtour' in b.dataset) { closePanel(); startTour(); }
       else if ('dinstall' in b.dataset) CC.install();
       else if ('dreset' in b.dataset) {
-        CC.confirm('Reset demo data', 'Clears demo changes (claims, bookings, bills, approvals, alerts read) and the branding, theme and language. You stay signed in.', 'Reset').then(ok => {
+        CC.confirm('Reset demo data', 'Clears demo changes (claims, bookings, bills, approvals, alerts read) and the theme and language. You stay signed in.', 'Reset').then(ok => {
           if (!ok) return;
           Object.keys(localStorage).filter(k => k.startsWith('cc.') && !k.startsWith('cc.session')).forEach(k => localStorage.removeItem(k));
           location.reload();
