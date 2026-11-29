@@ -1,16 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Crescent Care">
-  <!-- Crescent Care mark: red arc (top), blue arc (bottom), green crescent (centre).
-       Vector recreation; replace with the official artwork file when available. -->
+  <!-- Crescent Care mark: red arc (top), blue arc (bottom), green crescent (centre). Square artwork, no stretching.
+       Vector redrawn from the supplied logo image; drop the official SVG over this file when you have it. -->
   <defs>
-    <mask id="cc-crescent">
+    <mask id="cc-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
       <rect width="200" height="200" fill="#fff"/>
-      <circle cx="113" cy="99" r="30" fill="#000"/>
+      <circle cx="111" cy="99" r="33" fill="#000"/>
+    </mask>
+    <mask id="cc-crescent-in" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+      <rect width="200" height="200" fill="#fff"/>
+      <circle cx="113" cy="99" r="34" fill="#000"/>
     </mask>
   </defs>
-  <path fill="#e8392c" d="M178 44 C 146 2, 58 0, 22 82 C 58 48, 130 34, 178 44 Z"/>
-  <path fill="#2c4aa6" d="M180 142 C 152 198, 58 200, 22 118 C 58 152, 132 168, 180 142 Z"/>
-  <g mask="url(#cc-crescent)">
-    <circle cx="100" cy="100" r="38" fill="#1d6b35"/>
-    <circle cx="103" cy="100" r="33" fill="#2c8a45"/>
-  </g>
+  <path fill="#E8392C" d="M64 56 C 76 26, 112 6, 150 20 C 162 25, 170 34, 171 46 C 165 50, 158 48, 148 42 C 118 28, 86 36, 64 56 Z"/>
+  <path fill="#2C4AA6" d="M20 136 C 54 156, 118 170, 168 146 C 172 152, 168 160, 158 166 C 112 198, 46 188, 20 136 Z"/>
+  <g mask="url(#cc-crescent)"><circle cx="92" cy="99" r="40" fill="#1B5E35"/></g>
+  <g mask="url(#cc-crescent-in)"><circle cx="97" cy="99" r="36" fill="#2A8148"/></g>
 </svg>
