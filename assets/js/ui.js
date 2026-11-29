@@ -182,11 +182,11 @@
   /* ---------------- settings sheet ---------------- */
   function openSettings() {
     const CC = global.CC, S = store;
-    const cur = () => ({ theme: ['light', 'dark'].includes(S.get('cc.theme', null)) ? S.get('cc.theme', null) : 'system', glass: S.get('cc.glass.level', 'auto'), dens: S.get('cc.density', 'comfortable') });
+    const cur = () => ({ theme: S.get('cc.theme', null) === 'dark' ? 'dark' : 'light', glass: S.get('cc.glass.level', 'auto'), dens: S.get('cc.density', 'comfortable') });
     const seg = (name, opts, val) => '<div class="seg" role="group" aria-label="' + name + '" data-set="' + name + '">' + opts.map(o => '<button type="button" data-v="' + o[0] + '" class="' + (o[0] === val ? 'active' : '') + '" aria-pressed="' + (o[0] === val) + '">' + o[1] + '</button>').join('') + '</div>';
     const draw = () => {
       const c = cur();
-      return '<div class="set-row"><div><strong>Theme</strong><div class="small muted">Follows your system by default.</div></div>' + seg('theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], c.theme) + '</div>' +
+      return '<div class="set-row"><div><strong>Theme</strong><div class="small muted">Light by default; switch to dark any time.</div></div>' + seg('theme', [['light', 'Light'], ['dark', 'Dark']], c.theme) + '</div>' +
         '<div class="set-row"><div><strong>Glass effect</strong><div class="small muted">Auto picks rich glass on Mac, subtle on Windows and Linux, and solid on touch devices. Turned off when your system asks for reduced transparency.</div></div>' + seg('glass', [['auto', 'Auto'], ['rich', 'Rich'], ['subtle', 'Subtle'], ['off', 'Off']], c.glass) + '</div>' +
         '<div class="set-row"><div><strong>Table density</strong><div class="small muted">How much room each table row gets.</div></div>' + seg('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']], c.dens) + '</div>' +
         '<div class="set-row"><div><strong>Alert preferences</strong><div class="small muted">Choose how you hear about case updates, payments and briefings.</div></div><button type="button" class="btn sm" data-open-prefs>Open preferences</button></div>';

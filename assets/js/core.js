@@ -184,8 +184,7 @@
     get theme() {
       const v = store.get('cc.theme', null);
       if (v === 'light' || v === 'dark') return v;
-      const sys = document.documentElement.hasAttribute('data-ds') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-      return sys ? 'dark' : 'light';
+      return 'light';   /* light by default; dark only after the person switches it on */
     },
     /* Urdu is offered in the Member portal only; HR, Provider and Partner always use English */
     get langAllowed() { return !!document.body && document.body.dataset.portal === 'member' && !!document.body.dataset.page; },
