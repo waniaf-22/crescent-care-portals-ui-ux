@@ -16,8 +16,8 @@
   const PORTALS = {
     partner:  { slug: 'partner-in', wordmark: 'Partner In', tagline: 'Crescent Care', themeColor: { light: '#FFF5EC', dark: '#0A0705' }, mark: { light: '#CC2B02', dark: '#FF5B0A' } },
     member:   { slug: 'member', wordmark: 'Member Portal', tagline: 'Crescent Care', themeColor: { light: '#F8FAF8', dark: '#070B09' }, mark: { light: '#104D2B', dark: '#20C653' } },
-    hr:       { slug: 'hr', wordmark: 'HR Portal', tagline: 'Crescent Care', themeColor: { light: '#F5EFFB', dark: '#24152D' }, mark: { light: '#60358B', dark: '#9B82D0' } },
-    provider: { slug: 'provider', wordmark: 'Provider Portal', tagline: 'Crescent Care', themeColor: { light: '#F8FAFC', dark: '#082653' }, mark: { light: '#2563EB', dark: '#2563EB' } }
+    hr:       { slug: 'hr', wordmark: 'HR Portal', tagline: 'Crescent Care', themeColor: { light: '#F5EFFB', dark: '#0D0A12' }, mark: { light: '#60358B', dark: '#9B82D0' } },
+    provider: { slug: 'provider', wordmark: 'Provider Portal', tagline: 'Crescent Care', themeColor: { light: '#F8FAFC', dark: '#080B14' }, mark: { light: '#2563EB', dark: '#2563EB' } }
   };
   const portalOf = () => Object.keys(PORTALS).find(k => location.pathname.indexOf('/' + k + '/') > -1) || null;
   const KEY = portalOf(), CONFIG = KEY ? PORTALS[KEY] : null;

@@ -13,13 +13,14 @@ html[data-portal="hr"][data-theme="light"] {
   --chart-palette: #60358B, #9B82D0, #BCA8E8, #542B78, #30113D, #D9CBF0;
 }
 html[data-portal="hr"][data-theme="dark"] {
-  --canvas: #24152D; --ink: #F5EFFB; --muted: #BCA8E8;
-  --brand: #9B82D0; --brand-strong: #BCA8E8; --brand-soft: rgba(155, 130, 208, .20); --brand-text: #BCA8E8;
+  /* black with purple accents: near-black surfaces, purple only on actions, highlights and the hero */
+  --canvas: #0D0A12; --ink: #F5EFFB; --muted: #BCA8E8;
+  --brand: #9B82D0; --brand-strong: #BCA8E8; --brand-soft: rgba(155, 130, 208, .16); --brand-text: #BCA8E8;
   --brand-fill: #9B82D0; --brand-fill-on: #24152D;           /* Dark Text on Lavender: 5.3:1 (white would be 3.2:1) */
-  --mesh-1: #24152D; --mesh-2: #30113D; --mesh-3: rgba(96, 53, 139, .30);
-  --hero-gradient: linear-gradient(135deg, #30113D, #60358B); --gauge-1: #BCA8E8; --gauge-2: #9B82D0;
-  --hero-scrim-1: rgba(20, 8, 32, .12); --hero-scrim-2: rgba(20, 8, 32, .3); --hero-radial: rgba(155, 130, 208, .14);
-  --glass-surface: rgba(255, 255, 255, .07); --hairline: rgba(255, 255, 255, .12); --glow: rgba(155, 130, 208, .35); --focus-ring: #BCA8E8;
+  --mesh-1: #0D0A12; --mesh-2: rgba(84, 43, 120, .38); --mesh-3: rgba(155, 130, 208, .08);
+  --hero-gradient: linear-gradient(135deg, #1A0A24 0%, #542B78 70%, #60358B 100%); --gauge-1: #BCA8E8; --gauge-2: #9B82D0;
+  --hero-scrim-1: rgba(20, 8, 32, .12); --hero-scrim-2: rgba(20, 8, 32, .3); --hero-radial: rgba(155, 130, 208, .12);
+  --glass-surface: rgba(255, 255, 255, .05); --hairline: rgba(255, 255, 255, .10); --glow: rgba(155, 130, 208, .30); --focus-ring: #BCA8E8;
   --chart-palette: #9B82D0, #BCA8E8, #60358B, #D9CBF0, #7C55C4, #F5EFFB;
 }
 
@@ -35,3 +36,6 @@ html[data-portal="hr"][data-theme] body .card:hover { box-shadow: 0 14px 34px -1
 @media (prefers-reduced-motion: reduce) { html[data-portal="hr"][data-theme] body .card { transition: none; } }
 
 html[data-portal="hr"] { --paper-accent: #542B78; }   /* accent on the always-white briefing paper */
+
+/* dark rail: black, the purple kept for the current page */
+html[data-portal="hr"][data-theme="dark"] body .sidebar { background: #08060C; border-color: rgba(255, 255, 255, .08); }
