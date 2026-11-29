@@ -76,7 +76,7 @@
       wallet.style.setProperty('--card-a', a); wallet.style.setProperty('--card-b', b);
       CC.$('#pills').innerHTML = M.policies.map(p => `<button class="chip ${p.no === pol.no ? 'active' : ''}" style="${p.no === pol.no ? 'background:var(--primary);color:#fff;border-color:var(--primary)' : ''}" data-p="${p.code}">${p.type}</button>`).join('');
       CC.$('#front').innerHTML = `
-        <div class="w-top"><div class="w-brand"><img class="w-logo" src="../assets/brand/logo.svg" alt="">Crescent Care</div><span class="w-type">${pol.code}</span></div>
+        <div class="w-top"><div class="w-brand"><img class="w-logo" src="../assets/brand/logo.png" alt="">Crescent Care</div><span class="w-type">${pol.code}</span></div>
         <div class="w-chip"></div>
         <div class="w-no">${spaced(pol.cardNo)}</div>
         <div class="w-row"><div><span>Card holder</span><strong>${f.esc(holder(pol))}</strong></div><div style="text-align:right"><span>Valid thru</span><strong>${new Date(pol.expiry).toLocaleDateString('en-GB', { month: '2-digit', year: '2-digit' })}</strong></div></div>

@@ -339,7 +339,7 @@
 
     app.innerHTML =
       '<aside class="sidebar" id="sidebar">' +
-        '<div class="brand"><img class="brand-logo" src="' + ROOT + 'assets/brand/logo.svg" alt="Crescent Care">' +
+        '<div class="brand"><img class="brand-logo" src="' + ROOT + 'assets/brand/logo.png" alt="Crescent Care">' +
           (useDS && global.DS && global.DS.config
           ? '<div class="brand-text"><strong class="wordmark">' + fmt.esc(global.DS.config.wordmark) + '</strong><span>' + fmt.esc(global.DS.config.tagline) + '</span></div>'
           : '<div class="brand-text"><strong>Crescent Care</strong><span>' + t(portal.name) + '</span></div>') +

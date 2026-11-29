@@ -89,7 +89,7 @@
     const sec = (key, title, items) => (s.sections[key] === false || !items || !items.length) ? '' :
       '<h4>' + title + '</h4><ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
     const now = new Date();
-    return '<article class="brief-paper"><header><div class="bp-brand"><img src="' + CC.ROOT + 'assets/brand/logo.svg" alt="" width="28" height="28"><span>Crescent Care</span></div>' +
+    return '<article class="brief-paper"><header><div class="bp-brand"><img src="' + CC.ROOT + 'assets/brand/logo.png" alt="" width="28" height="28"><span>Crescent Care</span></div>' +
       '<div class="bp-meta"><strong>' + esc(b.title) + '</strong><span>' + esc(b.who) + ' · ' + now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></header>' +
       '<p class="bp-headline">' + b.headline + '</p>' +
       (s.sections.kpis === false ? '' : '<div class="bp-kpis">' + b.kpis.map(k => '<div class="bp-kpi ' + (k.tone || '') + '"><span>' + esc(k.label) + '</span><b>' + esc(k.value) + '</b></div>').join('') + '</div>') +
